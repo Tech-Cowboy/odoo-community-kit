@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- A task that is ticked off goes to this stage, if its project has it. Empty it in the settings to leave tasks where they are. -->
+    <record id="done_stage" model="ir.config_parameter">
+        <field name="key">bridge_projects.done</field>
+        <field name="value">Done</field>
+    </record>
+</odoo>

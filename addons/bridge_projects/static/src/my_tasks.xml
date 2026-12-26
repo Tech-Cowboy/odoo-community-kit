@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="bridge_projects.MyTasks">
+        <div class="o_action o_my_tasks">
+            <div class="o_my_page">
+                <header>
+                    <h1>My tasks</h1>
+                    <p><t t-out="this.today"/> · <b t-out="this.count"/></p>
+                </header>
+                <div t-if="!this.state.rows.length" class="o_my_nothing">
+                    <i class="oi" data-icon="check" aria-hidden="true"/>
+                    <p>Nothing to do right now.</p>
+                    <small>What somebody gives you shows up here by itself.</small>
+                </div>
+                <section t-foreach="this.groups" t-as="group" t-key="group.id" t-att-data-group="group.id">
+                    <h2><t t-out="group.name"/> <small t-out="group.left"/></h2>
+                    <ul>
+                        <t t-foreach="group.rows" t-as="task" t-key="task.id" t-call="bridge_projects.MyTask"/>
+                    </ul>
+                    <button t-if="group.more > 0" type="button" class="btn btn-link o_my_all" t-on-click="() => this.state.shown[group.id] = true">Show <t t-out="group.more"/> more</button>
+                </section>
+                <section t-if="this.state.done.length" data-group="done">
+                    <button type="button" class="btn btn-link o_my_all" t-att-aria-expanded="this.state.showDone ? 'true' : 'false'" t-on-click="() => this.state.showDone = !this.state.showDone">
+                        <t t-out="this.state.done.length"/> done in the last 7 days <i class="oi" t-att-data-icon="this.state.showDone ? 'expand_less' : 'expand_more'" aria-hidden="true"/>
+                    </button>
+                    <ul t-if="this.state.showDone">
+                        <t t-foreach="this.state.done" t-as="task" t-key="task.id" t-call="bridge_projects.MyTask"/>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="bridge_projects.MyTask">
+        <li t-att-class="{ o_my_done: task.done, o_my_open: this.state.open === task.id }" t-att-data-task="task.id">
+            <div class="o_my_row">
+                <button type="button" class="o_my_tick" role="checkbox" t-att-aria-checked="task.done ? 'true' : 'false'" t-attf-aria-label="Done: {{ task.name }}" t-on-click="() => this.tick(task)">
+                    <i class="oi" data-icon="check" aria-hidden="true"/>
+                </button>
+                <button type="button" class="o_my_what" t-att-aria-expanded="this.state.open === task.id ? 'true' : 'false'" t-on-click="() => this.unfold(task)">
+                    <span class="o_my_name"><i t-if="task.important" class="oi" data-icon="star_f" title="Important" role="img" aria-label="Important"/><t t-out="task.name"/></span>
+                    <span class="o_my_about">
+                        <span t-if="task.deadline" class="o_my_when" t-out="this.when(task)"/>
+                        <t t-if="task.deadline and this.about(task)"> · </t><t t-out="this.about(task)"/>
+                        <t t-if="task.notes and !task.done"><span class="o_my_gap"> </span><span class="o_my_notes" t-att-title="this.notes(task)"><i class="oi" data-icon="chat_bubble" role="img" t-att-aria-label="this.notes(task)"/><t t-out="task.notes"/></span></t>
+                    </span>
+                </button>
+                <button t-if="task.done" type="button" class="btn btn-link o_my_back" t-on-click="() => this.back(task)">Take back</button>
+                <i t-else="" class="oi o_my_arrow" t-att-data-icon="this.state.open === task.id ? 'expand_less' : 'expand_more'" aria-hidden="true"/>
+            </div>
+            <div t-if="this.state.open === task.id" class="o_my_details">
+                <t t-if="this.state.details">
+                    <div t-if="this.state.details.text" class="o_my_text" t-out="this.state.details.text"/>
+                    <p t-else="" class="o_my_quiet">No description.</p>
+                    <article t-foreach="this.state.details.notes" t-as="note" t-key="note.id" class="o_my_note">
+                        <p><b t-out="note.who"/> <small t-out="note.when"/></p>
+                        <div t-out="note.text"/>
+                    </article>
+                    <textarea rows="2" placeholder="Write a note" aria-label="Write a note" t-att-value="this.state.note" t-on-input="(ev) => this.state.note = ev.target.value"/>
+                    <div class="o_my_buttons">
+                        <button type="button" class="btn btn-primary o_my_send" t-att-disabled="this.state.sending or !this.state.note.trim()" t-on-click="() => this.write()">Send note</button>
+                        <button t-if="this.canOpen" type="button" class="btn btn-link" t-on-click="() => this.full(task)">Open in Project</button>
+                    </div>
+                </t>
+            </div>
+        </li>
+    </t>
+</templates>

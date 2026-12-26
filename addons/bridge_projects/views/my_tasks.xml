@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_my_tasks" model="ir.actions.client">
+        <field name="name">My tasks</field>
+        <field name="tag">bridge_projects.my_tasks</field>
+        <field name="path">crew</field>
+    </record>
+
+    <!-- Odoo knows a start page for each user, but has no place to choose it. -->
+    <record id="user_form" model="ir.ui.view">
+        <field name="name">res.users.form.my.tasks</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='other_preferences']" position="inside">
+                <field name="starts_on_tasks"/>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_my_tasks" name="My tasks" sequence="66" action="action_my_tasks" web_icon="bridge_projects,static/description/icon.png" groups="base.group_user"/>
+</odoo>

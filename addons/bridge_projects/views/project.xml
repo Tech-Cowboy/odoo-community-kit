@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_form" model="ir.ui.view">
+        <field name="name">project.project.form.bridge</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <field name="bridge_linked" invisible="1"/>
+                <div class="alert alert-info mb-0" role="status" invisible="not bridge_linked">
+                    Linked to Enterprise. Its stages are arranged there, and tasks go both ways.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="task_form" model="ir.ui.view">
+        <field name="name">project.task.form.bridge</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//label[@for='date_deadline']" position="before">
+                <field name="timebar_start" invisible="not date_deadline"/>
+                <field name="bridge_also" invisible="not bridge_also"/>
+                <field name="bridge_repeats" invisible="not bridge_repeats"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

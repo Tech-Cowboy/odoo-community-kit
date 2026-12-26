@@ -1,0 +1,60 @@
+// "My tasks": one list for a phone in one hand. Everything that can be tapped is at least 44 pixels high.
+$my-teal: #155e6b;
+$my-ink: #22312f;
+$my-soft: #56635f; // on white and on the ground it still has a contrast of more than 5 to 1
+$my-ground: #f7f5ef;
+$my-late: #a63a17;
+
+.o_my_tasks {
+    overflow: auto; background: $my-ground; color: $my-ink;
+    // On a computer Odoo leaves scrolling to what is inside of a page. This one scrolls as a whole.
+    .o_web_client > .o_action_manager > & { overflow: auto; }
+
+    .o_my_page { flex: none; width: 100%; max-width: 44rem; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
+    header { margin: 0 .25rem 1rem; p { margin: .15rem 0 0; color: $my-soft; font-size: 1rem; } b { color: $my-ink; } }
+    h1 { margin: 0; color: $my-teal; font-size: 1.75rem; font-weight: 700; }
+    h2 { margin: 1.4rem .25rem .5rem; color: $my-ink; font-size: 1.05rem; font-weight: 700; small { margin-left: .25rem; color: $my-soft; font-size: .95rem; font-weight: 500; } }
+    section[data-group="late"] { h2, .o_my_when { color: $my-late; } }
+    ul { margin: 0; padding: 0; border-radius: .75rem; background: #fff; box-shadow: 0 1px 3px rgba($my-ink, .12); list-style: none; }
+    li + li { border-top: 1px solid #e8e4da; }
+    button:focus-visible, textarea:focus-visible { outline: 2px solid $my-teal; outline-offset: -2px; }
+}
+
+.o_my_row { display: flex; align-items: center; min-height: 4rem; padding-right: .75rem; }
+
+// ---- the circle: what takes the tap is bigger than what shows ----
+.o_my_tick {
+    display: grid; flex: none; place-items: center; align-self: stretch; width: 4rem; min-height: 4rem; padding: 0; border: 0; background: none;
+    i {
+        display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 2px solid $my-teal; border-radius: 50%; color: transparent; font-size: 1.4rem; font-weight: 700;
+        transition: background-color .15s, color .15s;
+    }
+    // Only for a mouse. A phone keeps the last thing that was tapped in this state, and it would look half done.
+    @media (hover: hover) { &:hover i { background: rgba($my-teal, .1); color: rgba($my-teal, .55); } }
+    &[aria-checked="true"] i { background: $my-teal; color: #fff; }
+}
+
+.o_my_what { flex: 1; min-width: 0; padding: .7rem .5rem .7rem 0; border: 0; background: none; color: inherit; text-align: left; }
+.o_my_name { display: block; font-size: 1.05rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; i { margin-right: .3rem; color: #a8641b; font-size: 1rem; vertical-align: -.1em; } }
+.o_my_about { display: block; margin-top: .15rem; color: $my-soft; font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
+.o_my_gap { letter-spacing: .3rem; } // a wide space, and none where a new line starts
+.o_my_notes { white-space: nowrap; i { margin-right: .15rem; font-size: 1.05rem; vertical-align: -.15em; } }
+.o_my_when { color: $my-teal; font-weight: 600; white-space: nowrap; }
+.o_my_arrow { flex: none; color: $my-soft; font-size: 1.4rem; }
+.o_my_tasks .o_my_back { flex: none; min-height: 2.75rem; padding: 0 .25rem; color: $my-teal; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+.o_my_done { .o_my_name { color: $my-soft; font-weight: 500; text-decoration: line-through; } .o_my_when { color: $my-soft !important; } }
+
+// ---- what is behind it ----
+.o_my_details { padding: 0 1rem 1rem 4rem; @media (max-width: 575px) { padding-left: 1rem; } }
+.o_my_text { font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; > :last-child { margin-bottom: 0; } img { max-width: 100%; height: auto; } }
+.o_my_quiet { margin: 0; color: $my-soft; }
+.o_my_note { margin-top: .75rem; padding: .6rem .8rem; border-radius: .5rem; background: $my-ground; overflow-wrap: anywhere; p { margin: 0; } small { margin-left: .35rem; color: $my-soft; } }
+.o_my_details textarea { display: block; width: 100%; margin-top: .9rem; padding: .6rem .75rem; border: 1px solid #8a948f; border-radius: .5rem; background: #fff; color: inherit; font-size: 1rem; &::placeholder { color: $my-soft; opacity: 1; } }
+.o_my_buttons {
+    display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem;
+    .btn { min-height: 2.75rem; font-weight: 600; }
+    .btn-primary { --btn-bg: #{$my-teal}; --btn-border-color: #{$my-teal}; --btn-hover-bg: #{darken($my-teal, 6%)}; --btn-hover-border-color: #{darken($my-teal, 6%)}; --btn-disabled-bg: #{$my-teal}; --btn-disabled-border-color: #{$my-teal}; }
+    .btn-link { color: $my-teal; text-decoration: underline; text-underline-offset: .2em; }
+}
+.o_my_tasks .o_my_all { min-height: 2.75rem; margin-top: .25rem; padding: 0 .25rem; color: $my-teal; font-weight: 600; }
+.o_my_nothing { padding: 3rem 1rem; color: $my-soft; text-align: center; i { display: inline-grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: #fff; color: $my-teal; font-size: 2rem; } p { margin: 1rem 0 .15rem; color: $my-ink; font-size: 1.15rem; font-weight: 600; } }
