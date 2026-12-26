@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+lead_of_enterprise,A lead that somebody in Enterprise has: All Documents or following it,crm.lead,,crud,"[] if user.has_group('sales_team.group_sale_salesman_all_leads') else ['|', ('bridge_with', '=', False), ('message_partner_ids', 'in', [user.partner_id.id])]"
+lead_of_enterprise_report,The same for what was done at it,crm.activity.report,,r,"[] if user.has_group('sales_team.group_sale_salesman_all_leads') else ['|', ('lead_id.bridge_with', '=', False), ('lead_id.message_partner_ids', 'in', [user.partner_id.id])]"

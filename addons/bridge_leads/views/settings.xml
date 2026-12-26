@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="settings_form" model="ir.ui.view">
+        <field name="name">res.config.settings.bridge.leads</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="staff_bridge.settings_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='staff_bridge']" position="inside">
+                <block title="Leads">
+                    <setting string="Which leads travel" help="Start with one sales team if you like. Leads that are here already stay in step.">
+                        <field name="bridge_leads_which" widget="radio"/>
+                        <div class="mt-2" invisible="bridge_leads_which != 'teams'">
+                            <label for="bridge_leads_teams" string="Their names, as in Enterprise"/>
+                            <field name="bridge_leads_teams" placeholder="Website, Wholesale" required="bridge_leads_which == 'teams'"/>
+                        </div>
+                    </setting>
+                </block>
+                <button name="action_bridge_leads_start" type="object" string="Save and bring them over" noSaveDialog="true" class="btn-primary ms-3 mb-4"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

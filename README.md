@@ -18,6 +18,7 @@ Small, free add-ons for Odoo 20 Community. Each one comes with a video that buil
 | Easy Repairs | Scan the label on a machine, take a photo, and whoever repairs it sees it at once. With a board, labels to print, and regular care that comes up again | [docs/repairs.md](docs/repairs.md) |
 | Clock in at work | Staff clock in on their phone, but only at work, and everybody else at a tablet on the wall | [docs/clock-in.md](docs/clock-in.md) |
 | Hours into Gusto | Hours from the time clock, checked and approved per pay period, then put into the draft payroll in Gusto. With a practice mode | [docs/gusto.md](docs/gusto.md) |
+| Leads both ways | Leads come in at Odoo Enterprise, people follow up on them in Community, and Enterprise sends the answers. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/leads.md](docs/leads.md) |
 
 ## Updating
 
