@@ -97,7 +97,7 @@ As an administrator: Pay Sheets > Gusto > **Connection**.
 
 ## 6. Say who is who
 
-Next you see who is on the payroll there. People are matched by email address, or else by name. For the others, choose the person under **On our team**, or press **Nobody here**. The list is under Pay Sheets > Gusto > **People in Gusto**. **Look again** there fetches new people. Whoever has left there is on it if they were matched before, or if the payroll you send to still has them.
+Next you see who is on the payroll there. People are matched by email address, or else by name. Everybody can change their own name and email address in Odoo, so look the list over once before the first hours go. For the others, choose the person under **On our team**, or press **Nobody here**. The list is under Pay Sheets > Gusto > **People in Gusto**. **Look again** there fetches new people. Whoever has left there is on it if they were matched before, or if the payroll you send to still has them.
 
 ## 7. Send the hours
 
