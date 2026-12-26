@@ -1,6 +1,6 @@
 {
     "name": "Bridge: shared parts",
-    "version": "20.0.1.1.0",
+    "version": "20.0.1.1.1",
     "summary": "Lets the Staff Bridge carry more than contacts",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",
