@@ -91,7 +91,8 @@ You can't pick a color that nobody can read. Text on your color is white where t
 | Your logo on invoices and in the customer portal | That's the logo of the company: Settings > Users & Companies > Companies |
 | Put it on the home screen of a phone | Open it in the phone's browser, then **Install** or **Add to Home Screen**. Needs an address with `https`. |
 | Buttons in emails in another color | They take the color of the company if you set one there. Only Odoo's purple is replaced. |
-| Switch it off | Untick **Use your own brand**, then **Save**. What you typed is kept. |
+| Several companies | An email has the logo of its company if that has one of its own, else the one of the brand. The footer line and the help address are the same for all. |
+| Switch it off | Untick **Use your own brand**, then **Save**. What you typed is kept, and each company gets back the color it had. |
 
 ![In the app, and the login page on a phone](white-label-app.png)
 
@@ -130,14 +131,32 @@ Tested on a new Odoo 20 Community in Docker, in Chrome:
 - A change that one process saves reaches another one at once, with its colors.
 - The tests above also pass with 20 other apps installed, among them Website, Sales, Point of Sale, Inventory, Manufacturing, Events and Time Off. With Website, Sales and Live Chat we also looked at the pages and emails.
 - Speed: the server needs as long for a page as before, give or take half a millisecond. Only the first page after new colors takes a few seconds longer.
+- Several companies in the automatic tests: their colors and logos in emails.
 
-Not tested: a real phone, other browsers than Chrome, real mail programs like Outlook or Gmail, several companies, several databases on one server, a server that runs with `workers`, languages written from right to left, Odoo.sh, and other Odoo versions.
+Not tested: a real phone, other browsers than Chrome, real mail programs like Outlook or Gmail, several databases on one server, a server that runs with `workers`, languages written from right to left, Odoo.sh, and other Odoo versions.
 
 What it doesn't have: a brand of its own for each company or website. There's one for the whole database.
 
+## What is new
+
+**December 26, 2026, version 20.0.1.0.1.** Nothing about security. Three repairs:
+
+- Switching the brand off, or uninstalling it, gives each company the color for emails that it had. Before, a company that had chosen the same color itself got Odoo's purple.
+- With several companies, an email has the logo of its own company.
+- Deleting the brand over Odoo's API switches it off first. Before, its colors stayed.
+
+To update, make a backup, get the new files, and copy `addons/white_label` as you did the first time. Then:
+
+```bash
+docker compose exec odoo sh -c 'odoo --db_host=$HOST -r $USER -w $PASSWORD -d nursery -u white_label --stop-after-init --http-port 8099'
+docker compose restart odoo
+```
+
+Is the brand in use while you update, and had one of your companies chosen exactly its color before? Odoo can't know that any more. Set the color of that company once more after you switch the brand off.
+
 ## How to take it off
 
-Open **Apps**, remove the filter **Apps** from the search box and search for **White Label**. Click its three dots, then **Uninstall**. The colors, the name of OdooBot, its picture and the purple in emails come back.
+Open **Apps**, remove the filter **Apps** from the search box and search for **White Label**. Click its three dots, then **Uninstall**. The colors, the name of OdooBot, its picture and the color that each company had in emails come back.
 
 ## License
 

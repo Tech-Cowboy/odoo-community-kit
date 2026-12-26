@@ -151,13 +151,25 @@ class WhiteLabel(models.Model):
             file.raw = BinaryBytes(text.encode())
 
     def _apply_companies(self):
-        """The buttons in emails and the pages for customers have the color that's set for each company. Only Odoo's purple is replaced."""
-        old, new = self.mail_color or colors.STOCK, colors.STOCK
-        if self.in_use:
-            new = colors.palette(*(self[name] for name in COLORS))["strong"]
-        companies = self.env["res.company"].sudo().with_context(active_test=False).search([("email_secondary_color", "=ilike", old)])
-        companies.write({"email_secondary_color": new})
-        super().write({"mail_color": new if self.in_use else False})
+        """The buttons in emails and the pages for customers have the color that's set for each company. Only Odoo's purple is replaced. What a
+        company had before is kept with it: that comes back, and a company that chose its own color never loses it, even if it's the same one."""
+        new = colors.palette(*(self[name] for name in COLORS))["strong"] if self.in_use else False
+        for company in self.env["res.company"].sudo().with_context(active_test=False).search([]):
+            color, before = (company.email_secondary_color or "").lower(), company.email_color_before
+            if before and color != (self.mail_color or "").lower():
+                before = False  # somebody has chosen another one since
+            if new and color == colors.STOCK.lower():
+                before = company.email_secondary_color
+            if before:
+                company.email_secondary_color = new or before
+            company.email_color_before = new and before
+        super().write({"mail_color": new})
+
+    def unlink(self):
+        """Switched off first, or the colors and the name of the assistant would stay without a way to change them."""
+        for brand in self.filtered("in_use"):
+            brand.in_use = False
+        return super().unlink()
 
     def _apply_assistant(self):
         robot = self.env.ref("base.partner_root").sudo()

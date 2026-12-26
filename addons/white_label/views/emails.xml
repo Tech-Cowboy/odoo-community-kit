@@ -2,9 +2,12 @@
 <odoo>
     <!-- The two frames that Odoo puts around its emails. With the brand in use: a white sheet with your logo above, your line below it. -->
 
+    <!-- With several companies, each keeps its own logo here if it has one. The customers of one don't know the other. -->
     <template id="mail_logo" name="Your brand: top of an email">
         <div style="padding: 0 0 16px;">
-            <img t-if="white_label['logo_in_mails']" t-att-src="'/white_label/logo?v=%s' % white_label['version']" t-att-alt="white_label['name']" height="40"
+            <img t-if="company and not company.uses_default_logo and company.sudo().search_count([]) &gt; 1" t-att-src="'/logo.png?company=%s' % company.id" t-att-alt="company.name"
+                height="40" style="height: 40px; width: auto; border: 0;"/>
+            <img t-elif="white_label['logo_in_mails']" t-att-src="'/white_label/logo?v=%s' % white_label['version']" t-att-alt="white_label['name']" height="40"
                 t-attf-style="height: 40px; width: auto; border: 0; {{'background: %s; padding: 8px 12px; border-radius: 6px;' % white_label['colors']['strong'] if white_label['logo_is_light'] else ''}}"/>
             <span t-else="" t-attf-style="font-size: 20px; font-weight: bold; color: {{white_label['colors']['strong']}};" t-out="white_label['name']"/>
         </div>

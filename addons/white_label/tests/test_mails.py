@@ -39,6 +39,21 @@ class TestMails(MailCommon):
             self.assertIn("Do you use Odoo too? Our purple is #875A7B.", mail, "what a person wrote")
             self.assertNotIn("#875a7b", mail.replace("Our purple is #875A7B", "").lower())
 
+    def test_each_company_keeps_its_own_logo(self):
+        """The customers of one company don't know the other. One without a logo of its own, and a database with one company, have that of the brand."""
+        def send():
+            self.clara.with_user(self.user_employee).message_post(
+                body="Hello", partner_ids=self.clara.ids, message_type="comment", subtype_xmlid="mail.mt_comment", email_layout_xmlid=frame)
+
+        company = self.user_employee.company_id
+        self.env["res.company"].create({"name": "Fern Hollow"})
+        for frame in ("mail.mail_notification_layout", "mail.mail_notification_light"):
+            for logo, shown, not_shown in ((picture(size=(200, 80)), f"/logo.png?company={company.id}", "/white_label/logo"), (False, "/white_label/logo", "/logo.png?company=")):
+                company.logo = logo
+                mail = self._written(send)
+                self.assertIn(shown, mail)
+                self.assertNotIn(not_shown, mail)
+
     def test_invitation(self):
         """Odoo's own template for a new user: "... invites you to connect to Odoo", with links to odoo.com below it."""
         if "signup_type" not in self.env["res.partner"]._fields:

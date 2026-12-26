@@ -1,6 +1,6 @@
 {
     "name": "White Label",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "Your own name, logo and colors: login page, browser tab, phone app, emails and menus",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

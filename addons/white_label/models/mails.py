@@ -51,3 +51,13 @@ class Company(models.Model):
     _inherit = "res.company"
 
     email_secondary_color = fields.Char(default=lambda self: self.env["white.label"].sudo().search([("in_use", "=", True)]).mail_color or STOCK)
+    email_color_before = fields.Char(readonly=True, copy=False)  # what the brand has replaced, see _apply_companies
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """A new company starts with the color of the brand. Without the brand, it would have started with Odoo's."""
+        companies = super().create(vals_list)
+        color = self.env["white.label"].sudo().search([("in_use", "=", True)], limit=1).mail_color
+        if color:
+            companies.sudo().filtered(lambda company: (company.email_secondary_color or "").lower() == color.lower()).email_color_before = STOCK
+        return companies

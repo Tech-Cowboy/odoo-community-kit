@@ -58,6 +58,28 @@ class TestBrand(TransactionCase):
         self.brand.in_use = False
         self.assertEqual(other.email_secondary_color, "#AA0000")
 
+    def test_a_company_that_chose_the_same_color_itself(self):
+        """Exactly what was there comes back, also after another color for the brand, and after uninstalling."""
+        same, purple, red = self.env["res.company"].create([{"name": "Fern & Co"}, {"name": "Moss & Co"}, {"name": "Clay & Co"}])
+        same.email_secondary_color, purple.email_secondary_color = "#2F6B4F", "#875a7b"
+        for off in (lambda: self.brand.write({"in_use": False}), lambda: uninstall_hook(self.env)):
+            red.email_secondary_color = STOCK
+            self.brand.write({"in_use": True, "main_color": "#2f6b4f"})
+            self.assertEqual((same.email_secondary_color, purple.email_secondary_color), ("#2F6B4F", "#2f6b4f"))
+            self.brand.main_color = "#114488"
+            self.assertEqual((same.email_secondary_color, purple.email_secondary_color), ("#2F6B4F", "#114488"))
+            red.email_secondary_color = "#AA0000"  # chosen while the brand is on
+            off()
+            self.assertEqual((same.email_secondary_color, purple.email_secondary_color, red.email_secondary_color), ("#2F6B4F", "#875a7b", "#AA0000"))
+            self.assertFalse((same + purple + red).filtered("email_color_before"))
+
+    def test_deleting_the_brand_switches_it_off(self):
+        before = self._stored()
+        self.brand.in_use = True
+        self.brand.unlink()
+        self.assertEqual(self._stored(), before)
+        self.assertFalse(self.env["white.label"]._current())
+
     def test_stylesheets(self):
         """Odoo's own stylesheets, built with these colors: a light one, so that the text on it has to change too."""
         self.brand.write({"in_use": True, "main_color": "#ffcc00"})
