@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="settings_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.clock</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_attendance.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block name="attendance_settings" position="before">
+                <block title="Clocking in at work" name="clock_settings">
+                    <setting id="clock_at_work" string="Only at work" company_dependent="1"
+                             help="The phone says where it is when somebody presses the button, and the server decides. Starts with the first workplace.">
+                        <field name="clock_at_work"/>
+                        <div invisible="not clock_at_work" class="mt-2">
+                            <field name="clock_out_too" class="oe_inline"/><label for="clock_out_too" string="For clocking out as well"/>
+                        </div>
+                        <button name="%(action_places)d" type="action" string="Workplaces" class="btn-link px-0" icon="arrow_forward" invisible="not clock_at_work"/>
+                    </setting>
+                    <setting id="clock_private" string="Never keep where somebody was" company_dependent="1"
+                             help="Only the workplace and how far away they were. Odoo's own “Device &amp; Location Tracking” would keep the position, the internet address and the browser, and look the address up at OpenStreetMap or Google. This keeps it switched off.">
+                        <field name="clock_private"/>
+                    </setting>
+                </block>
+            </block>
+            <xpath expr="//setting[field[@name='attendance_device_tracking']]" position="attributes">
+                <attribute name="invisible">clock_private</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

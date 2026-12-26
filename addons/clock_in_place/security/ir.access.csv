@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+place_officer,Officers see the workplaces,clock.place,hr_attendance.group_hr_attendance_officer,r,
+place_manager,Administrators set them,clock.place,hr_attendance.group_hr_attendance_manager,crud,
+place_company,Only those of the own companies,clock.place,,crud,"[('company_id', 'in', company_ids)]"

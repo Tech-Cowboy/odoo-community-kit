@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Where hours come from, in the lists and on the page of an entry. -->
+    <record id="attendance_management" model="ir.ui.view">
+        <field name="name">hr.attendance.list.management.clock</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree_management"/>
+        <field name="arch" type="xml">
+            <field name="employee_id" position="attributes">
+                <attribute name="width">170px</attribute>
+            </field>
+            <field name="worked_hours" position="after">
+                <field name="in_words" optional="show" width="210px"/>
+                <field name="out_words" optional="hide"/>
+                <field name="said_note" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="attendance_list" model="ir.ui.view">
+        <field name="name">hr.attendance.list.clock</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree"/>
+        <field name="arch" type="xml">
+            <field name="worked_hours" position="after">
+                <field name="in_words" optional="show"/>
+                <field name="out_words" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="attendance_form" model="ir.ui.view">
+        <field name="name">hr.attendance.form.clock</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form"/>
+        <field name="arch" type="xml">
+            <group name="group_worked_hours" position="inside">
+                <field name="in_words" invisible="not in_words"/>
+                <field name="out_words" invisible="not out_words"/>
+                <field name="said_note" invisible="not said"/>
+                <field name="said" invisible="1"/>
+            </group>
+        </field>
+    </record>
+
+    <!-- What people said when they forgot the clock, for managers: read it, press a button. -->
+    <record id="said_list" model="ir.ui.view">
+        <field name="name">hr.attendance.list.said</field>
+        <field name="model">hr.attendance</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" default_order="check_in desc">
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="check_in"/>
+                <field name="in_words"/>
+                <field name="check_out"/>
+                <field name="out_words"/>
+                <field name="worked_hours" string="Hours" widget="float_time"/>
+                <field name="said_note"/>
+                <field name="state" widget="badge" decoration-success="state == 'validated'" decoration-warning="state == 'draft'" decoration-danger="state == 'refused'"/>
+                <field name="is_manager" column_invisible="1"/>
+                <button name="action_validate" type="object" string="Agree" class="btn-primary" invisible="state != 'draft' or not check_out or not is_manager"/>
+                <button name="action_refuse" type="object" string="Refuse" class="btn-secondary" invisible="state != 'draft' or not check_out or not is_manager"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_said" model="ir.actions.act_window">
+        <field name="name">Forgot the clock</field>
+        <field name="res_model">hr.attendance</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="said_list"/>
+        <field name="search_view_id" ref="hr_attendance.hr_attendance_management_view_filter"/>
+        <field name="domain">['|', ('said', '=', True), ('source_attendance_id.said', '=', True)]</field>
+        <field name="context">{"search_default_to_approve": 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nobody forgot the clock</p>
+            <p>When somebody says later when they came or left, it waits here until you agree.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_said" name="Forgot the clock" parent="hr_attendance.menu_hr_attendance_view_attendances_management" action="action_said" sequence="4"
+              groups="hr_attendance.group_hr_attendance_officer"/>
+    <!-- Whoever is only the approver of some people doesn't have Odoo's "Management". See models/menu.py. -->
+    <menuitem id="menu_said_approver" name="Forgot the clock" parent="hr_attendance.menu_hr_attendance_root" action="action_said" sequence="5"
+              groups="hr_attendance.group_hr_attendance_officer"/>
+
+    <record id="attendance_search" model="ir.ui.view">
+        <field name="name">hr.attendance.search.management.clock</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_management_view_filter"/>
+        <field name="arch" type="xml">
+            <filter name="to_approve" position="after">
+                <filter string="Forgot the clock" name="said" domain="['|', ('said', '=', True), ('source_attendance_id.said', '=', True)]"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

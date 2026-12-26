@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="clock_in_tablet.WallClock">
+        <div class="o_wall_clock"><b t-out="this.time"/><span t-out="this.day"/></div>
+    </t>
+
+    <t t-name="clock_in_tablet.Tablet">
+        <div class="o_tablet" t-attf-class="o_on_{{ this.state.view }}">
+            <t t-if="this.state.gone">
+                <main class="o_tablet_alone">
+                    <h1>This tablet isn't set up</h1>
+                    <p>A manager does it once: log in on this tablet, open Attendances, Configuration, Tablets, and press "Use this device".</p>
+                    <a href="/odoo/action-clock_in_tablet.action_tablets" class="o_big">Log in</a>
+                </main>
+            </t>
+            <t t-else="">
+                <p t-if="!this.state.online" class="o_tablet_offline" role="alert">
+                    <b>No internet.</b> Clocking in doesn't work right now. Write down your time and tell a manager.
+                </p>
+                <t t-if="this.state.view === 'names'" t-call="clock_in_tablet.Names"/>
+                <t t-elif="this.state.view === 'person'" t-call="clock_in_tablet.Person"/>
+                <t t-elif="this.state.view === 'late'" t-call="clock_in_tablet.Late"/>
+                <t t-else="" t-call="clock_in_tablet.Done"/>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="clock_in_tablet.Names">
+        <header>
+            <WallClock now="this.now"/>
+            <div class="o_tablet_where"><b t-out="this.props.info.company"/><span t-if="this.props.info.place !== this.props.info.company" t-out="this.props.info.place"/></div>
+            <button type="button" class="o_tablet_in" t-att-class="{ o_active: this.state.onlyIn }" t-att-aria-pressed="this.state.onlyIn" t-on-click="() => this.state.onlyIn = !this.state.onlyIn"><b t-out="this.countIn"/> in now</button>
+            <button t-if="this.canFill" type="button" class="o_tablet_fill" title="Full screen" aria-label="Full screen" t-on-click="() => this.fill()"><i class="oi" data-icon="fullscreen"/></button>
+        </header>
+        <nav t-if="this.many" class="o_tablet_letters" aria-label="Find your name">
+            <button t-if="this.state.letters" type="button" class="o_typed" t-on-click="() => this.state.letters = ''"><t t-out="this.state.letters"/><i class="oi" data-icon="close" aria-label="Show everybody"/></button>
+            <span t-else="">Your letter</span>
+            <button t-foreach="this.letters" t-as="letter" t-key="letter" type="button" t-att-data-letter="letter" t-on-click="() => this.letter(letter)" t-out="letter"/>
+        </nav>
+        <main class="o_tablet_names">
+            <button t-foreach="this.found" t-as="person" t-key="person.id" type="button" class="o_tablet_name" t-att-class="{ o_here: person.since }" t-att-data-name="person.name" t-att-disabled="!this.state.online" t-on-click="() => this.choose(person)">
+                <img alt="" loading="lazy" t-att-src="person.picture"/>
+                <span>
+                    <b t-out="this.first(person.name)"/>
+                    <t t-out="this.rest(person.name)"/>
+                    <em t-if="person.since" t-out="this.sinceText(person)"/>
+                </span>
+            </button>
+            <p t-if="this.state.people and !this.found.length">Nobody here. Your name is missing? Please tell a manager.</p>
+        </main>
+        <footer t-if="!this.state.awake">This browser can't keep the screen on. In the settings of the tablet, set it to never go to sleep.</footer>
+    </t>
+
+    <t t-name="clock_in_tablet.Who">
+        <div class="o_tablet_who">
+            <img alt="" t-att-src="this.state.person.picture"/>
+            <h1 t-out="this.state.person.name"/>
+            <p t-if="this.state.person.since" t-out="this.sinceText(this.state.person)"/>
+            <p t-else="">Not in yet</p>
+        </div>
+    </t>
+
+    <t t-name="clock_in_tablet.Person">
+        <main class="o_tablet_person">
+            <t t-call="clock_in_tablet.Who"/>
+            <div class="o_tablet_do">
+                <div t-if="this.state.person.pin" class="o_tablet_pin">
+                    <p t-att-class="{ o_wrong: this.state.wrong }" role="status"><t t-if="this.state.wrong" t-out="this.state.wrong"/><t t-else="">Your PIN</t></p>
+                    <div class="o_dots" aria-hidden="true"><i t-foreach="[...this.state.pin]" t-as="dot" t-key="dot_index"/></div>
+                    <div class="o_keys">
+                        <button t-foreach="[1, 2, 3, 4, 5, 6, 7, 8, 9]" t-as="digit" t-key="digit" type="button" t-att-data-key="digit" t-on-click="() => this.key(digit)" t-out="digit"/>
+                        <button type="button" class="o_empty" disabled=""/>
+                        <button type="button" data-key="0" t-on-click="() => this.key(0)">0</button>
+                        <button type="button" aria-label="Take back the last one" t-on-click="() => this.key('back')"><i class="oi" data-icon="backspace"/></button>
+                    </div>
+                </div>
+                <p t-elif="this.state.wrong" class="o_wrong" role="alert" t-out="this.state.wrong"/>
+                <t t-if="this.forgot">
+                    <button type="button" class="o_big o_out" t-att-disabled="!this.ready" t-on-click="() => this.late()">I forgot to clock out</button>
+                    <button type="button" class="o_small" t-att-disabled="!this.ready" t-on-click="() => this.press('out')">No, I'm leaving only now</button>
+                </t>
+                <button t-elif="this.state.person.since" type="button" class="o_big o_out" t-att-disabled="!this.ready" t-on-click="() => this.press('out')"><t t-if="this.state.busy">One moment…</t><t t-else="">Clock out</t></button>
+                <button t-else="" type="button" class="o_big o_in" t-att-disabled="!this.ready" t-on-click="() => this.press('in')"><t t-if="this.state.busy">One moment…</t><t t-else="">Clock in</t></button>
+                <button type="button" class="o_small o_not_me" t-on-click="() => this.back()">That's not me</button>
+            </div>
+        </main>
+    </t>
+
+    <t t-name="clock_in_tablet.Late">
+        <main class="o_tablet_person">
+            <t t-call="clock_in_tablet.Who"/>
+            <div class="o_tablet_do">
+                <p class="o_ask">When did you leave on <t t-out="this.leftDay"/>?</p>
+                <div class="o_tablet_time">
+                    <button type="button" data-shift="-60" aria-label="One hour earlier" t-on-click="() => this.shift(-60)">−1 h</button>
+                    <button type="button" data-shift="-15" aria-label="15 minutes earlier" t-on-click="() => this.shift(-15)">−15</button>
+                    <b t-out="this.leftTime"/>
+                    <button type="button" data-shift="15" aria-label="15 minutes later" t-on-click="() => this.shift(15)">+15</button>
+                    <button type="button" data-shift="60" aria-label="One hour later" t-on-click="() => this.shift(60)">+1 h</button>
+                </div>
+                <p t-if="this.state.wrong" class="o_wrong" role="alert" t-out="this.state.wrong"/>
+                <button type="button" class="o_big o_out" t-att-disabled="!this.ready" t-on-click="() => this.sayLeft()">I left at <t t-out="this.leftTime"/></button>
+                <button type="button" class="o_small" t-on-click="() => this.back()">Cancel</button>
+            </div>
+        </main>
+    </t>
+
+    <t t-name="clock_in_tablet.Done">
+        <main class="o_tablet_done" t-attf-class="o_done_{{ this.state.answer.kind }}" t-on-click="() => this.back()">
+            <img alt="" t-att-src="this.state.answer.picture"/>
+            <div role="status">
+                <h1 t-out="this.title"/>
+                <p t-out="this.lines[0]"/>
+                <b t-if="this.lines[1]" t-out="this.lines[1]"/>
+                <button t-if="this.state.answer.kind === 'said'" type="button" class="o_big o_in" t-att-disabled="!this.ready" t-on-click.stop="() => this.press('in')">Clock in now</button>
+            </div>
+            <i class="o_left" t-attf-style="animation-duration: {{ this.state.answer.kind === 'said' ? 25 : this.props.info.stay }}s"/>
+        </main>
+    </t>
+</templates>

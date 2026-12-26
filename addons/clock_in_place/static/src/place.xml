@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="clock_in_place.ClockHere">
+        <div class="o_clock_here">
+            <svg t-if="this.middle" viewBox="0 0 170 170" role="img" aria-label="The circle in which clocking in works">
+                <circle cx="85" cy="85" r="50" class="o_reach"/>
+                <path d="M85 85h50" class="o_reach"/>
+                <text x="110" y="80" text-anchor="middle" t-out="this.form.reach + (this.form.unit === 'feet' ? ' ft' : ' m')"/>
+                <circle cx="85" cy="85" r="4" class="o_middle"/>
+                <t t-if="this.dot">
+                    <circle t-att-cx="this.dot.x" t-att-cy="this.dot.y" r="7" class="o_you"/>
+                    <text t-att-x="this.dot.x" t-att-y="this.dot.y + (this.dot.y &lt; 85 ? -11 : 19)" text-anchor="middle">You</text>
+                </t>
+            </svg>
+            <div>
+                <p t-if="this.found.text" t-att-class="this.found.good ? 'o_good' : 'o_bad'" role="status" t-out="this.found.text"/>
+                <ol t-if="this.found.steps.length"><li t-foreach="this.found.steps" t-as="step" t-key="step_index" t-out="step"/></ol>
+                <button t-if="!this.props.readonly" type="button" class="btn btn-primary o_clock_take" t-att-disabled="this.found.busy" t-on-click="() => this.takeHere()"><t t-if="this.found.busy">Looking…</t><t t-else="">I'm here now</t></button>
+                <t t-if="this.middle">
+                    <button type="button" class="btn btn-secondary o_clock_try" t-att-disabled="this.found.busy" t-on-click="() => this.tryHere()">Does it work from here?</button>
+                    <a t-att-href="this.map" target="_blank" rel="noopener noreferrer" class="btn btn-link">See it on a map</a>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

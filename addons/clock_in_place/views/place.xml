@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="place_form" model="ir.ui.view">
+        <field name="name">clock.place.form</field>
+        <field name="model">clock.place</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name" string="Workplace"/>
+                        <h1><field name="name" placeholder="Greenhouse and shop"/></h1>
+                    </div>
+                    <group>
+                        <group string="Where it is">
+                            <field name="point" placeholder="39.828, -98.579"/>
+                            <field name="latitude" invisible="1"/>
+                            <field name="longitude" invisible="1"/>
+                            <label for="reach"/>
+                            <div class="o_clock_reach">
+                                <field name="reach"/>
+                                <field name="unit"/>
+                                <span>from the middle</span>
+                            </div>
+                            <field name="tz"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Set it by standing there">
+                            <widget name="clock_here" colspan="2"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        A phone says where it is, and how sure it is of that. If it's sure to 500 feet (150 meters) or better, the doubt counts for your people:
+                        with "give or take 60 feet", 60 feet outside the circle still counts. If it's less sure, it only knows the neighborhood, and the page
+                        shows how to turn on the exact location. Indoors, phones are often 50 to 150 feet off, so don't make the circle too small.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="place_list" model="ir.ui.view">
+        <field name="name">clock.place.list</field>
+        <field name="model">clock.place</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="point"/>
+                <field name="reach" width="110px"/>
+                <field name="unit" nolabel="1"/>
+                <field name="tz" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_places" model="ir.actions.act_window">
+        <field name="name">Workplaces</field>
+        <field name="res_model">clock.place</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Where do your people work?</p>
+            <p>Add the first workplace. From then on, people can only clock in when they are there. Until then, they clock in from anywhere, as before.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_places" name="Workplaces" parent="hr_attendance.menu_hr_attendance_configuration" action="action_places" sequence="5"
+              groups="hr_attendance.group_hr_attendance_manager"/>
+</odoo>

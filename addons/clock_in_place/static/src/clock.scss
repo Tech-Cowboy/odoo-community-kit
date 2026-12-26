@@ -1,0 +1,108 @@
+// The menu at the top, the two dialogs, and the page of a workplace.
+.o_clock_more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 22rem;
+    font-size: .875em;
+
+    > span {
+        flex: 1 1 12rem;
+        color: $o-gray-700;
+    }
+
+    .btn {
+        padding-inline: 0;
+        font-size: 1em;
+    }
+}
+
+.o_clock_long {
+    max-width: 21rem;
+    padding: .6rem .75rem;
+    border-radius: $o-border-radius;
+    background: #fbeccb;
+    color: #5c3d00;
+}
+
+.o_clock_help {
+    ol li { margin-bottom: .5rem; }
+
+    label {
+        display: block;
+        margin-bottom: 1rem;
+        font-weight: 500;
+    }
+
+    .form-control {
+        min-height: 2.75rem;
+        margin-top: .25rem;
+        padding: .4rem .65rem;
+        border: 1px solid $o-gray-400;
+        border-radius: $o-border-radius;
+    }
+
+    .o_clock_when {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 .75rem;
+
+        label:first-child { grid-column: 1 / -1; }
+
+        @include media-breakpoint-up(md) {
+            grid-template-columns: repeat(3, 1fr);
+
+            label:first-child { grid-column: auto; }
+        }
+    }
+
+    @include media-breakpoint-down(md) {
+        .modal-footer .btn {
+            flex: 1 1 auto;
+            min-height: 2.9rem;
+        }
+    }
+}
+
+.o_clock_reach {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem;
+    white-space: nowrap;
+
+    .o_field_widget[name=reach] { width: 3.5rem; }
+    .o_field_widget[name=unit] { width: 5.5rem; }
+}
+
+.o_clock_here {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: .5rem;
+
+    > div { flex: 1 1 17rem; }
+    .btn { margin: 0 .25rem .5rem 0; }
+    .o_good { color: #1c6b35; font-weight: 500; }
+    .o_bad { color: #a32121; font-weight: 500; }
+
+    @include media-breakpoint-down(md) {
+        .btn:not(.btn-link) {
+            width: 100%;
+            min-height: 2.9rem;
+        }
+    }
+
+    svg {
+        flex: none;
+        width: 11rem;
+        border: 1px solid $o-gray-300;
+        border-radius: $o-border-radius-lg;
+
+        text { fill: $o-gray-700; font-size: 10px; }
+        .o_reach { fill: rgba(#155e6b, .1); stroke: #155e6b; stroke-dasharray: 3 3; }
+        .o_middle { fill: #155e6b; }
+        .o_you { fill: #d9822b; stroke: #fff; stroke-width: 2; }
+    }
+}

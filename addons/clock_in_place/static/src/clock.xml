@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="clock_in_place.attendance_menu" t-inherit="hr_attendance.attendance_menu" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_wrap_btn_sign_out')]" position="before">
+            <p t-if="this.clockForgotten" class="o_clock_long mx-2 mb-1" role="status" t-out="this.clockSince"/>
+        </xpath>
+        <xpath expr="//div[hasclass('o_wrap_btn_sign_out')]" position="after">
+            <div t-if="this.state.employee?.id" class="o_clock_more px-2 pb-2">
+                <span t-if="this.state.employee.clock_asks"><i class="oi me-1" data-icon="location_on" aria-hidden="true"/>Only at work. Your location is looked at once, and not kept.</span>
+                <button type="button" class="btn btn-link o_clock_forgot" t-on-click="() => this.forgotClock()">Forgot the clock?</button>
+            </div>
+        </xpath>
+    </t>
+
+    <t t-name="clock_in_place.ClockHelp">
+        <Dialog title="this.title" size="'md'" contentClass="'o_clock_help'">
+            <p t-out="this.text"/>
+            <ol t-if="this.steps.length"><li t-foreach="this.steps" t-as="step" t-key="step_index" t-out="step"/></ol>
+            <t t-set-slot="footer">
+                <button t-if="this.left" type="button" class="btn btn-primary o_clock_left" t-on-click="() => this.then(this.props.forgot)">Say when I left</button>
+                <button type="button" class="btn o_clock_again" t-att-class="this.left ? 'btn-secondary' : 'btn-primary'" data-available-offline="" t-on-click="() => this.then(this.props.again)">Try again</button>
+                <button type="button" class="btn btn-secondary" data-available-offline="" t-on-click="() => this.props.close()">Close</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="clock_in_place.ForgotClock">
+        <Dialog title.translate="Forgot the clock?" size="'md'" contentClass="'o_clock_help'">
+            <p t-out="this.text"/>
+            <div class="o_clock_when">
+                <label>Day<input type="date" name="day" class="form-control" t-model.proxy="this.said.day" t-att-max="this.today"/></label>
+                <label>Came<input type="time" name="came" class="form-control" t-model.proxy="this.said.came"/></label>
+                <label>Left<input type="time" name="left" class="form-control" t-model.proxy="this.said.left"/></label>
+            </div>
+            <label>What happened?<input type="text" name="note" class="form-control" maxlength="200" placeholder="My phone was empty" t-model.proxy="this.said.note"/></label>
+            <p t-if="this.said.wrong" class="text-danger mb-0" role="alert" t-out="this.said.wrong"/>
+            <p t-else="" class="text-muted mb-0"><t t-out="this.length"/> A manager has a look, then it counts.</p>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary o_clock_send" t-att-disabled="this.said.busy" t-on-click="() => this.send()">Send</button>
+                <button type="button" class="btn btn-secondary" t-on-click="() => this.props.close()">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

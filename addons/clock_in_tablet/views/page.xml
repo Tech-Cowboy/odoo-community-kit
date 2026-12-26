@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="page" name="Tablet at the wall">
+        <t t-set="head">
+            <title>Clock in</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no"/>
+            <meta name="theme-color" content="#f7f2e8"/>
+            <meta name="robots" content="noindex"/>
+            <t t-call-assets="clock_in_tablet.assets"/>
+            <script type="text/javascript">
+                odoo.define("clock_in_tablet.start", ["@clock_in_tablet/tablet"], (require) => require("@clock_in_tablet/tablet").start(<t t-out="json.dumps(info)"/>));
+            </script>
+        </t>
+        <t t-call="web.layout" html_data="{'lang': info['lang']}" head="head">
+            <body class="o_tablet_body"/>
+        </t>
+    </template>
+</odoo>

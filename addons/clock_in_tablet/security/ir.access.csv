@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+tablet_manager,Administrators set them up,clock.tablet,hr_attendance.group_hr_attendance_manager,crud,
+tablet_company,Only those of the own companies,clock.tablet,,crud,"[('company_id', 'in', company_ids)]"
