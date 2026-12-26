@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ten labels of 4 x 2 inches on a Letter sheet, the common size for shipping labels. No margins and no shrinking, so that an inch
+         here is an inch on paper. -->
+    <record id="paper" model="report.paperformat">
+        <field name="name">Easy Repairs: ten labels on a Letter sheet</field>
+        <field name="format">Letter</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_spacing">0</field>
+        <field name="disable_shrinking" eval="True"/>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="labels" model="ir.actions.report">
+        <field name="name">Labels to scan</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">easy_repairs.label_sheets</field>
+        <field name="print_report_name">'Labels'</field>
+        <field name="paperformat_id" ref="easy_repairs.paper"/>
+        <field name="binding_model_id" ref="maintenance.model_maintenance_equipment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- A page of its own, without Odoo's layout for reports: that one brings along styles for tables, and they would move everything. It
+         also fetches nothing from the server, so it comes out the same everywhere. Tables, because the program that makes the PDF is too
+         old for anything newer. It ignores a margin at the top of a page as well: hence the padding. Around the code stays as much white
+         as four of its squares, or phones don't find it. -->
+    <template id="label_sheets">
+        <html>
+            <body>
+                <main>
+                    <meta charset="utf-8"/>
+                    <style>
+                        body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #1d2529; }
+                        table { border-collapse: collapse; border-spacing: 0; }
+                        td { padding: 0; vertical-align: middle; }
+                        .easy_sheet { page-break-after: always; padding: 0.5in 0 0 0.156in; }
+                        .easy_sheet:last-child { page-break-after: auto; }
+                        .easy_label { width: 4in; height: 2in; }
+                        .easy_gap { width: 0.188in; }
+                        .easy_code { width: 1.4in; padding: 0 0.2in; }
+                        .easy_code img { display: block; width: 1.4in; height: 1.4in; }
+                        .easy_words { width: 2.05in; }
+                        .easy_ask { font-size: 13px; font-weight: bold; color: #155e6b; }
+                        .easy_name { max-height: 46px; margin: 4px 0 3px; overflow: hidden; font-size: 20px; font-weight: bold; line-height: 23px; }
+                        .easy_long { max-height: 54px; font-size: 16px; line-height: 18px; }
+                        .easy_place { max-height: 32px; overflow: hidden; font-size: 13px; line-height: 16px; }
+                        .easy_address { margin-top: 6px; font-size: 9px; color: #55606a; word-wrap: break-word; }
+                    </style>
+                    <div t-foreach="docs._label_sheets(docs)" t-as="sheet" class="easy_sheet">
+                        <table>
+                            <tr t-foreach="sheet" t-as="row">
+                                <t t-foreach="row" t-as="thing">
+                                    <td t-if="thing_index" class="easy_gap"/>
+                                    <td class="easy_label">
+                                        <table>
+                                            <tr>
+                                                <td class="easy_code"><img t-att-src="thing._label_code()" alt=""/></td>
+                                                <td class="easy_words">
+                                                    <div class="easy_ask">Something wrong? Scan me.</div>
+                                                    <div t-attf-class="easy_name #{'easy_long' if len(thing.name) > 30 else ''}" t-out="thing.name"/>
+                                                    <div class="easy_place" t-out="thing.place"/>
+                                                    <div class="easy_address" t-out="thing._label_address()"/>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </t>
+                            </tr>
+                        </table>
+                    </div>
+                </main>
+            </body>
+        </html>
+    </template>
+</odoo>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="root" name="Easy Repairs" web_icon="easy_repairs,static/description/icon.png" groups="base.group_user" sequence="124">
+        <menuitem id="menu_page" name="Repairs" action="page" sequence="1"/>
+        <menuitem id="menu_equipment" name="Equipment" action="equipment" sequence="2"/>
+        <menuitem id="menu_care" name="Regular care" action="care" sequence="3" groups="maintenance.group_equipment_manager"/>
+        <menuitem id="menu_setup" name="Setup" sequence="9" groups="maintenance.group_equipment_manager">
+            <menuitem id="menu_teams" name="Teams" action="maintenance.maintenance_team_action_settings" sequence="1"/>
+            <menuitem id="menu_kinds" name="Kinds of equipment" action="maintenance.hr_equipment_category_action" sequence="2"/>
+            <menuitem id="menu_settings" name="Settings" action="maintenance.action_maintenance_configuration" sequence="3" groups="base.group_system"/>
+        </menuitem>
+    </menuitem>
+</odoo>

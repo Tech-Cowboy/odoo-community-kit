@@ -1,0 +1,159 @@
+// The page to report something and the board. Big enough for a thumb in a work glove, and calm: color says something, or it isn't there.
+$easy-teal: #155e6b;
+$easy-red: #b3261e;
+$easy-amber: #7a4d00;
+$easy-green: #1d6b3a;
+
+.o_easy_page {
+    height: 100%; overflow: auto; overscroll-behavior: contain; background: $o-gray-100; color: $o-gray-900; font-size: 1rem;
+    h1 { margin: 0; font: 600 1.5rem/1.25 #{$o-headings-font-family}; color: $o-gray-900; }
+    h2 { margin: 0; font: 600 1.1rem/1.3 #{$o-headings-font-family}; color: $o-gray-900; }
+    p { margin: 0; }
+    button:focus-visible, label:has(input:focus-visible), input:focus-visible, textarea:focus-visible { outline: 3px solid rgba($easy-teal, .45); outline-offset: 1px; }
+    input[type="text"], input[type="search"], textarea {
+        width: 100%; min-height: 48px; padding: .65rem .8rem; border: 1px solid $o-gray-500; border-radius: 10px; background: $o-white; color: $o-gray-900;
+        font-size: 1rem; line-height: 1.4; // at least 16 pixels, or an iPhone zooms in
+        &::placeholder { color: $o-gray-600; }
+    }
+}
+.o_easy_quiet { color: $o-gray-700; }
+.o_easy_text, .o_easy_facts, .o_easy_state, .o_easy_part h2, .o_easy_broken { .oi { margin-right: .3rem; } }
+
+.o_easy_button {
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 48px; margin: 0; padding: .5rem 1rem; border: 1px solid $o-gray-400;
+    border-radius: 10px; background: $o-white; color: $o-gray-900; font-weight: 600; cursor: pointer;
+    &:hover { background: $o-gray-200; }
+    &:disabled { opacity: .55; }
+    &.o_easy_main { border-color: $easy-teal; background: $easy-teal; color: white; &:hover { background: darken($easy-teal, 6%); } }
+    input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+}
+.o_easy_icon {
+    display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: $o-gray-700;
+    .oi { font-size: 1.35rem; }
+    &:hover { background: $o-gray-200; }
+}
+
+// ---- tabs, only for whoever repairs ----
+.o_easy_tabs {
+    position: sticky; top: 0; z-index: 5; display: flex; gap: .25rem; padding: 0 1rem; border-bottom: 1px solid $o-gray-300; background: $o-white;
+    @include media-breakpoint-down(md) { padding: 0 .3rem; }
+    button { display: inline-flex; align-items: center; gap: .4rem; min-height: 50px; padding: 0 .9rem; border: 0; border-bottom: 3px solid transparent; background: none; color: $o-gray-700; font-weight: 600; }
+    button.o_on { border-color: $easy-teal; color: $easy-teal; }
+}
+.o_easy_count { padding: .05rem .5rem; border-radius: 1rem; background: $easy-teal; color: white; font-size: .85rem; }
+
+// ---- report something ----
+.o_easy_report {
+    display: grid; grid-template-columns: minmax(0, 540px) minmax(0, 420px); justify-content: center; align-items: start; gap: 1.5rem; padding: 1.5rem;
+    @include media-breakpoint-down(md) { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: .75rem; }
+}
+.o_easy_form {
+    display: flex; flex-direction: column; gap: .8rem; padding: 1.25rem; border: 1px solid $o-gray-300; border-radius: 16px; background: $o-white;
+    > label:not(.o_easy_switch), .o_easy_find > label { margin: .2rem 0 -.45rem; font-weight: 600; }
+    .o_easy_find > label { display: block; margin: 0 0 .35rem; }
+    @include media-breakpoint-down(md) { padding: 1rem; }
+}
+.o_easy_thing, .o_easy_find li button {
+    display: flex; align-items: center; gap: .75rem; width: 100%; text-align: left;
+    img, > .oi { flex: none; width: 60px; height: 60px; border-radius: 10px; object-fit: cover; background: $o-gray-200; }
+    > .oi { display: flex; align-items: center; justify-content: center; color: $o-gray-600; font-size: 1.6rem; }
+    div, > span { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+    strong { font-size: 1.08rem; line-height: 1.25; }
+    small, div > span { color: $o-gray-700; font-size: .95rem; }
+}
+.o_easy_thing { padding: .6rem; border: 2px solid $easy-teal; border-radius: 12px; background: mix($easy-teal, $o-white, 5%); }
+.o_easy_find {
+    position: relative;
+    ul { position: absolute; z-index: 4; inset: 100% 0 auto; margin: .3rem 0 0; padding: .3rem; border: 1px solid $o-gray-400; border-radius: 12px; background: $o-white; box-shadow: 0 10px 28px rgba(black, .16); list-style: none; }
+    li button { min-height: 56px; padding: .35rem; border: 0; border-radius: 9px; background: none; color: inherit; &:hover, &:focus-visible { background: $o-gray-200; } }
+    li img, li button > .oi { width: 46px; height: 46px; }
+}
+.o_easy_notice {
+    padding: .75rem .9rem; border-left: 4px solid #e7a45f; border-radius: 8px; background: mix(#e7a45f, $o-white, 14%);
+    p { margin: .15rem 0 .35rem; }
+}
+.o_easy_missing { margin-top: -.4rem !important; color: $easy-red; font-weight: 600; }
+.o_easy_cameras {
+    display: flex; gap: .6rem;
+    .o_easy_button { position: relative; flex: 1 1 auto; min-height: 60px; padding: .5rem .7rem; white-space: nowrap; }
+    .o_easy_button:first-child { flex-grow: 3; border: 2px dashed $easy-teal; color: $easy-teal; }
+    .oi { font-size: 1.4rem; color: $easy-teal; }
+}
+.o_easy_photo {
+    position: relative; overflow: hidden; border-radius: 12px; background: $o-gray-200; text-align: center;
+    img { max-width: 100%; max-height: 260px; }
+    .o_easy_icon { position: absolute; top: .5rem; right: .5rem; background: rgba(black, .62); color: white; }
+}
+.o_easy_switch {
+    display: flex; align-items: center; gap: .8rem; min-height: 56px; margin: 0; padding: .55rem .9rem; border: 1px solid $o-gray-400; border-radius: 12px; cursor: pointer;
+    span { display: flex; flex-direction: column; line-height: 1.3; }
+    small { color: $o-gray-700; font-size: .92rem; }
+    input {
+        flex: none; appearance: none; position: relative; width: 50px; height: 30px; margin: 0; border-radius: 15px; background: $o-gray-500; transition: background .15s;
+        &::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: white; transition: left .15s; }
+        &:checked { background: $easy-red; &::after { left: 23px; } }
+    }
+    &.o_on { border-color: $easy-red; background: mix($easy-red, $o-white, 6%); }
+}
+.o_easy_send { min-height: 54px; font-size: 1.1rem; }
+.o_easy_sent { align-items: center; padding: 2rem 1.25rem; text-align: center; > .oi { font-size: 3.4rem; color: $easy-green; } }
+
+// ---- your reports ----
+.o_easy_mine { display: flex; flex-direction: column; gap: .6rem; h2 { padding: .3rem .2rem 0; } > p { padding: 0 .2rem; } }
+.o_easy_report_row {
+    display: flex; gap: .75rem; padding: .7rem; border: 1px solid $o-gray-300; border-radius: 12px; background: $o-white;
+    > img, > .oi { flex: none; width: 56px; height: 56px; border-radius: 9px; object-fit: cover; background: $o-gray-200; }
+    > .oi { display: flex; align-items: center; justify-content: center; color: $o-gray-600; font-size: 1.5rem; }
+    div { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+    &.o_asked { border: 2px solid $easy-teal; }
+}
+.o_easy_state, .o_easy_who { font-weight: 600; .oi { vertical-align: -2px; } }
+[data-state="taken"] { color: $easy-teal; }
+[data-state="open"] { color: $easy-amber; }
+[data-state="done"] { color: $easy-green; }
+[data-state="cancelled"] { color: $o-gray-700; }
+
+// ---- the board ----
+.o_easy_board { display: flex; flex-direction: column; gap: 1.1rem; width: 100%; max-width: 1480px; margin: 0 auto; padding: 1rem 1.25rem 3rem; @include media-breakpoint-down(md) { padding: .75rem .75rem 3rem; } }
+.o_easy_above {
+    display: flex; flex-wrap: wrap; gap: .5rem;
+    input[type="search"] { flex: 1 1 180px; width: auto; max-width: 300px; min-height: 44px; margin-left: auto; padding: .4rem .8rem; }
+    @include media-breakpoint-down(md) { gap: .4rem; input[type="search"] { flex-basis: 100%; max-width: none; } }
+}
+.o_easy_choice {
+    min-height: 44px; padding: .3rem .85rem; border: 1px solid $o-gray-400; border-radius: 22px; background: $o-white; color: $o-gray-800; font-weight: 600; white-space: nowrap;
+    span { color: $o-gray-700; font-weight: 400; }
+    &.o_on { border-color: $easy-teal; background: $easy-teal; color: white; span { color: white; } }
+}
+.o_easy_part {
+    h2 button { display: inline-flex; align-items: center; gap: .35rem; min-height: 40px; padding: 0 .5rem 0 0; border: 0; background: none; color: inherit; font: inherit; .oi { color: $o-gray-700; } span { color: $o-gray-700; font-weight: 400; } }
+    &[data-part="urgent"] h2, &[data-part="late"] h2 { color: $easy-red; }
+}
+.o_easy_cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(#{"min(100%, 350px)"}, 1fr)); gap: .8rem; }
+.o_easy_card {
+    display: grid; grid-template-areas: "picture text more" "facts facts facts" "steps steps steps"; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto;
+    column-gap: .75rem; row-gap: .6rem;
+    padding: .8rem; border: 1px solid $o-gray-300; border-radius: 14px; background: $o-white;
+    [data-part="urgent"] & { border-color: $easy-red; box-shadow: inset 4px 0 0 $easy-red; }
+    > .o_easy_more { grid-area: more; margin: -.3rem -.4rem 0 -.4rem; }
+}
+.o_easy_picture {
+    grid-area: picture; display: flex; align-items: center; justify-content: center; width: 78px; height: 78px; padding: 0; overflow: hidden; border: 0; border-radius: 10px; background: $o-gray-200; color: $o-gray-600;
+    img { width: 100%; height: 100%; object-fit: cover; }
+    .oi { font-size: 1.8rem; }
+}
+.o_easy_text { grid-area: text; display: flex; flex-direction: column; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; text-wrap: pretty; .oi { font-size: .95rem; vertical-align: -2px; } }
+.o_easy_name { padding: 0; border: 0; background: none; color: $o-gray-900; font-size: 1.08rem; font-weight: 600; line-height: 1.3; text-align: left; &:hover { text-decoration: underline; } }
+.o_easy_facts { grid-area: facts; display: flex; flex-wrap: wrap; align-content: start; gap: .15rem .9rem; font-size: .95rem; .oi { font-size: 1.05rem; vertical-align: -3px; } }
+.o_easy_told { flex: 1 0 100%; color: $o-gray-700; font-size: .9rem; }
+.o_easy_steps { grid-area: steps; display: flex; gap: .5rem; .o_easy_button { flex: 1 1 0; min-height: 46px; padding: .3rem .4rem; white-space: nowrap; } }
+.o_easy_all { margin-top: .8rem; }
+.o_easy_nothing { display: flex; flex-direction: column; align-items: center; gap: .5rem; padding: 4rem 1rem; color: $o-gray-700; text-align: center; .oi { font-size: 3rem; color: $easy-green; } }
+
+// ---- the list of equipment ----
+.o_kanban_view.o_easy_things {
+    .o_kanban_record { min-height: 108px; padding: .6rem; border-radius: 12px; }
+    .o_easy_thing_photo { flex: none; display: flex; align-items: center; justify-content: center; width: 92px; height: 92px; overflow: hidden; border-radius: 10px; background: $o-gray-200; color: $o-gray-600; > .oi { font-size: 2rem; } .o_field_image, .o_field_image > div { width: 100%; height: 100%; } }
+    .o_easy_thing_text { min-width: 0; padding-left: .8rem; line-height: 1.35; }
+    .o_easy_broken { color: $easy-red; font-weight: 600; .oi { vertical-align: -2px; } .o_field_widget { display: inline; } }
+}

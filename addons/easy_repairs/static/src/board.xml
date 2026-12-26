@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="easy_repairs.Board">
+        <div class="o_easy_board" t-ref="this.root">
+            <div t-if="this.props.cards.length" class="o_easy_above">
+                <button t-foreach="this.choices" t-as="choice" t-key="choice.key" type="button" class="o_easy_choice" t-att-class="{ o_on: this.state.who === choice.key }"
+                    t-att-data-who="choice.key" t-on-click="() => this.state.who = choice.key"><t t-out="choice.name"/> <span t-out="choice.count"/></button>
+                <input type="search" placeholder="Search" aria-label="Search" t-att-value="this.state.find" t-on-input="(ev) => this.state.find = ev.target.value"/>
+            </div>
+
+            <div t-if="!this.parts.length" class="o_easy_nothing">
+                <i class="oi" data-icon="check_circle"/>
+                <t t-if="this.props.cards.length">Nothing here fits. Choose “All” or search for something else.</t>
+                <t t-else="">Nothing to repair. What people report shows up here at once.</t>
+            </div>
+
+            <section t-foreach="this.parts" t-as="part" t-key="part.key" class="o_easy_part" t-att-data-part="part.key">
+                <h2>
+                    <button type="button" t-att-aria-expanded="part.folded ? 'false' : 'true'" t-on-click="() => this.state.folded[part.key] = !part.folded">
+                        <i class="oi" t-att-data-icon="part.folded ? 'chevron_right' : 'expand_more'"/><t t-out="part.name"/> <span t-out="part.count"/>
+                    </button>
+                </h2>
+                <div t-if="!part.folded" class="o_easy_cards">
+                    <article t-foreach="part.cards" t-as="card" t-key="card.id" class="o_easy_card" t-att-data-repair="card.id">
+                        <button t-if="card.photo or card.thing_photo" type="button" class="o_easy_picture" aria-label="Show the photo" t-on-click="() => this.look(card)">
+                            <img t-att-src="this.pictureOf(card)" alt="" loading="lazy"/>
+                        </button>
+                        <span t-else="" class="o_easy_picture"><i class="oi" t-att-data-icon="card.care ? 'autorenew' : 'build'"/></span>
+                        <div class="o_easy_text">
+                            <button type="button" class="o_easy_name" t-on-click="() => this.open(card)" t-out="card.name"/>
+                            <span t-if="card.thing"><t t-out="card.thing"/><t t-if="card.place">, <t t-out="card.place"/></t></span>
+                            <span class="o_easy_quiet">
+                                <t t-if="card.care"><i class="oi" data-icon="autorenew"/><t t-out="card.rhythm or 'Regular care'"/></t>
+                                <t t-else=""><t t-out="card.reporter"/>, <t t-out="this.since(card.reported)"/></t>
+                                <span t-if="this.props.teams > 1" class="text-nowrap"> · <t t-out="card.team"/></span>
+                            </span>
+                        </div>
+                        <Dropdown position="'bottom-end'">
+                            <button type="button" class="o_easy_icon o_easy_more" aria-label="More"><i class="oi" data-icon="more_vert"/></button>
+                            <t t-set-slot="content">
+                                <t t-if="card.state === 'open'">
+                                    <DropdownItem onSelected="() => this.onPlan(card)">Choose a day</DropdownItem>
+                                    <DropdownItem t-if="card.planned and !card.care" onSelected="() => this.step(card, 'easy_plan', false)">No day yet</DropdownItem>
+                                    <DropdownItem onSelected="() => this.onNotNeeded(card)"><t t-if="card.care">Not this time</t><t t-else="">Not needed</t></DropdownItem>
+                                </t>
+                                <DropdownItem t-else="" onSelected="() => this.step(card, 'easy_open_again')">Open again</DropdownItem>
+                                <DropdownItem onSelected="() => this.open(card)">Show all of it</DropdownItem>
+                            </t>
+                        </Dropdown>
+                        <div class="o_easy_facts">
+                            <span class="o_easy_who" t-att-data-state="card.state === 'open' and card.who.length ? 'taken' : card.state">
+                                <i class="oi" t-att-data-icon="card.state === 'done' ? 'check_circle' : card.state === 'open' ? 'person' : 'close'"/>
+                                <t t-out="this.howFar(card)"/><t t-if="card.closed">, <t t-out="this.closedOn(card)"/></t><t t-if="card.state !== 'open' and card.who.length"> · <t t-out="this.names(card.who)"/></t>
+                            </span>
+                            <span t-if="card.state === 'open' and card.planned" class="o_easy_day"><i class="oi" data-icon="calendar_today"/><t t-out="this.plannedFor(card)"/></span>
+                            <span t-if="card.told.length" class="o_easy_told"><i class="oi" data-icon="notifications"/>Told: <t t-out="this.names(card.told)"/></span>
+                        </div>
+                        <div t-if="card.state === 'open'" class="o_easy_steps">
+                            <button t-if="!card.who.length" type="button" class="o_easy_button o_easy_main" data-step="take" t-att-disabled="this.state.busy" t-on-click="() => this.step(card, 'easy_take')">I'll take it</button>
+                            <button type="button" class="o_easy_button" t-att-class="{ o_easy_main: card.who.length }" data-step="done" t-att-disabled="this.state.busy" t-on-click="() => this.close(card, 'easy_done')">Done</button>
+                            <button t-if="card.mine" type="button" class="o_easy_button" data-step="give" t-att-disabled="this.state.busy" t-on-click="() => this.step(card, 'easy_give_back')">Give it back</button>
+                        </div>
+                    </article>
+                </div>
+                <button t-if="!part.folded and part.count > part.cards.length" type="button" class="o_easy_button o_easy_all" t-on-click="() => this.state.all[part.key] = true">Show all <t t-out="part.count"/></button>
+            </section>
+        </div>
+    </t>
+
+    <t t-name="easy_repairs.WhyDialog">
+        <Dialog title="this.title" size="'sm'">
+            <label for="easy_why"><t t-if="this.props.card.care">Why? It stays in the history. The next date is planned as usual.</t><t t-else="">Why? <t t-out="this.props.card.reporter"/> reads this.</t></label>
+            <input id="easy_why" type="text" class="form-control mt-2" maxlength="200" t-model="this.why" placeholder="It was only unplugged"/>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary o_easy_confirm" t-on-click="this.onConfirm">Close it</button>
+                <button type="button" class="btn btn-secondary" t-on-click="this.props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

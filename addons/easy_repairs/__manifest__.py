@@ -1,0 +1,21 @@
+{
+    "name": "Easy Repairs",
+    "version": "20.0.1.0.0",
+    "summary": "Scan the label on a machine, take a photo, write one line: whoever repairs it sees it at once",
+    "author": "Kavalo",
+    "website": "https://www.kavalo.ai",
+    "license": "LGPL-3",
+    "category": "Supply Chain/Maintenance",
+    "depends": ["maintenance"],
+    "data": [
+        "security/ir.access.csv",
+        "report/labels.xml",
+        "views/request.xml",
+        "views/equipment.xml",
+        "views/settings.xml",
+        "views/menu.xml",
+    ],
+    "assets": {"web.assets_backend": ["easy_repairs/static/src/*"]},
+    "application": True,
+    "uninstall_hook": "uninstall_hook",
+}

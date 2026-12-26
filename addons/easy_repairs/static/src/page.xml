@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="easy_repairs.Page">
+        <div class="o_easy_page o_action">
+            <nav t-if="this.state.repairs" class="o_easy_tabs">
+                <button type="button" t-att-class="{ o_on: this.state.tab === 'board' }" data-tab="board" t-on-click="() => this.state.tab = 'board'">
+                    To repair <span t-if="this.open" class="o_easy_count" t-out="this.open"/>
+                </button>
+                <button type="button" t-att-class="{ o_on: this.state.tab === 'report' }" data-tab="report" t-on-click="() => this.state.tab = 'report'">Report a problem</button>
+            </nav>
+            <RepairBoard t-if="this.state.tab === 'board'" cards="this.state.cards" teams="this.state.teams" send.bind="this.send"/>
+            <div t-else="" class="o_easy_report">
+                <ReportForm thing="this.state.thing" send.bind="this.send"/>
+                <section class="o_easy_mine">
+                    <h2>Your reports</h2>
+                    <p t-if="!this.state.mine.length" class="o_easy_quiet">What you report shows up here, and what became of it.</p>
+                    <article t-foreach="this.state.mine" t-as="report" t-key="report.id" class="o_easy_report_row" t-att-class="{ o_asked: report.id === this.asked }" t-att-data-report="report.id">
+                        <img t-if="report.photo or report.thing_photo" t-att-src="this.pictureOf(report)" alt="" loading="lazy"/>
+                        <i t-else="" class="oi" data-icon="build"/>
+                        <div>
+                            <strong t-out="report.name"/>
+                            <span t-if="report.thing" class="o_easy_quiet"><t t-out="report.thing"/><t t-if="report.place">, <t t-out="report.place"/></t></span>
+                            <span class="o_easy_state" t-att-data-state="report.state === 'open' and report.who.length ? 'taken' : report.state">
+                                <i class="oi" t-att-data-icon="report.state === 'done' ? 'check_circle' : report.state === 'open' ? 'schedule' : 'close'"/>
+                                <t t-out="this.howFar(report)"/><t t-if="report.closed">, <t t-out="this.closedOn(report)"/></t>
+                            </span>
+                        </div>
+                    </article>
+                </section>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="easy_repairs.ReportForm">
+        <section t-if="this.state.sent" class="o_easy_form o_easy_sent" role="status">
+            <i class="oi" data-icon="check_circle"/>
+            <h1>Sent</h1>
+            <p t-if="this.state.sent.told.length"><b t-out="this.names(this.state.sent.told)"/> got a message about “<t t-out="this.state.sent.name"/>”.</p>
+            <p t-else="">“<t t-out="this.state.sent.name"/>” is on the list of repairs.</p>
+            <p t-if="this.state.sent.photo_lost">The photo could not be read, so it went without it.</p>
+            <p class="o_easy_quiet">You get a message when it is fixed.</p>
+            <button type="button" class="o_easy_button" t-on-click="this.another">Report something else</button>
+        </section>
+        <section t-else="" class="o_easy_form">
+            <h1>What is broken?</h1>
+            <p t-if="this.state.unknown" class="o_easy_notice">This label belongs to something that is not on the list any more. You can still report it.</p>
+
+            <div t-if="this.state.thing" class="o_easy_thing" t-att-data-thing="this.state.thing.id">
+                <img t-if="this.state.thing.photo" t-att-src="this.thingPhoto(this.state.thing)" alt=""/>
+                <i t-else="" class="oi" data-icon="build"/>
+                <div><strong t-out="this.state.thing.name"/><span t-out="this.state.thing.place"/></div>
+                <button type="button" class="o_easy_icon" aria-label="It is about something else" t-on-click="this.somethingElse"><i class="oi" data-icon="close"/></button>
+            </div>
+            <div t-else="" class="o_easy_find">
+                <label for="easy_find">What is it about?</label>
+                <input id="easy_find" type="text" autocomplete="off" placeholder="Pump, van, door …" t-att-value="this.state.find" t-on-input="this.onFind"/>
+                <ul t-if="this.state.find and this.state.found.length">
+                    <li t-foreach="this.state.found" t-as="thing" t-key="thing.id">
+                        <button type="button" t-on-click="() => this.choose(thing)">
+                            <img t-if="thing.photo" t-att-src="this.thingPhoto(thing)" alt=""/>
+                            <i t-else="" class="oi" data-icon="build"/>
+                            <span><strong t-out="thing.name"/><small t-out="thing.place"/></span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <div t-if="this.state.thing?.reported?.length" class="o_easy_notice" role="status">
+                <b>Reported already:</b>
+                <p t-foreach="this.state.thing.reported" t-as="report" t-key="report.id">
+                    “<t t-out="report.name"/>”, <t t-out="this.since(report.since)"/>.
+                    <t t-if="report.who.length"><t t-out="this.names(report.who)"/> has it.</t><t t-else="">Nobody has it yet.</t>
+                </p>
+                Is it something else? Then please report it.
+            </div>
+
+            <label for="easy_text">What is wrong?</label>
+            <textarea id="easy_text" rows="2" maxlength="600" placeholder="Water drips from the valve" t-ref="this.textRef" t-att-value="this.state.text"
+                t-att-aria-invalid="this.state.missing" t-on-input="(ev) => this.write({ text: ev.target.value })"/>
+            <p t-if="this.state.missing" class="o_easy_missing" role="alert">Please write what is wrong.</p>
+
+            <div t-if="this.state.photo" class="o_easy_photo">
+                <img t-att-src="this.state.photo" alt="Your photo"/>
+                <button type="button" class="o_easy_icon" aria-label="Take the photo away" t-on-click="() => this.state.photo = ''"><i class="oi" data-icon="close"/></button>
+            </div>
+            <div t-else="" class="o_easy_cameras">
+                <label t-if="this.touch" class="o_easy_button"><i class="oi" data-icon="photo_camera"/> Take a photo
+                    <input type="file" name="camera" accept="image/*" capture="environment" t-on-change="this.onPhoto"/></label>
+                <label class="o_easy_button"><i class="oi" t-att-data-icon="this.touch ? 'image' : 'photo_camera'"/> <t t-if="this.touch">Choose one</t><t t-else="">Add a photo</t>
+                    <input type="file" name="photo" accept="image/*" t-on-change="this.onPhoto"/></label>
+            </div>
+
+            <label class="o_easy_switch" t-att-class="{ o_on: this.state.urgent }">
+                <input type="checkbox" role="switch" name="urgent" t-att-checked="this.state.urgent" t-on-change="(ev) => this.write({ urgent: ev.target.checked })"/>
+                <span><b>This can't wait</b><small>Managers get a message at once</small></span>
+            </label>
+
+            <button type="button" class="o_easy_button o_easy_main o_easy_send" t-att-disabled="this.state.busy" t-on-click="this.onSend">
+                <t t-if="this.state.busy">Sending …</t><t t-else="">Send</t>
+            </button>
+        </section>
+    </t>
+</templates>

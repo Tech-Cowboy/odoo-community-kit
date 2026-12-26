@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="equipment_form" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.easy_repairs</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <sheet position="before">
+                <header>
+                    <button string="Report a problem" name="easy_report_this" type="object" class="btn-primary" invisible="not id"/>
+                    <button string="Print label" name="%(easy_repairs.labels)d" type="action" invisible="not id"/>
+                </header>
+            </sheet>
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div class="alert alert-warning" role="status" invisible="not is_broken"><b>Broken right now: </b><field name="broken" nolabel="1"/></div>
+                <field name="is_broken" invisible="1"/>
+                <field name="photo" widget="image" class="oe_avatar" options="{'zoom': true, 'preview_image': 'photo_small'}"/>
+            </xpath>
+            <xpath expr="//group[@name='service_info_group']/group[1]/field[@name='category_id']" position="before">
+                <field name="place" placeholder="e.g. Greenhouse 2, next to the door"/>
+            </xpath>
+            <page name="description" position="before">
+                <page string="Repairs and care" name="easy_history">
+                    <field name="maintenance_ids" readonly="1" context="{'list_view_ref': 'easy_repairs.history_list'}"/>
+                </page>
+            </page>
+        </field>
+    </record>
+    <record id="history_list" model="ir.ui.view">
+        <field name="name">maintenance.request.list.easy_repairs.history</field>
+        <field name="model">maintenance.request</field>
+        <field name="priority">91</field>
+        <field name="arch" type="xml">
+            <list default_order="create_date desc" decoration-muted="state in ('done', 'cancelled')">
+                <field name="create_date" string="Since" options="{'show_time': false}"/>
+                <field name="name" string="What"/>
+                <field name="rhythm" optional="show"/>
+                <field name="user_ids" string="Who" widget="many2many_avatar_user"/>
+                <field name="schedule_date" string="Planned for" options="{'show_time': false}"/>
+                <!-- Only for what is closed: Odoo says "In Progress" for everything else, also when nobody has started. -->
+                <field name="state" string="How far" widget="badge" decoration-success="state == 'done'" invisible="state not in ('done', 'cancelled')"/>
+                <field name="close_date" string="Closed"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Our list: a picture, where it is, who uses it, and what is broken right now. -->
+    <record id="equipment_cards" model="ir.ui.view">
+        <field name="name">maintenance.equipment.kanban.easy_repairs</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <kanban class="o_easy_things" default_order="name" sample="1">
+                <field name="is_broken"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_easy_thing_photo">
+                            <field name="photo_small" widget="image" options="{'img_class': 'object-fit-cover w-100 h-100'}" alt="Photo" t-if="record.photo_small.raw_value"/>
+                            <i t-else="" class="oi" data-icon="build" title="No photo yet"/>
+                        </aside>
+                        <main class="o_easy_thing_text">
+                            <field name="name" class="fw-bold fs-5"/>
+                            <field name="place"/>
+                            <span t-if="record.used_by.raw_value" class="text-muted">Used by <field name="used_by"/></span>
+                            <span t-if="record.is_broken.raw_value" class="o_easy_broken"><i class="oi" data-icon="build" title="Broken"/> <field name="broken"/></span>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="equipment_list" model="ir.ui.view">
+        <field name="name">maintenance.equipment.list.easy_repairs</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list default_order="name" multi_edit="1">
+                <header><button string="Print labels" name="%(easy_repairs.labels)d" type="action"/></header>
+                <field name="name"/>
+                <field name="place"/>
+                <field name="category_id"/>
+                <field name="used_by" string="Used by" optional="show"/>
+                <field name="broken" string="Broken right now"/>
+                <field name="maintenance_team_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="equipment_search" model="ir.ui.view">
+        <field name="name">maintenance.equipment.search.easy_repairs</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Equipment" filter_domain="['|', '|', '|', ('name', 'ilike', self), ('place', 'ilike', self), ('model', 'ilike', self), ('serial_no', 'ilike', self)]"/>
+                <field name="category_id"/>
+                <filter string="Broken right now" name="broken" domain="[('is_broken', '=', True)]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Kind" name="by_category" context="{'group_by': 'category_id'}"/>
+                    <filter string="Place" name="by_place" context="{'group_by': 'place'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="equipment" model="ir.actions.act_window">
+        <field name="name">Equipment</field>
+        <field name="res_model">maintenance.equipment</field>
+        <field name="path">easy-equipment</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'kanban', 'view_id': ref('equipment_cards')}), (0, 0, {'view_mode': 'list', 'view_id': ref('equipment_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('maintenance.hr_equipment_view_form')})]"/>
+        <field name="search_view_id" ref="equipment_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">What can break here?</p>
+            <p>Machines, tools, doors, vehicles. Give each a photo and a place, then print its label.</p>
+        </field>
+    </record>
+</odoo>
