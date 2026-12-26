@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+event_door,The door sees the events,door.event,bridge_events.group_door,r,
+event_manager,Managers say who may come without a ticket,door.event,bridge_events.group_door_manager,ru,
+guest_door,The door sees the guests,door.guest,bridge_events.group_door,r,
+event_company,Only for the company of the bridge,door.event,,crud,"[] if user._has_bridge(company_ids) else [('id', '<', 0)]"
+guest_company,Only for the company of the bridge,door.guest,,crud,"[] if user._has_bridge(company_ids) else [('id', '<', 0)]"

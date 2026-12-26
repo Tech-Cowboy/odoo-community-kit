@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="bridge_events.Scanner">
+        <div class="o_door_scanner">
+            <header>
+                <div>
+                    <b t-out="this.props.event.name"/>
+                    <span class="o_door_tally"><t t-out="this.props.event.here"/> of <t t-out="this.props.event.expected"/> here</span>
+                </div>
+                <button type="button" class="btn o_door_close" data-available-offline="" aria-label="Close the camera" t-on-click="() => this.props.close()"><i class="oi" data-icon="close"/></button>
+            </header>
+            <div t-if="this.page.trouble" class="o_door_trouble">
+                <i class="oi" data-icon="photo_camera"/>
+                <b>The camera can't be used</b>
+                <p t-out="this.page.trouble"/>
+                <p>Guests can still be found by name.</p>
+                <button type="button" class="btn btn-secondary" data-available-offline="" t-on-click="() => this.props.close()">Back to the names</button>
+            </div>
+            <div t-else="" class="o_door_camera">
+                <Camera facingMode="'environment'" delayBetweenScan="400" onResult="(code) => this.onCode(code)" onError="(error) => this.page.trouble = error.message"/>
+                <i class="o_door_frame"/>
+            </div>
+            <t t-set="said" t-value="this.page.said"/>
+            <p t-if="!this.page.trouble and !said" class="o_door_hint">Hold the square code of the ticket in front of the camera.</p>
+            <section t-if="said" t-attf-class="o_door_answer o_{{ said.answer }}" role="status">
+                <i class="oi" t-att-data-icon="this.answers[said.answer].icon"/>
+                <div class="o_door_said">
+                    <h2 t-out="this.title"/>
+                    <b t-if="said.guest" t-out="said.guest.name"/>
+                    <p t-if="said.answer === 'good' or said.answer === 'how_many'" t-out="this.words.details(said.guest)"/>
+                    <p t-if="said.answer === 'already'">Arrived at <t t-out="this.words.arrival(said.guest)"/></p>
+                    <p t-if="said.event and (said.answer === 'other' or said.event.id !== this.props.event.id)"><t t-out="said.event.name"/>, <t t-out="this.words.dayName(said.event.start)"/>, <t t-out="this.words.timeRange(said.event)"/></p>
+                    <p t-if="said.answer === 'unpaid'">This ticket isn't confirmed in Enterprise yet. As soon as it is, it works here too.</p>
+                    <p t-if="said.answer === 'cancelled'">This ticket was cancelled in Enterprise.</p>
+                    <p t-if="said.answer === 'unknown'">Was it bought just now? Then try again in a moment, or look for the name.</p>
+                    <p t-if="said.answer === 'lost'">This phone can't reach Odoo right now. Keep the ticket in front of the camera: it is checked again by itself.</p>
+                </div>
+                <div class="o_door_buttons">
+                    <button t-if="said.answer === 'good'" type="button" class="btn o_door_undo" t-att-disabled="this.page.busy" t-on-click="() => this.takeBack()">Undo</button>
+                    <t t-if="said.answer === 'how_many'">
+                        <button t-foreach="Array(said.guest.seats - said.guest.inside).keys()" t-as="one" t-key="one" type="button" class="btn o_door_number" t-att-disabled="this.page.busy" t-on-click="() => this.letIn(one + 1)" t-out="one + 1"/>
+                    </t>
+                    <button t-if="said.answer === 'other' and said.event.open" type="button" class="btn o_door_anyway" t-att-disabled="this.page.busy" t-on-click="() => this.letInAnyway()">Let in anyway</button>
+                    <button t-if="said.answer !== 'good'" type="button" class="btn o_door_next" data-available-offline="" t-on-click="() => this.next()"><t t-if="said.answer === 'how_many'">Cancel</t><t t-else="">Next ticket</t></button>
+                </div>
+            </section>
+        </div>
+    </t>
+</templates>

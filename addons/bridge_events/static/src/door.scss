@@ -1,0 +1,126 @@
+// The door: big enough for a thumb and for the light outside, on a phone, a tablet or a counter.
+$door-go: #1a7a4c;
+$door-ink: #155e6b;
+$door-quiet: #5b6470;
+
+.o_door {
+    height: 100%; overflow-y: auto; background: $o-gray-100; color: $o-gray-900; font-size: 1rem; line-height: 1.4;
+
+    h1 { margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+    h2 {
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .7rem; margin: 0; font-size: 1.15rem; font-weight: 700;
+        small { color: $door-quiet; font-size: 1rem; font-weight: 400; }
+    }
+    p { margin: 0; }
+    .btn { min-height: 48px; padding: .4rem 1.1rem; border-radius: .6rem; font-size: 1.05rem; font-weight: 600; }
+    .btn-primary {
+        border-color: $door-go; background: $door-go; color: #fff;
+        &:hover, &:focus { border-color: darken($door-go, 6%); background: darken($door-go, 6%); }
+    }
+    .btn-secondary { border: 1px solid $o-gray-400; background: #fff; color: $o-gray-900; &:hover { background: $o-gray-200; } }
+    .btn:disabled { opacity: .55; }
+    .btn .oi { margin-right: .25rem; font-size: 1.35rem; vertical-align: -.3rem; }
+    .btn:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid rgba($door-ink, .5); outline-offset: 1px; }
+}
+.o_door_page { display: grid; gap: 1rem; width: 100%; max-width: 1200px; margin: 0 auto; padding: 1rem 1rem 6rem; }
+.o_door_status { padding: .1rem .6rem; border-radius: 1rem; background: #dff0f1; color: #0f4e59; font-size: .9rem; font-weight: 600; white-space: nowrap; }
+.o_door_tally { color: $door-quiet; white-space: nowrap; }
+.o_door_empty {
+    display: grid; justify-items: center; gap: .3rem; padding: 3rem 1rem; color: $door-quiet; text-align: center;
+    .oi { font-size: 2.6rem; }
+    b { color: $o-gray-900; font-size: 1.15rem; }
+}
+
+// ---- which event ----
+.o_door_events { display: grid; gap: .7rem; width: 100%; max-width: 860px; margin: 0 auto; padding: 1.2rem 1rem 4rem; }
+.o_door_choice {
+    display: grid; grid-template: "what go" auto "day go" auto "tally go" auto / 1fr auto; gap: .25rem 1rem; align-items: center; padding: 1rem 1.1rem;
+    border: 1px solid $o-gray-300; border-radius: .8rem; background: #fff; color: inherit; text-align: left;
+    &:hover { border-color: $door-ink; }
+    .o_door_what { grid-area: what; color: $door-quiet; b { display: block; color: $o-gray-900; font-size: 1.2rem; line-height: 1.25; } }
+    .o_door_day { grid-area: day; b { margin-right: .4rem; } }
+    .o_door_tally { grid-area: tally; }
+    .o_door_status { grid-area: tally; justify-self: end; }
+    > .oi { grid-area: go; color: $door-quiet; font-size: 1.6rem; }
+}
+
+// ---- the event that is on ----
+.o_door_event {
+    display: grid; align-content: start; gap: .7rem; padding: 1rem; border-radius: .9rem; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+    progress {
+        width: 100%; height: 10px; border: 0; border-radius: 5px; overflow: hidden; appearance: none; background: $o-gray-300;
+        &::-webkit-progress-bar { background: $o-gray-300; }
+        &::-webkit-progress-value { background: $door-go; transition: width .3s; }
+        &::-moz-progress-bar { background: $door-go; }
+    }
+}
+.o_door .o_door_all { justify-self: start; min-height: 44px; margin: -.5rem 0 -.4rem -.6rem; padding: 0 .6rem; color: $door-ink; }
+.o_door_when { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; color: $door-quiet; }
+.o_door_count {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; color: $door-quiet; font-size: 1.15rem; line-height: 1;
+    b { color: $o-gray-900; font-size: 2.6rem; font-weight: 700; }
+}
+.o_door_waiting { color: #6b5310; font-size: .95rem; .oi { font-size: 1.2rem; vertical-align: -.25rem; } }
+.o_door_doors { display: flex; gap: .6rem; .btn { flex: 1 1 0; padding-right: .5rem; padding-left: .5rem; } .btn-primary { flex-grow: 1.4; } }
+.o_door_note { padding: .6rem .8rem; border-radius: .6rem; background: $o-gray-100; color: $door-quiet; }
+.o_door_late { background: #fbf3dc; color: #6b5310; }
+
+// ---- the guests ----
+.o_door_guests { min-width: 0; }
+.o_door_bar { position: sticky; top: 0; z-index: 2; display: grid; gap: .6rem; padding: .6rem 0; background: $o-gray-100; }
+.o_door_search {
+    position: relative; margin: 0;
+    .oi { position: absolute; top: 14px; left: 14px; color: $door-quiet; font-size: 1.5rem; }
+}
+.o_door .form-control { height: 52px; padding: 0 1rem; border: 1px solid $o-gray-400; border-radius: .7rem; background: #fff; font-size: 1.1rem; }
+.o_door .o_door_find { padding-left: 3rem; }
+.o_door_tabs {
+    display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: .7rem; background: $o-gray-300;
+    button { min-height: 44px; border: 0; border-radius: .5rem; background: none; color: $o-gray-800; font-weight: 600; }
+    button[aria-pressed="true"] { background: #fff; color: $o-gray-900; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+    small { margin-left: .25rem; font-size: 1rem; font-weight: 400; }
+}
+.o_door_list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.o_door_guest {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem .7rem; min-height: 76px; padding: .7rem .8rem .7rem 1rem;
+    border: 1px solid $o-gray-300; border-radius: .8rem; background: #fff;
+    &.o_closed .o_door_who b { color: $door-quiet; }
+    &.o_some .o_door_who { flex-basis: 15rem; } // some of a family are here: two buttons, and on a phone they go below
+}
+.o_door_who {
+    display: grid; flex: 1 1 9rem; gap: .1rem; min-width: 0; color: $door-quiet; overflow-wrap: anywhere;
+    b { color: $o-gray-900; font-size: 1.2rem; line-height: 1.25; }
+    .o_door_arrival { color: #17633f; font-weight: 500; .oi { vertical-align: -.1rem; } }
+    .o_door_bad { justify-self: start; padding: .05rem .55rem; border-radius: 1rem; background: #fdeee3; color: #8a3b06; font-size: .92rem; font-weight: 600; }
+}
+.o_door_many {
+    display: flex; flex: 1 0 100%; flex-wrap: wrap; align-items: center; gap: .5rem; padding-top: .3rem;
+    span { flex: 1 0 100%; font-weight: 600; }
+    .btn { min-width: 56px; }
+}
+.o_door_more { display: block; margin: 1rem auto 0; }
+.o_door_form { display: grid; gap: .8rem; margin-bottom: .6rem; padding: 1rem; border: 2px solid $door-ink; border-radius: .9rem; background: #fff; }
+.o_door_kinds {
+    display: flex; flex-wrap: wrap; gap: .5rem;
+    .btn { border: 1px solid $o-gray-400; background: #fff; color: $o-gray-900; }
+    .btn[aria-pressed="true"] { border-color: $door-ink; background: $door-ink; color: #fff; }
+}
+.o_door_full { color: #8a3b06; font-weight: 600; }
+.o_door_last {
+    position: fixed; right: 1rem; bottom: 1rem; left: 1rem; z-index: 5; display: flex; align-items: center; gap: 1rem;
+    max-width: 520px; min-height: 60px; margin: 0 auto; padding: .4rem .5rem .4rem 1.2rem;
+    border-radius: .9rem; background: $o-gray-900; color: #fff; font-size: 1.05rem; box-shadow: 0 6px 24px rgba(0, 0, 0, .3);
+    span { flex: 1; }
+    .btn { border: 1px solid rgba(255, 255, 255, .5); background: none; color: #fff; }
+    .oi { font-size: 1.6rem; }
+    &.o_door_away { padding: .8rem 1.2rem; line-height: 1.3; }
+}
+
+@include media-breakpoint-up(md) {
+    .o_door_page { grid-template-columns: minmax(300px, 380px) 1fr; align-items: start; gap: 1.5rem; padding: 1.5rem 1.5rem 6rem; }
+    .o_door_event { position: sticky; top: 1.5rem; padding: 1.3rem; }
+    .o_door_bar { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: center; margin-top: -.6rem; } // side by side, if there is room
+    .o_door_choice { grid-template: "day what tally status go" auto / 14rem 1fr auto auto auto; }
+    .o_door_choice .o_door_day b { display: block; }
+    .o_door_choice .o_door_status { grid-area: status; }
+}

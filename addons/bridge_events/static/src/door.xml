@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="bridge_events.Door">
+        <div class="o_action o_door" t-ref="this.root">
+            <t t-if="!this.event or this.page.choosing" t-call="bridge_events.DoorEvents"/>
+            <div t-else="" class="o_door_page">
+                <t t-call="bridge_events.DoorEvent"/>
+                <t t-call="bridge_events.DoorGuests"/>
+            </div>
+            <div t-if="this.offline.isOffline() and !this.page.scanning" class="o_door_last o_door_away" role="status">
+                <i class="oi" data-icon="link_off"/>
+                <span>No connection right now. Names can be looked up, but nobody can be let in until it is back.</span>
+            </div>
+            <div t-elif="this.page.last and !this.page.scanning" class="o_door_last" role="status">
+                <span t-out="this.page.last.text"/>
+                <button t-if="this.page.last.back" type="button" class="btn o_door_last_undo" t-att-disabled="this.page.busy" t-on-click="() => this.undo(this.page.last.back)">Undo</button>
+            </div>
+            <Scanner t-if="this.page.scanning" event="this.event" close="() => this.page.scanning = false" changed="() => this.load()"/>
+        </div>
+    </t>
+
+    <t t-name="bridge_events.DoorEvents">
+        <div class="o_door_events">
+            <h1>Which event?</h1>
+            <div t-if="!this.page.data.events.length" class="o_door_empty">
+                <i class="oi" data-icon="event_upcoming"/>
+                <b>No events yet</b>
+                <p>They come from Enterprise by themselves, up to 60 days ahead.</p>
+            </div>
+            <button t-foreach="this.page.data.events" t-as="one" t-key="one.id" type="button" class="o_door_choice" t-att-data-event="one.name" t-on-click="() => this.choose(one.id)">
+                <span class="o_door_day"><b t-out="this.words.dayName(one.start)"/><t t-out="this.words.timeRange(one)"/></span>
+                <span class="o_door_what"><b t-out="one.name"/><t t-out="one.place or ''"/></span>
+                <span class="o_door_tally"><t t-out="one.here"/> of <t t-out="one.expected"/> here</span>
+                <span t-if="this.words.status(one)" class="o_door_status" t-out="this.words.status(one)"/>
+                <i class="oi" data-icon="chevron_forward"/>
+            </button>
+        </div>
+    </t>
+
+    <t t-name="bridge_events.DoorEvent">
+        <aside class="o_door_event">
+            <button t-if="this.page.data.events.length > 1" type="button" class="btn o_door_all" t-on-click="() => this.page.choosing = true"><i class="oi" data-icon="arrow_back"/> All events</button>
+            <h1 t-out="this.event.name"/>
+            <p class="o_door_when">
+                <span t-if="this.words.status(this.event)" class="o_door_status" t-out="this.words.status(this.event)"/>
+                <span><t t-out="this.words.dayName(this.event.start)"/>, <t t-out="this.words.timeRange(this.event)"/></span>
+                <span t-if="this.event.place" t-out="this.event.place"/>
+            </p>
+            <div class="o_door_count">
+                <span><b t-out="this.event.here"/> of <t t-out="this.event.expected"/> here</span>
+                <small t-if="this.page.data.unsent" class="o_door_waiting" title="On the way to Enterprise"><i class="oi" data-icon="cloud_upload"/> <t t-out="this.page.data.unsent"/> on the way</small>
+            </div>
+            <progress t-att-value="this.event.here" t-att-max="this.event.expected or 1" aria-hidden="true"/>
+            <div t-if="this.event.open" class="o_door_doors">
+                <button type="button" class="btn btn-primary o_door_scan" t-on-click="() => this.page.scanning = true"><i class="oi" data-icon="qr_code_scanner"/> Scan tickets</button>
+                <button t-if="this.event.walk_ins" type="button" class="btn btn-secondary o_door_add" t-on-click="() => this.startAdding()"><i class="oi" data-icon="person_add"/> No ticket</button>
+            </div>
+            <p t-else="" class="o_door_note">Guests can be let in from 12 hours before it starts.</p>
+            <p t-if="this.page.data.late" class="o_door_note o_door_late">Not everything has reached Enterprise yet. Just go on: it is kept here, and sent later.</p>
+        </aside>
+    </t>
+
+    <t t-name="bridge_events.DoorGuests">
+        <section class="o_door_guests">
+            <form t-if="this.page.adding" class="o_door_form" t-on-submit.prevent="() => this.add()">
+                <h2>Somebody without a ticket <small t-if="!this.event.full and this.event.left !== null"><t t-out="this.event.left"/> places left</small></h2>
+                <p t-if="this.event.full" class="o_door_full">There is no room left. All places are taken.</p>
+                <t t-else="">
+                    <input type="text" t-ref="this.nameField" class="form-control o_door_name" placeholder="Name" aria-label="Name" autocomplete="off" t-att-value="this.page.adding.name" t-on-input="(ev) => this.page.adding.name = ev.target.value"/>
+                    <div t-if="this.event.tickets.length" class="o_door_kinds" role="group" aria-label="Which ticket">
+                        <button t-foreach="this.event.tickets" t-as="kind" t-key="kind.id" type="button" class="btn" t-att-disabled="kind.full" t-att-aria-pressed="kind.id === this.page.adding.ticket ? 'true' : 'false'" t-on-click="() => this.page.adding.ticket = kind.id">
+                            <t t-out="kind.name"/><small t-if="kind.full"> none left</small><small t-elif="kind.left !== this.event.left"> <t t-out="kind.left"/> left</small>
+                        </button>
+                    </div>
+                </t>
+                <div class="o_door_doors">
+                    <button t-if="!this.event.full" type="submit" class="btn btn-primary o_door_save" t-att-disabled="this.page.busy or !this.page.adding.name.trim() or (this.event.tickets.length and !this.page.adding.ticket)">Add and let in</button>
+                    <button type="button" class="btn btn-secondary o_door_cancel" data-available-offline="" t-on-click="() => this.page.adding = null">Close</button>
+                </div>
+            </form>
+            <div class="o_door_bar">
+                <label class="o_door_search">
+                    <i class="oi" data-icon="search"/>
+                    <input type="search" class="form-control o_door_find" placeholder="Find a name" aria-label="Find a name" autocomplete="off" t-att-value="this.page.find" t-on-input="(ev) => this.page.find = ev.target.value"/>
+                </label>
+                <div class="o_door_tabs" role="group" aria-label="Which guests">
+                    <button type="button" class="o_door_coming" data-available-offline="" t-att-aria-pressed="this.page.tab === 'coming' and !this.page.find ? 'true' : 'false'" t-on-click="() => this.look('coming')">Expected <small t-out="this.coming"/></button>
+                    <button type="button" class="o_door_here" data-available-offline="" t-att-aria-pressed="this.page.tab === 'here' and !this.page.find ? 'true' : 'false'" t-on-click="() => this.look('here')">Here <small t-out="this.event.here"/></button>
+                </div>
+            </div>
+            <div t-if="!this.found.length" class="o_door_empty">
+                <t t-if="this.page.find"><i class="oi" data-icon="search"/><b>Nobody by that name</b><p>Try a part of it, or the name of whoever booked.</p></t>
+                <t t-elif="this.page.tab === 'here'"><i class="oi" data-icon="group"/><b>Nobody is here yet</b></t>
+                <t t-elif="this.event.expected"><i class="oi" data-icon="check"/><b>Everybody is here</b></t>
+                <t t-else=""><i class="oi" data-icon="group"/><b>Nobody signed up yet</b></t>
+            </div>
+            <ul class="o_door_list">
+                <li t-foreach="this.shown" t-as="guest" t-key="guest.id" class="o_door_guest" t-att-data-guest="guest.name" t-att-class="{ o_inside: guest.inside, o_some: guest.inside and guest.inside &lt; guest.seats, o_closed: guest.state !== 'good' }">
+                    <div class="o_door_who">
+                        <b t-out="guest.name"/>
+                        <span t-out="this.words.details(guest)"/>
+                        <span t-if="guest.inside" class="o_door_arrival"><i class="oi" data-icon="check"/> <t t-out="this.words.arrival(guest)"/></span>
+                        <span t-if="guest.state === 'unpaid'" class="o_door_bad">Not paid yet</span>
+                        <span t-if="guest.state === 'cancelled'" class="o_door_bad">Cancelled</span>
+                    </div>
+                    <button t-if="this.canUndo(guest)" type="button" class="btn btn-secondary o_door_undo" t-att-disabled="this.page.busy" t-on-click="() => this.undo(guest)">Undo</button>
+                    <button t-if="this.canArrive(guest)" type="button" class="btn btn-primary o_door_arrived" t-att-disabled="this.page.busy" t-on-click="() => this.arrived(guest)">Arrived</button>
+                    <div t-if="this.page.asking === guest.id" class="o_door_many" role="group" aria-label="How many are here?">
+                        <span>How many are here?</span>
+                        <button t-foreach="Array(guest.seats - guest.inside).keys()" t-as="one" t-key="one" type="button" class="btn btn-secondary o_door_number" t-att-disabled="this.page.busy" t-on-click="() => this.arrived(guest, one + 1)" t-out="one + 1"/>
+                    </div>
+                </li>
+            </ul>
+            <button t-if="this.found.length > this.shown.length" type="button" class="btn btn-secondary o_door_more" data-available-offline="" t-on-click="() => this.page.all = true">Show all <t t-out="this.found.length"/></button>
+        </section>
+    </t>
+</templates>
