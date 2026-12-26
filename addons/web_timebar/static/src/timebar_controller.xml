@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="web_timebar.TimebarController">
+        <div t-att-class="this.props.className">
+            <Layout className="'o_timebar_layout'" display="this.props.display">
+                <t t-set-slot="control-panel-additional-actions"><CogMenu/></t>
+                <t t-set-slot="control-panel-buttons">
+                    <button t-if="this.canCreate" type="button" class="btn btn-primary o_timebar_new" data-hotkey="c" t-on-click="() => this.createNow()">New</button>
+                </t>
+                <t t-set-slot="control-panel-actions"><SearchBar toggler="this.searchBarToggler"/></t>
+                <t t-set-slot="control-panel-navigation-additional">
+                    <t t-component="this.searchBarToggler.component" t-props="this.searchBarToggler.props"/>
+                </t>
+                <div class="o_timebar">
+                    <div class="o_timebar_bar_above d-print-none">
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-secondary o_timebar_prev" title="Earlier" aria-label="Earlier" t-on-click="() => this.model.go(-1)"><i class="oi" data-icon="arrow_back"/></button>
+                            <button type="button" class="btn btn-secondary o_timebar_next" title="Later" aria-label="Later" t-on-click="() => this.model.go(1)"><i class="oi" data-icon="arrow_forward"/></button>
+                        </div>
+                        <ViewScaleSelector scales="this.scales" currentScale="this.model.scale" setScale="(scale) => this.model.show({ scale })"/>
+                        <button type="button" class="btn btn-secondary o_timebar_today" t-att-class="{ active: this.isToday }" data-hotkey="t" t-on-click="() => this.model.go(0)">Today</button>
+                        <button type="button" class="o_timebar_title" t-ref="this.dateRef" title="Choose a date" t-on-click="() => this.pickDate()">
+                            <t t-out="this.title"/> <span t-if="this.week" class="o_timebar_week">Week <t t-out="this.week"/></span>
+                        </button>
+                        <div t-if="this.constructor.buttons" class="o_timebar_buttons"><t t-call="{{ this.constructor.buttons }}"/></div>
+                    </div>
+                    <t t-component="this.props.Renderer" t-props="this.rendererProps"/>
+                </div>
+            </Layout>
+        </div>
+    </t>
+</templates>

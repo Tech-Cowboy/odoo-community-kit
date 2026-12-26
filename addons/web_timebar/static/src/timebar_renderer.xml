@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="web_timebar.TimebarRenderer">
+        <t t-set="columns" t-value="this.columns"/>
+        <t t-set="spans" t-value="this.spans"/>
+        <t t-set="now" t-value="this.now"/>
+        <div t-attf-class="o_timebar_box o_scale_{{ this.scale }}" t-ref="this.root" t-attf-style="--lane:{{ this.width }}px">
+            <div class="o_timebar_head">
+                <div class="o_timebar_corner"><span class="text-truncate" t-out="this.title"/></div>
+                <div class="o_timebar_days" t-att-class="{ o_two: spans.length }">
+                    <div t-foreach="spans" t-as="span" t-key="span.name" class="o_timebar_span" t-attf-style="left:{{ span.left }}%;width:{{ span.width }}%"><span t-out="span.name"/></div>
+                    <button t-foreach="columns" t-as="column" t-key="column_index" type="button" class="o_timebar_day" t-att-class="{ o_now: column.isNow, o_weekend: column.isWeekend, o_slim: column.isSlim }"
+                            t-attf-style="left:{{ column.left }}%;width:{{ column.width }}%" tabindex="-1" t-on-click="() => this.scale !== 'day' and this.props.onZoom(column.start)">
+                        <small t-if="column.sub" t-out="column.sub"/> <span t-out="column.label"/>
+                    </button>
+                </div>
+            </div>
+            <div class="o_timebar_rows">
+                <div class="o_timebar_back">
+                    <i t-foreach="columns" t-as="column" t-key="column_index" t-att-class="{ o_now: column.isNow and this.scale !== 'day', o_weekend: column.isWeekend, o_slim: column.isSlim }" t-attf-style="left:{{ column.left }}%;width:{{ column.width }}%"/>
+                    <b t-if="now !== null and this.scale === 'day'" t-attf-style="left:{{ now }}%"/>
+                </div>
+                <div t-foreach="this.rows" t-as="row" t-key="row.id" class="o_timebar_row" t-att-class="{ o_group: row.isGroup, o_closed: row.closed, o_inside: row.level, o_nobody: !row.isGroup and row.keys.length and !row.keys[row.keys.length - 1] }" t-att-data-row="row.id" t-attf-style="height:{{ row.height }}px">
+                    <div class="o_timebar_name" t-on-click="() => row.isGroup and this.props.model.toggle(row.row)">
+                        <i t-if="row.isGroup" class="oi" t-att-data-icon="row.isFolded ? 'chevron_right' : 'keyboard_arrow_down'"/>
+                        <img t-if="row.picture" t-att-src="row.picture" alt="" loading="lazy"/>
+                        <span t-elif="row.picture === false" class="o_timebar_no_picture"/>
+                        <div class="o_timebar_who">
+                            <span class="text-truncate" t-att-title="row.name" t-out="row.name"/>
+                            <small t-if="row.sub and !this.ui.isSmall" class="text-truncate" t-out="row.sub"/>
+                        </div>
+                        <span t-if="this.format(row.total)" class="o_timebar_total" t-out="this.format(row.total)"/>
+                    </div>
+                    <div class="o_timebar_lane">
+                        <div t-foreach="row.off" t-as="off" t-key="off_index" class="o_timebar_off" t-attf-style="left:{{ off.at.left }}%;width:{{ off.at.width }}%" t-att-title="off.name"><span t-out="off.name"/></div>
+                        <t t-foreach="row.bars" t-as="bar" t-key="bar.key">
+                            <div t-if="bar.isSummary" class="o_timebar_summary" t-att-style="bar.style"/>
+                            <div t-else="" class="o_timebar_bar" role="button" tabindex="0" t-att-class="bar.classes" t-att-style="bar.style" t-att-data-key="bar.key" t-att-title="bar.record.name"
+                                 t-on-click="(ev) => this.open(ev, bar)" t-on-keydown="(ev) => ev.key === 'Enter' and this.open(ev, bar)">
+                                <i t-if="bar.record.progress" class="o_timebar_progress" t-attf-style="width:{{ bar.record.progress }}%"/>
+                                <span t-if="!bar.side" class="o_timebar_label"><b t-if="bar.time" t-out="bar.time"/> <t t-out="bar.name"/></span>
+                                <i t-if="bar.canStart" class="o_timebar_grip o_start"/>
+                                <i t-if="bar.canStop" class="o_timebar_grip o_stop"/>
+                                <span t-if="bar.side" t-attf-class="o_timebar_beside o_{{ bar.side }}" t-attf-style="width:{{ bar.needs }}" t-out="bar.name"/>
+                            </div>
+                        </t>
+                        <button t-foreach="row.extras" t-as="each" t-key="each_index" type="button" t-attf-class="o_timebar_extra o_timebar_color_{{ each.extra.color or 0 }} {{ each.fits ? '' : 'o_small' }} {{ each.isOver ? 'o_over' : '' }}" t-att-style="each.style" t-att-title="each.extra.name" t-on-click="() => this.props.onExtra(each.extra)"><t t-if="each.fits" t-out="each.extra.name"/></button>
+                    </div>
+                </div>
+                <button t-if="this.props.model.quiet.length" type="button" class="btn btn-link o_timebar_more" t-on-click="() => this.props.model.toggleAll()"><i class="oi" t-att-data-icon="this.props.model.all ? 'expand_less' : 'expand_more'" aria-hidden="true"/> <t t-out="this.moreText"/></button>
+                <div t-if="this.isEmpty" class="o_timebar_empty"><ActionHelper noContentHelp="this.props.noContentHelp"/></div>
+            </div>
+            <div t-if="this.totals.length" class="o_timebar_foot">
+                <div class="o_timebar_corner">Total</div>
+                <div class="o_timebar_lane">
+                    <div t-foreach="this.totals" t-as="total" t-key="total_index" class="o_timebar_sum" t-attf-style="left:{{ total.left }}%;width:{{ total.width }}%"><i t-attf-style="height:{{ total.height }}%"/><span t-out="total.text"/></div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

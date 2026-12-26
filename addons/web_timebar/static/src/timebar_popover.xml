@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="web_timebar.TimebarPopover">
+        <CardPopover t-props="this.cardProps">
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-sm btn-primary o_timebar_edit" t-on-click="() => this.props.controller.openRecord(this.props.record)"><t t-if="this.props.controller.canEdit">Edit</t><t t-else="">Open</t></button>
+                <t t-if="this.props.controller.constructor.popoverButtons" t-call="{{ this.props.controller.constructor.popoverButtons }}"/>
+                <button t-if="this.archInfo.canDelete" type="button" class="btn btn-sm btn-link text-danger ms-auto" t-on-click="() => this.props.controller.remove(this.props.record)">Delete</button>
+            </t>
+        </CardPopover>
+    </t>
+</templates>

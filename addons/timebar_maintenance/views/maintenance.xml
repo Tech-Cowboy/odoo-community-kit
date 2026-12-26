@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="request_timebar" model="ir.ui.view">
+        <field name="name">maintenance.request.timebar</field>
+        <field name="model">maintenance.request</field>
+        <field name="arch" type="xml">
+            <timebar date_start="schedule_date" date_stop="schedule_end"
+                     rows="equipment_id" color="maintenance_type">
+                <field name="equipment_id"/>
+                <field name="maintenance_type"/>
+                <field name="stage_id"/>
+            </timebar>
+        </field>
+    </record>
+
+    <record id="maintenance.hr_equipment_request_action" model="ir.actions.act_window">
+        <field name="view_mode">kanban,list,timebar,form,pivot,graph,calendar,activity</field>
+    </record>
+</odoo>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="task_timebar" model="ir.ui.view">
+        <field name="name">project.task.timebar</field>
+        <field name="model">project.task</field>
+        <field name="arch" type="xml">
+            <timebar date_start="timebar_start" date_stop="date_deadline" rows="user_ids" default_scale="month" scales="week,month,quarter,year"
+                     times="0" color="project_id" total="count" empty_rows="1" display_unavailability="1"
+                     decoration-danger="date_deadline and date_deadline &lt; now and state not in ('1_done', '1_canceled')"
+                     decoration-success="state == '1_done'" decoration-muted="state in ('1_done', '1_canceled')">
+                <field name="project_id"/>
+                <field name="user_ids" widget="many2many_avatar_user" readonly="1"/>
+                <field name="stage_id"/>
+                <field name="state" invisible="1"/>
+            </timebar>
+        </field>
+    </record>
+
+    <record id="project_timebar" model="ir.ui.view">
+        <field name="name">project.project.timebar</field>
+        <field name="model">project.project</field>
+        <field name="arch" type="xml">
+            <timebar string="Project" date_start="date_start" date_stop="date" rows="id" default_scale="quarter" scales="month,quarter,year"
+                     color="id" progress="task_completion_percentage" empty_rows="1"
+                     decoration-danger="last_update_status == 'off_track'" decoration-warning="last_update_status == 'at_risk'">
+                <field name="user_id" widget="many2one_avatar_user" readonly="1"/>
+                <field name="open_task_count" string="Open tasks"/>
+                <field name="last_update_status" string="Status"/>
+            </timebar>
+        </field>
+    </record>
+
+    <record id="task_form" model="ir.ui.view">
+        <field name="name">project.task.form.timebar</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//label[@for='date_deadline']" position="before">
+                <field name="timebar_start" invisible="not date_deadline"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- The timeline next to the other views of Odoo's own menus. -->
+    <record id="project.action_view_all_task" model="ir.actions.act_window"><field name="view_mode">list,kanban,timebar,form,calendar,activity,pivot,graph</field></record>
+    <record id="all_tasks" model="ir.actions.act_window.view"><field name="act_window_id" ref="project.action_view_all_task"/><field name="view_mode">timebar</field><field name="view_id" ref="task_timebar"/><field name="sequence" eval="30"/></record>
+    <record id="project.action_view_my_task" model="ir.actions.act_window"><field name="view_mode">kanban,list,timebar,form,calendar,activity,pivot,graph</field></record>
+    <record id="my_tasks" model="ir.actions.act_window.view"><field name="act_window_id" ref="project.action_view_my_task"/><field name="view_mode">timebar</field><field name="view_id" ref="task_timebar"/><field name="sequence" eval="30"/></record>
+    <record id="project.act_project_project_2_project_task_all" model="ir.actions.act_window"><field name="view_mode">kanban,list,timebar,form,calendar,pivot,graph,activity</field></record>
+    <record id="project_tasks" model="ir.actions.act_window.view"><field name="act_window_id" ref="project.act_project_project_2_project_task_all"/><field name="view_mode">timebar</field><field name="view_id" ref="task_timebar"/><field name="sequence" eval="25"/></record>
+    <record id="project.open_view_project_all" model="ir.actions.act_window"><field name="view_mode">kanban,list,timebar,form</field></record>
+    <record id="project.open_view_project_all_group_stage" model="ir.actions.act_window"><field name="view_mode">kanban,list,timebar,form,calendar,activity</field></record>
+    <record id="projects_by_stage" model="ir.actions.act_window.view"><field name="act_window_id" ref="project.open_view_project_all_group_stage"/><field name="view_mode">timebar</field><field name="view_id" ref="project_timebar"/><field name="sequence" eval="30"/></record>
+</odoo>

@@ -1,0 +1,195 @@
+// The timeline. Bars wear the colors of the calendar: a pale ground, dark letters and an edge in the full color.
+.o_timebar_layout { overflow: hidden !important; }
+.o_timebar { display: flex; flex-direction: column; height: 100%; background: $o-white; }
+
+.o_timebar_bar_above {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .45rem .9rem; border-bottom: 1px solid $o-gray-300;
+    .o_timebar_buttons { display: flex; flex-wrap: wrap; gap: .35rem; margin-left: auto; }
+}
+.o_timebar_title {
+    padding: .1rem .5rem; border: 0; border-radius: $o-border-radius; background: none; font: 600 1.15rem/1.4 #{$o-headings-font-family}; color: $o-gray-900;
+    &:hover { background: $o-gray-100; }
+}
+.o_timebar_week { margin-left: .3rem; padding: .1rem .45rem; border-radius: 1rem; background: $o-gray-200; color: $o-gray-700; font-family: $o-system-fonts; font-size: .78rem; vertical-align: middle; }
+
+.o_timebar_box {
+    --names: 224px;
+    position: relative; flex: 1 1 0; min-height: 0; overflow: auto; overscroll-behavior: contain; user-select: none;
+    .o_timebar_head, .o_timebar_foot, .o_timebar_row { display: flex; min-width: calc(var(--names) + var(--lane)); }
+    .o_timebar_days, .o_timebar_lane { position: relative; flex: 1 1 var(--lane); min-width: var(--lane); }
+}
+.o_timebar_corner, .o_timebar_name {
+    position: sticky; left: 0; z-index: 4; display: flex; align-items: center; gap: .5rem; flex: 0 0 var(--names); width: var(--names);
+    padding: 0 .6rem 0 .9rem; border-right: 1px solid $o-gray-300; background: $o-white;
+}
+
+// ---- days ----
+.o_timebar_head {
+    position: sticky; top: 0; z-index: 6; border-bottom: 1px solid $o-gray-300; background: $o-white;
+    .o_timebar_corner { z-index: 7; font-weight: 600; color: $o-gray-700; font-size: .85rem; }
+}
+.o_timebar_days { height: 34px; &.o_two { height: 56px; } }
+.o_timebar_span {
+    position: absolute; top: 0; height: 23px; border-right: 1px solid $o-gray-300; font-size: .8rem; font-weight: 600; line-height: 23px; color: $o-gray-700;
+    span { position: sticky; left: calc(var(--names) + .5rem); padding: 0 .5rem; white-space: nowrap; }
+}
+.o_timebar_day {
+    position: absolute; bottom: 0; display: flex; align-items: center; justify-content: center; gap: .3rem; height: 33px; padding: 0; overflow: hidden; border: 0;
+    border-right: 1px solid $o-gray-200; background: none; color: $o-gray-800; font-size: .88rem; white-space: nowrap;
+    small { color: $o-gray-600; font-size: .85rem; }
+    &.o_weekend { background: rgba($o-gray-200, .55); }
+    &.o_slim { background: none; color: $o-gray-600; }
+    &:hover { background: $o-gray-200; }
+    &.o_now {
+        font-weight: 600; box-shadow: inset 0 -2px $o-enterprise-action-color;
+        small { color: $o-enterprise-action-color; }
+        span { padding: 0 .4rem; border-radius: 1rem; background: $o-enterprise-action-color; color: $o-white; line-height: 1.45; }
+    }
+    .o_scale_month & { flex-direction: column; gap: 0; line-height: 1.05; small { font-size: .68rem; } span { padding: 0 .3rem; font-size: .82rem; } }
+}
+
+// ---- rows ----
+.o_timebar_rows { position: relative; min-width: calc(var(--names) + var(--lane)); }
+.o_timebar_back {
+    position: absolute; inset: 0 0 0 var(--names); pointer-events: none;
+    i { position: absolute; top: 0; bottom: 0; border-right: 1px solid $o-gray-200; }
+    i.o_weekend { background: rgba($o-gray-200, .38); }
+    i.o_now { background: rgba($o-main-favorite-color, .1); }
+    i.o_slim { background: none; }
+    b { position: absolute; top: 0; bottom: 0; z-index: 3; width: 2px; margin-left: -1px; background: $o-enterprise-action-color; opacity: .65; }
+}
+.o_timebar_row {
+    position: relative; border-bottom: 1px solid $o-gray-200;
+    .o_timebar_name { border-bottom: 0; }
+    &:hover .o_timebar_name { background: $o-gray-100; }
+    &.o_nobody .o_timebar_name { background: #fbf4e6; color: map-get($o-theme-text-colors, "warning"); font-weight: 600; }
+    &.o_nobody .o_timebar_lane { background: rgba(#fbf4e6, .6); }
+    &.o_group {
+        background: rgba($o-gray-200, .5);
+        .o_timebar_name { gap: .25rem; padding-left: .5rem; background: $o-gray-200; font-weight: 600; cursor: pointer; }
+        img { display: none; }
+        small { display: none; }
+    }
+    &.o_inside .o_timebar_name { padding-left: 1.9rem; }
+}
+.o_timebar_name {
+    min-width: 0; color: $o-gray-900; font-size: .92rem; line-height: 1.15;
+    img { flex: none; width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+    small { color: $o-gray-600; font-size: .76rem; }
+    .o_timebar_no_picture { flex: none; width: 26px; height: 26px; border: 1px dashed $o-gray-500; border-radius: 50%; }
+}
+.o_timebar_who { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.o_timebar_total { flex: none; color: $o-gray-600; font-size: .8rem; font-variant-numeric: tabular-nums; }
+
+.o_timebar_more { position: sticky; left: 0; z-index: 4; display: block; margin: 1px; padding: .5rem .9rem .6rem; background: $o-white; font-size: .88rem; }
+
+// ---- bars ----
+.o_timebar_bar {
+    position: absolute; z-index: 2; display: flex; align-items: center; height: 24px; margin: 0 2px; border: 1px solid var(--edge); border-left-width: 4px; border-radius: 4px;
+    background: var(--ground); color: var(--ink); font-size: .84rem; line-height: 1.4; cursor: pointer; overflow: clip; box-sizing: border-box;
+    &:hover, &:focus-visible { z-index: 3; box-shadow: 0 1px 5px rgba($o-shadow-color, .32); outline: none; }
+    &:focus-visible { outline: 2px solid $o-enterprise-action-color; outline-offset: 1px; }
+    &.o_before { border-left-width: 1px; border-left-style: dashed; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+    &.o_after { border-right-style: dashed; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+    &.o_lifted { z-index: 9; opacity: .92; box-shadow: 0 6px 18px rgba($o-shadow-color, .4); cursor: grabbing; pointer-events: none; }
+    &.o_look_info { background-image: repeating-linear-gradient(-45deg, transparent 0 6px, rgba($o-white, .62) 6px 12px); }
+    &.o_look_danger { border-color: $o-danger; box-shadow: inset 0 0 0 1px $o-danger; }
+    &.o_look_warning { border-color: $o-warning; box-shadow: inset 0 0 0 1px $o-warning; }
+    &.o_look_muted { opacity: .55; }
+    &.o_look_success .o_timebar_label { text-decoration: line-through; text-decoration-color: rgba($o-gray-900, .35); }
+}
+.o_timebar_label { position: sticky; left: calc(var(--names) + 6px); z-index: 1; min-width: 0; padding: 0 .4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; b { font-weight: 600; font-variant-numeric: tabular-nums; } }
+// How many places are to fill, also where the name is cut off.
+.o_timebar_count { flex: none; margin: 0 .25rem 0 auto; padding: 0 .35rem; border-radius: 99px; background: map-get($o-theme-text-colors, "warning"); color: $o-white; font-size: .74rem; font-weight: 700; line-height: 1.4; }
+.o_timebar_bar:has(> .o_timebar_beside) { overflow: visible; background-clip: padding-box; }
+.o_timebar_beside {
+    position: absolute; top: 0; overflow: hidden; color: $o-gray-900; text-overflow: ellipsis; white-space: nowrap; line-height: 22px;
+    &.o_after { left: calc(100% + 5px); }
+    &.o_before { right: calc(100% + 8px); text-align: right; }
+}
+.o_scale_month .o_timebar_bar, .o_scale_year .o_timebar_bar { border-left-width: 3px; .o_timebar_label { padding: 0 .35rem; b { margin: 0 -.15rem; font-size: .74rem; } } }
+.o_timebar_progress { position: absolute; inset: 0 auto 0 0; background: var(--edge); opacity: .28; }
+.o_timebar_grip { position: absolute; top: 0; bottom: 0; z-index: 2; width: 8px; cursor: ew-resize; &.o_start { left: -2px; } &.o_stop { right: -1px; }
+    &::after { content: ""; position: absolute; inset: 6px 3px; border-left: 2px solid var(--edge); opacity: 0; }
+    .o_timebar_bar:hover &::after { opacity: 1; }
+}
+.o_timebar_summary { position: absolute; top: 11px; height: 7px; border-radius: 4px; background: $o-gray-500; opacity: .75; }
+.o_timebar_extra {
+    position: absolute; z-index: 2; height: 17px; margin: 0 2px; padding: 0 .35rem; border: 0; border-left: 3px solid var(--edge); border-radius: 3px; overflow: hidden;
+    box-sizing: border-box; background: $o-gray-100; color: $o-gray-700; font-size: .74rem; line-height: 17px; text-align: left; text-overflow: ellipsis; white-space: nowrap;
+    &.o_small { padding: 0; }
+    &:hover { background: $o-gray-200; }
+}
+.o_timebar_off {
+    position: absolute; top: 0; bottom: 0; z-index: 1; overflow: hidden; background: repeating-linear-gradient(-45deg, rgba($o-gray-400, .45) 0 5px, rgba($o-gray-200, .5) 5px 11px);
+    span { position: absolute; right: .35rem; bottom: .15rem; color: $o-gray-600; font-size: .72rem; }
+}
+
+// ---- making something new, dragging ----
+.o_timebar_plus {
+    position: absolute; top: 0; bottom: 0; background: rgba($o-enterprise-action-color, .07); cursor: pointer;
+    &::after { content: "+"; position: absolute; top: 50%; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: $o-white; box-shadow: 0 1px 4px rgba($o-shadow-color, .35);
+        color: $o-enterprise-action-color; font-size: 1.15rem; line-height: 20px; text-align: center; }
+}
+.o_timebar_place { position: absolute; top: 4px; z-index: 1; min-height: 24px; border: 2px dashed $o-enterprise-action-color; border-radius: 5px; background: rgba($o-enterprise-action-color, .1); pointer-events: none; }
+.o_timebar_note { position: fixed; z-index: 1100; max-width: 230px; padding: .25rem .55rem; border-radius: 4px; background: $o-gray-900; color: $o-white; font-size: .8rem; pointer-events: none; }
+.o_dragging { cursor: grabbing; .o_timebar_bar:not(.o_lifted) { pointer-events: none; } }
+
+// ---- sums ----
+.o_timebar_foot {
+    position: sticky; bottom: 0; z-index: 5; height: 34px; margin-top: -1px; border-top: 1px solid $o-gray-300; background: $o-white;
+    .o_timebar_corner { font-weight: 600; font-size: .85rem; color: $o-gray-700; }
+}
+.o_timebar_sum {
+    position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; border-right: 1px solid $o-gray-200; color: $o-gray-800; font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums;
+    i { position: absolute; bottom: 0; left: 0; right: 1px; background: rgba($o-gray-300, .85); }
+    span { position: relative; }
+}
+.o_timebar_hint { position: absolute; z-index: 1; top: 0; bottom: 0; left: .9rem; display: flex; align-items: center; color: $o-gray-700; font-size: .92rem; pointer-events: none; }
+.o_timebar_empty { padding: 3rem 1rem; text-align: center; color: $o-gray-600; }
+
+@for $i from 1 through length($o-colors) {
+    .o_timebar_color_#{$i - 1} {
+        --edge: #{nth($o-colors-border, $i)};
+        --ground: #{nth($o-colors-bg-subtle, $i)};
+        --ink: #{nth($o-colors-text-emphasis, $i)};
+    }
+}
+
+// ---- the small card ----
+.o_timebar_popover { width: 330px; max-width: 94vw; }
+.o_timebar_card {
+    .o_popover_header { padding: .7rem 2rem .6rem .9rem !important; border-top: 4px solid var(--edge); border-radius: $o-border-radius $o-border-radius 0 0; font: 600 1.05rem/1.3 #{$o-headings-font-family} !important; }
+    .o_popover_body { padding: .7rem .9rem !important; }
+    .o_popover_footer { padding: .55rem .9rem !important; }
+}
+.o_timebar_card_when { margin-bottom: .45rem; font-weight: 600; }
+.o_timebar_card_row { display: flex; gap: .6rem; padding: .12rem 0; font-size: .92rem; > .text-muted { flex: 0 0 7.2rem; } > :last-child { min-width: 0; } }
+
+// The button for this view: three bars, one below the other, drawn here because the icon font has none.
+.oi[data-icon="timebar"]::before {
+    content: "" !important; width: 1em; height: 1em; background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M2 3h9v3.4H2zM6 8.3h10v3.4H6zM10 13.6h8V17h-8z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@include media-breakpoint-down(md) {
+    .o_timebar_bar_above { padding: .4rem .6rem; .o_timebar_title { font-size: 1rem; } }
+    .o_timebar_box { --names: 0px; }
+    .o_timebar_corner { display: none; }
+    .o_timebar_box .o_timebar_row { display: block; }
+    .o_timebar_row .o_timebar_lane { position: absolute; inset: 0; }
+    .o_timebar_name {
+        z-index: 3; width: max-content; max-width: 100vw; height: 27px; padding: 0 .6rem; gap: .4rem; border: 0; background: none !important; font-size: .85rem; font-weight: 600; pointer-events: none;
+        img, .o_timebar_no_picture { width: 19px; height: 19px; }
+    }
+    .o_timebar_row.o_group .o_timebar_name { width: 100vw; height: 100%; pointer-events: auto; }
+    .o_timebar_row.o_inside .o_timebar_name { padding-left: 1.2rem; }
+    .o_timebar_bar { height: 40px; font-size: .8rem; }
+    .o_timebar_box .o_timebar_label { left: 6px; padding: 0 .25rem; white-space: normal; line-height: 1.15; max-height: 2.3em; overflow-wrap: anywhere; }
+    .o_timebar_beside { line-height: 38px; }
+    .o_timebar_extra { height: 19px; }
+    .o_timebar_off span { top: .2rem; bottom: auto; }
+    .o_scale_day .o_timebar_day, .o_scale_week .o_timebar_day { flex-direction: column; gap: 0; font-size: .74rem; line-height: 1.1; small { font-size: .68rem; } }
+    .o_scale_week .o_timebar_day.o_now span { padding: 0 .3rem; line-height: 1.2; }
+    .o_timebar_sum { font-size: .72rem; word-spacing: -.12em; }
+}

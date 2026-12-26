@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Who is away. Striped until somebody has approved it. The rows are fixed: nobody gives a day off to somebody else by dragging. -->
+    <record id="leave_timebar" model="ir.ui.view">
+        <field name="name">hr.leave.timebar</field>
+        <field name="model">hr.leave</field>
+        <field name="arch" type="xml">
+            <timebar date_start="request_date_from" date_stop="request_date_to" rows="employee_id" fixed_rows="1" default_scale="month"
+                     scales="week,month,quarter,year" label="work_entry_type_id" color="work_entry_type_id" empty_rows="1"
+                     decoration-info="state in ('confirm', 'validate1')" decoration-muted="state in ('refuse', 'cancel')">
+                <field name="employee_id" widget="many2one_avatar_employee" readonly="1"/>
+                <field name="duration_display"/>
+                <field name="state"/>
+            </timebar>
+        </field>
+    </record>
+    <record id="hr_holidays.hr_leave_action_action_approve_department" model="ir.actions.act_window"><field name="view_mode">list,kanban,timebar,form,calendar,activity</field></record>
+    <record id="leaves" model="ir.actions.act_window.view"><field name="act_window_id" ref="hr_holidays.hr_leave_action_action_approve_department"/><field name="view_mode">timebar</field><field name="view_id" ref="leave_timebar"/><field name="sequence" eval="2"/></record>
+</odoo>
