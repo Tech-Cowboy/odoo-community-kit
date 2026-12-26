@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+booking_staff,Everybody on staff sees the bookings,staff.booking,base.group_user,r,
+booking_manager,Managers say who looks after them,staff.booking,hr.group_hr_user,ru,
+type_staff,Everybody on staff sees the kinds,staff.booking.type,base.group_user,r,
+type_manager,Managers choose what comes over,staff.booking.type,hr.group_hr_user,ru,
