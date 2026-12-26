@@ -1,6 +1,6 @@
 {
     "name": "Timebar for Shifts",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "The shifts of the bridge on the timeline: drag a shift to a person",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

@@ -12,6 +12,8 @@
 }
 .o_timebar_week { margin-left: .3rem; padding: .1rem .45rem; border-radius: 1rem; background: $o-gray-200; color: $o-gray-700; font-family: $o-system-fonts; font-size: .78rem; vertical-align: middle; }
 
+.o_timebar_missing { margin: 0; padding: .4rem .9rem; border-width: 0 0 1px; border-radius: 0; }
+
 .o_timebar_box {
     --names: 224px;
     position: relative; flex: 1 1 0; min-height: 0; overflow: auto; overscroll-behavior: contain; user-select: none;
@@ -120,6 +122,12 @@
     &.o_small { padding: 0; }
     &:hover { background: $o-gray-200; }
 }
+// When a row has its dates outside of what is shown: which ones, and the way there.
+.o_timebar_elsewhere {
+    position: sticky; left: calc(var(--names) + 6px); z-index: 3; display: inline-flex; align-items: center; gap: .3rem; height: 24px; margin: 4px 6px 0; padding: 0 .6rem;
+    border: 1px solid $o-gray-300; border-radius: 99px; background: $o-white; color: $o-gray-700; font-size: .82rem; white-space: nowrap;
+    &:hover, &:focus-visible { border-color: $o-enterprise-action-color; color: $o-gray-900; }
+}
 .o_timebar_off {
     position: absolute; top: 0; bottom: 0; z-index: 1; overflow: hidden; background: repeating-linear-gradient(-45deg, rgba($o-gray-400, .45) 0 5px, rgba($o-gray-200, .5) 5px 11px);
     span { position: absolute; right: .35rem; bottom: .15rem; color: $o-gray-600; font-size: .72rem; }
@@ -187,6 +195,7 @@
     .o_timebar_bar { height: 40px; font-size: .8rem; }
     .o_timebar_box .o_timebar_label { left: 6px; padding: 0 .25rem; white-space: normal; line-height: 1.15; max-height: 2.3em; overflow-wrap: anywhere; }
     .o_timebar_beside { line-height: 38px; }
+    .o_timebar_elsewhere { height: 34px; margin-top: 28px; }
     .o_timebar_extra { height: 19px; }
     .o_timebar_off span { top: .2rem; bottom: auto; }
     .o_scale_day .o_timebar_day, .o_scale_week .o_timebar_day { flex-direction: column; gap: 0; font-size: .74rem; line-height: 1.1; small { font-size: .68rem; } }

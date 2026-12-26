@@ -1,5 +1,6 @@
 import { Component, onMounted, onPatched, signal, t, useProps } from "@odoo/owl";
 import { getStartOfLocalWeek } from "@web/core/l10n/dates";
+import { localization } from "@web/core/l10n/localization";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { ActionHelper } from "@web/views/action_helper";
@@ -45,12 +46,16 @@ export class TimebarRenderer extends Component {
         const now = this.place(DateTime.now(), DateTime.now().plus({ minutes: 1 }));
         if (box && box.scrollWidth > box.clientWidth) {
             const names = box.querySelector(".o_timebar_corner").offsetWidth;
-            box.scrollLeft = now ? ((box.scrollWidth - names) * now.left) / 100 - (this.ui.isSmall ? 0 : box.clientWidth / 3) : 0;
+            box.scrollLeft = now ? this.way * (((box.scrollWidth - names) * now.left) / 100 - (this.ui.isSmall ? 0 : box.clientWidth / 3)) : 0;
         }
     }
 
     get shown() {
         return this.props.model.shown;
+    }
+    // Later is on the right, or on the left where people read from right to left. "left" in here is the side where the days begin.
+    get way() {
+        return localization.direction === "rtl" ? -1 : 1;
     }
     get scale() {
         return this.shown.scale;
@@ -231,6 +236,7 @@ export class TimebarRenderer extends Component {
                     bars.push({ ...this.bar(record, row, at, line, canEdit, archInfo), side, needs: `${Math.round((needs * lane) / 100) - 4}px` });
                 }
             }
+            row.elsewhere && lines.push([[0, 100]]);
             const extras = row.extras.map((extra) => ({ extra, at: this.place(extra.start, extra.stop) })).filter(({ at }) => at);
             // Each goes right below the bars of its own days, not below the longest day of the row.
             const first = lines.length || this.ui.isSmall ? this.top : 9;
@@ -248,7 +254,7 @@ export class TimebarRenderer extends Component {
                 drawn.push({ left: from, right: until, top });
                 end = Math.max(end, top + 20);
                 each.isOver = each.extra.over ?? each.extra.stop < DateTime.now();
-                each.style = `left:${each.at.left}%;width:calc(${each.at.width}% - 4px);top:${top}px`;
+                each.style = `inset-inline-start:${each.at.left}%;width:calc(${each.at.width}% - 4px);top:${top}px`;
                 each.fits = (each.at.width * lane) / 100 > 70;
             }
             const height = row.isGroup ? 30 : Math.max(36, end + 4);
@@ -268,7 +274,7 @@ export class TimebarRenderer extends Component {
         return {
             record, key: `${row.id}|${record.id}`,
             classes: classes.join(" "),
-            style: `left:${at.left}%;width:calc(${at.width}% - 4px);top:${this.top + line * this.line}px`,
+            style: `inset-inline-start:${at.left}%;width:calc(${at.width}% - 4px);top:${this.top + line * this.line}px`,
             time: this.timeOf(record, at),
             name: this.nameOf(record, at),
             canStart: canResize && !before && model.canChange(archInfo.start), // also to give it one
@@ -287,6 +293,15 @@ export class TimebarRenderer extends Component {
     nameOf(record, at) {
         return this.scale === "month" && this.props.archInfo.times && at.width < 4 ? "" : record.name;
     }
+    // "Mar 2 – May 29, 2026", for a row that has no bar in the part that is shown.
+    whenOf({ start, stop }) {
+        const day = (moment, year = true) => moment.toFormat(year ? "LLL d, yyyy" : "LLL d");
+        const last = stop?.minus({ milliseconds: 1 });
+        if (!start || !last) {
+            return start ? _t("From %s", day(start)) : _t("Until %s", day(last));
+        }
+        return start.hasSame(last, "day") ? day(last) : `${day(start, !start.hasSame(last, "year"))} – ${day(last)}`;
+    }
     // A group shows when something is on in it, as one thin line.
     summary(row) {
         const times = row.records.map((record) => this.place(record.start, record.stop)).filter(Boolean).sort((a, b) => a.left - b.left);
@@ -299,7 +314,7 @@ export class TimebarRenderer extends Component {
                 joined.push({ left, width });
             }
         }
-        return joined.map(({ left, width }, place) => ({ key: `${row.id}|${place}`, isSummary: true, style: `left:${left}%;width:${width}%` }));
+        return joined.map(({ left, width }, place) => ({ key: `${row.id}|${place}`, isSummary: true, style: `inset-inline-start:${left}%;width:${width}%` }));
     }
     get now() {
         const now = DateTime.now();

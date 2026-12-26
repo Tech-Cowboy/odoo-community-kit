@@ -98,6 +98,8 @@ export class TimebarModel extends Model {
         return this.orm.call(this.resModel, "timebar_read", [this.domain, groupBy, this.specification, start, stop], {
             context: this.search.context,
             empty_rows: this.archInfo.emptyRows,
+            ends: [this.archInfo.start, this.archInfo.stop],
+            search: this.search.domain || [],
             unavailable: this.archInfo.unavailable,
         });
     }
@@ -108,7 +110,8 @@ export class TimebarModel extends Model {
 
     // ---- records and rows --------------------------------------------------------------------------------------------------------
 
-    take({ records, groups, unavailable, extras }) {
+    take({ records, groups, unavailable, extras, count }) {
+        this.shown.count = count;
         this.groups = groups.map((known) => new Map(known.map((group, place) => [String(group.id), { ...group, place }])));
         this.records = records.map((values) => this.makeRecord(values));
         const span = (values) => ({ ...values, start: deserializeDateTime(values.start), stop: deserializeDateTime(values.stop) });
@@ -181,6 +184,7 @@ export class TimebarModel extends Model {
             }
         }
         const rows = [];
+        const has = (group) => Boolean(group.when?.some(Boolean)); // dates already: nothing in its row may overwrite them
         const used = new Set(this.records.flatMap((record) => record.values.__keys[0].map(String)));
         for (const [key, group] of first) {
             const extras = second ? [] : this.extras.filter((extra) => String(extra.key) === key);
@@ -191,7 +195,8 @@ export class TimebarModel extends Model {
                 }
             }
             if (!second) {
-                rows.push(this.finish({ ...group, id: key, keys: [group.id], level: 0, records: inRows.get(key) || [], extras }));
+                const records = inRows.get(key) || [];
+                rows.push(this.finish({ ...group, id: key, keys: [group.id], level: 0, records, extras, closed: group.closed || has(group), elsewhere: this.elsewhere({ ...group, records }) }));
                 continue;
             }
             const inside = [];
@@ -204,6 +209,11 @@ export class TimebarModel extends Model {
             this.folded.has(key) || rows.push(...inside);
         }
         return rows;
+    }
+    // Where each record has a row: when it is, if it has no bar in the part that is shown.
+    elsewhere({ when, records }) {
+        const [start, stop] = (when || []).map((value, late) => this.moment([this.archInfo.start, this.archInfo.stop][late], value, late));
+        return records.length || !(start || stop) ? null : { start, stop, isLater: (start || stop) >= this.shown.stop };
     }
     finish(row) {
         return { extras: [], ...row, unavailable: this.unavailable[row.keys[0]] || [], total: this.totalOf(row.records) };
@@ -251,35 +261,35 @@ export class TimebarModel extends Model {
     get canMoveRows() {
         return !this.archInfo.fixedRows && this.shown.groupBy.length > 0 && this.shown.groupBy.every((name) => !this.fields[name].readonly);
     }
-    // The new values of a record that was dragged, and the old ones for "Undo".
+    // The new values of a record that was dragged, and the names of what has to stay as it is: when one end was pulled, the other one.
     changeOf({ record, kind, start, stop, from, to }) {
         const { archInfo } = this;
         const values = {};
-        const before = {};
-        const set = (name, value, old) => Object.assign(values, { [name]: value }) && Object.assign(before, { [name]: old });
         const had = record.values;
         if (kind !== "stop" && !start.equals(record.start) && (had[archInfo.start] || kind === "start") && this.canChange(archInfo.start)) {
             // A first start is in the morning of that day.
             const first = had[archInfo.start] || this.shown.scale === "day" ? start : start.set({ hour: archInfo.hours.from });
-            set(archInfo.start, this.serialize(archInfo.start, first), had[archInfo.start]);
+            values[archInfo.start] = this.serialize(archInfo.start, first);
         }
         if (kind !== "start" && !stop.equals(record.stop) && had[archInfo.stop] && this.canChange(archInfo.stop)) {
-            set(archInfo.stop, this.serialize(archInfo.stop, stop, true), had[archInfo.stop]);
+            values[archInfo.stop] = this.serialize(archInfo.stop, stop, true);
         }
+        const ends = [archInfo.start, archInfo.stop].filter((name) => this.canChange(name));
+        const keep = ends.some((name) => name in values) ? ends.filter((name) => !(name in values)) : [];
         if (from && to && from.id !== to.id) {
             this.shown.groupBy.forEach((name, level) => {
                 const [old, now] = [from.keys[level], to.keys[level]];
                 if (old === now || now === undefined) {
                     return;
                 }
-                if (this.fields[name].type === "many2many") {
-                    set(name, [...(old ? [[3, old]] : []), ...(now ? [[4, now]] : [])], [...(now ? [[3, now]] : []), ...(old ? [[4, old]] : [])]);
-                } else {
-                    set(name, now, old);
-                }
+                values[name] = this.fields[name].type === "many2many" ? [...(old ? [[3, old]] : []), ...(now ? [[4, now]] : [])] : now;
             });
         }
-        return { values, before };
+        return { values, keep };
+    }
+    // Answers with what was there before, for "Undo": only the server knows what somebody else has changed in the meantime.
+    change(id, values, more = {}) {
+        return this.env.services.orm.call(this.resModel, "timebar_change", [[id], values], { ...more, context: this.search.context });
     }
     // What is there afterwards is up to "send" in the controller. The orm of env, because "Undo" can be pressed on the page after this one.
     write(ids, values) {

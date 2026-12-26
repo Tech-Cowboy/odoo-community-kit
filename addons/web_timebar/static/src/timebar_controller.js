@@ -3,6 +3,7 @@ import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_d
 import { DateTimePickerPopover } from "@web/core/datetime/datetime_picker_popover";
 import { getLocalYearAndWeek } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
+import { user } from "@web/core/user";
 import { usePopover } from "@web/core/popover/popover_hook";
 import { useOwnedDialogs, useService } from "@web/core/utils/hooks";
 import { useModel } from "@web/model/model";
@@ -95,6 +96,13 @@ export class TimebarController extends Component {
     get week() {
         return this.model.shown.scale === "week" ? getLocalYearAndWeek(this.model.shown.start).week : 0;
     }
+    // The server sends 3,000 bars at most. Whoever looks at the page has to know when that is not everything.
+    get missing() {
+        const { count } = this.model.shown;
+        const { length } = this.model.records;
+        const number = (value) => value.toLocaleString(user.lang);
+        return count > length ? _t("Here are %(some)s of %(all)s. Choose a shorter time or search for less to see the others.", { some: number(length), all: number(count) }) : "";
+    }
     get isToday() {
         const { start, stop } = this.model.shown;
         const now = luxon.DateTime.now();
@@ -162,14 +170,13 @@ export class TimebarController extends Component {
         }
         return this.openDialog({ context: this.getCreateContext(row, start, stop), title: _t("New") });
     }
-    // Where each record has a row, dragging over it gives that record its dates.
+    // Where each record has a row, dragging over it gives that record its dates, unless it has some.
     async giveDates(row, start, stop) {
         const { archInfo } = this.props;
         const [id] = row.keys;
         const values = { [archInfo.start]: this.model.serialize(archInfo.start, start), [archInfo.stop]: this.model.serialize(archInfo.stop, stop, true) };
-        const had = row.records[0]?.values || {};
-        const before = { [archInfo.start]: had[archInfo.start] || false, [archInfo.stop]: had[archInfo.stop] || false };
-        if (await this.send(id, () => this.model.write([id], values))) {
+        const before = await this.send(id, () => this.model.change(id, values, { empty: Object.keys(values) }));
+        if (before) {
             this.offerUndo(_t("%s has new dates", row.name), id, before);
         }
     }
@@ -184,9 +191,10 @@ export class TimebarController extends Component {
         return true;
     }
     async change(change) {
-        const { values, before } = this.model.changeOf(change);
+        const { values, keep } = this.model.changeOf(change);
         const { id } = change.record;
-        if (Object.keys(values).length && (await this.send(id, async () => (await this.beforeMove(change, values)) && this.model.write([id], values)))) {
+        const before = Object.keys(values).length && (await this.send(id, async () => (await this.beforeMove(change, values)) && this.model.change(id, values, { keep })));
+        if (before) {
             this.offerUndo(this.describe(change), id, before);
         }
     }

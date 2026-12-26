@@ -1,6 +1,6 @@
 {
     "name": "Timebar for Project",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "Tasks by person and projects by date, as bars you can drag",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

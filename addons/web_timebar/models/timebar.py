@@ -4,7 +4,9 @@ The view itself is in static/src/timebar (how to use and extend it is written at
 say to it: the type of the view, and one read that brings everything a timeline shows."""
 from lxml import etree
 
-from odoo import api, fields, models
+from odoo import Command, _, api, fields, models
+from odoo.exceptions import UserError
+from odoo.fields import Domain
 
 ATTRIBUTES = {
     "__validate__", "string", "class", "js_class", "create", "edit", "delete", "sample",
@@ -57,16 +59,21 @@ class Base(models.AbstractModel):
     _inherit = "base"
 
     @api.model
-    def timebar_read(self, domain, groupby, specification, start, stop, empty_rows=False, unavailable=False):
+    def timebar_read(self, domain, groupby, specification, start, stop, empty_rows=False, unavailable=False, ends=(), search=None):
         """Everything a timeline shows between two moments, with the rights of the reader.
 
         :param domain: what to show; the page has put the two moments into it
         :param groupby: names of up to two fields that make the rows
+        :param ends: names of the fields with the start and the end. Where each record has a row, the row then says when it is.
+        :param search: what was searched for, without the two moments: rows of other records are left out
         :return: records (as web_read gives them, each with the keys of its rows), groups (per field, what is known of each key),
-                 unavailable (per key of the first field), extras (thin bars of something else in the same rows)
+                 unavailable (per key of the first field), extras (thin bars of something else in the same rows), count (how many there are,
+                 which can be more than are sent)
         """
         start, stop = fields.Datetime.to_datetime(start), fields.Datetime.to_datetime(stop)
-        records = self.search(domain, limit=MANY)
+        records = self.search(domain, limit=MANY + 1)
+        count = self.search_count(domain) if len(records) > MANY else len(records)
+        records = records[:MANY]
         keys = [records._timebar_keys(name) for name in groupby]
         rows = records.web_read(specification)
         for record, row in zip(records, rows):
@@ -75,15 +82,40 @@ class Base(models.AbstractModel):
         for level, name in enumerate(groupby):
             used = {key for found in keys[level].values() for key in found}
             if empty_rows and not level:
-                used.update(self._timebar_all_keys(name))
+                everything = self._timebar_all_keys(name)
+                used.update(self.search(Domain(search or []) & Domain("id", "in", everything)).ids if name == "id" else everything)
             groups.append(self._timebar_groups(name, used))
+        if ends and groupby and groupby[0] == "id":
+            self._timebar_when(groups[0], ends)
         people = [group["id"] for group in groups[0] if group["id"]] if groups else []
         return {
             "records": rows,
             "groups": groups,
             "unavailable": self._timebar_unavailable(groupby[0], people, start, stop) if unavailable and people else {},
             "extras": self._timebar_extras(groupby[0], people, start, stop) if groupby else [],
+            "count": count,
         }
+
+    def timebar_change(self, values, keep=(), empty=()):
+        """Change what one bar stands for, and answer with what was there before: that is what "Undo" writes.
+
+        :param keep: names of fields that stay as they are. Some of Odoo's models calculate the end again when the start changes, and a repair
+                     of three days would be one of an hour.
+        :param empty: names of fields that have to be empty. When somebody has filled them in in the meantime, nothing changes.
+        """
+        self.ensure_one()
+        before = self.read([*{*values, *keep, *empty}], load=None)[0]
+        if any(before[name] for name in empty):
+            raise UserError(_("%s has dates already. They were not changed.", self.display_name))
+        self.write({**{name: before[name] for name in keep}, **values})
+        return {name: [Command.set(before[name])] if self._fields[name].type == "many2many" else before[name] for name in {*values, *keep}}
+
+    @api.model
+    def _timebar_when(self, rows, ends):
+        """When each record is that has a row, because that can be outside of the part that is shown."""
+        known = {record["id"]: record for record in self.browse([row["id"] for row in rows]).web_read({name: {} for name in ends})}
+        for row in rows:
+            row["when"] = [known[row["id"]][name] for name in ends]
 
     def _timebar_keys(self, name):
         """The rows each record is in: ids, or values of a selection; False stands for nobody or nothing."""

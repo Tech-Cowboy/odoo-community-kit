@@ -24,6 +24,7 @@
                         </button>
                         <div t-if="this.constructor.buttons" class="o_timebar_buttons"><t t-call="{{ this.constructor.buttons }}"/></div>
                     </div>
+                    <div t-if="this.missing" class="o_timebar_missing alert alert-warning" role="status" t-out="this.missing"/>
                     <t t-component="this.props.Renderer" t-props="this.rendererProps"/>
                 </div>
             </Layout>

@@ -17,7 +17,11 @@ export function useDragBars(renderer) {
     const openLane = (el) => el?.closest?.(".o_timebar_row:not(.o_group, .o_closed) .o_timebar_lane"); // takes something in
     const rowOf = (lane) => renderer.props.model.rows.find((row) => row.id === lane.parentElement.dataset.row);
     const make = (name, parent) => parent.appendChild(Object.assign(document.createElement("div"), { className: name }));
-    const put = (el, at) => at && Object.assign(el.style, { left: `${at.left}%`, width: `${at.width}%` });
+    const put = (el, at) => at && Object.assign(el.style, { insetInlineStart: `${at.left}%`, width: `${at.width}%` });
+    const shareAt = (lane, x) => {
+        const rect = lane.getBoundingClientRect();
+        return ((renderer.way > 0 ? x - rect.left : rect.right - x) / rect.width) * 100;
+    };
 
     function barOf(el) {
         const bar = el.closest(".o_timebar_bar");
@@ -43,8 +47,7 @@ export function useDragBars(renderer) {
 
     // ---- cells ------------------------------------------------------------------------------------------------------------------------
     const columnAt = (lane, x) => {
-        const rect = lane.getBoundingClientRect();
-        const share = ((x - rect.left) / rect.width) * 100;
+        const share = shareAt(lane, x);
         return renderer.columns.find((column) => share >= column.left && share < column.left + column.width);
     };
     function showCell(ev) {
@@ -109,8 +112,7 @@ export function useDragBars(renderer) {
             active.place.style.top = active.bar.style.top;
             active.place.style.height = `${active.bar.offsetHeight}px`;
             active.to = active.row;
-            const rect = active.lane.getBoundingClientRect();
-            active.grip = ((active.x - rect.left) / rect.width) * 100;
+            active.grip = shareAt(active.lane, active.x);
         }
         scroll();
         move(ev);
@@ -131,7 +133,7 @@ export function useDragBars(renderer) {
         active.ev = ev;
         const { model } = renderer.props;
         const width = active.lane.offsetWidth;
-        const share = (ev.clientX - active.x + box().scrollLeft - active.scroll) / width;
+        const share = (renderer.way * (ev.clientX - active.x + box().scrollLeft - active.scroll)) / width;
         if (active.kind === "new") {
             active.last = columnAt(active.lane, ev.clientX) || active.last;
             const [first, last] = active.first.start <= active.last.start ? [active.first, active.last] : [active.last, active.first];
@@ -175,7 +177,8 @@ export function useDragBars(renderer) {
             const rect = el.getBoundingClientRect();
             const names = el.querySelector(".o_timebar_corner").offsetWidth;
             const by = (low, high) => (low < EDGE ? -Math.ceil((EDGE - low) / 4) : high < EDGE ? Math.ceil((EDGE - high) / 4) : 0);
-            const [x, y] = [by(ev.clientX - rect.left - names, rect.right - ev.clientX), by(ev.clientY - rect.top - 30, rect.bottom - ev.clientY)];
+            const [onLeft, onRight] = renderer.way > 0 ? [names, 0] : [0, names]; // the names stand where the days begin
+            const [x, y] = [by(ev.clientX - rect.left - onLeft, rect.right - onRight - ev.clientX), by(ev.clientY - rect.top - 30, rect.bottom - ev.clientY)];
             const before = [el.scrollLeft, el.scrollTop];
             el.scrollBy(x, y);
             if (before[0] !== el.scrollLeft || before[1] !== el.scrollTop) {

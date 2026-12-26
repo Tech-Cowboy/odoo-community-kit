@@ -4,6 +4,7 @@ docker compose exec -T odoo sh -c 'odoo shell --db_host=$HOST -r $USER -w $PASSW
 """
 from datetime import date, datetime, time, timedelta
 
+env = env(context={**env.context, "mail_auto_subscribe_no_notify": True})  # nobody gets an e-mail about a made-up task
 today = date.today()
 first = today.replace(day=1) if today.day <= 12 else (today.replace(day=1) + timedelta(days=32)).replace(day=1)  # the month to look at
 
@@ -56,12 +57,13 @@ for name, where, who, begin, end in (
         "timebar_start": at(begin, 9), "date_deadline": at(end, 17), "stage_id": stages[0].id})
 
 if "hr.leave" in env:
-    mine = env(user=boss.id, context={"allowed_company_ids": company.ids})
+    # Entered with its answer, like Odoo does it when it moves days off itself: then it sends no e-mails about them.
+    mine = env(user=boss.id, context={"allowed_company_ids": company.ids, "leave_fast_create": True, "leave_skip_state_check": True})
     kinds = mine["hr.work.entry.type"].search([("requires_allocation", "=", False)])
     kind = kinds.filtered(lambda one: "npaid" in one.name or "without pay" in one.name)[:1] or kinds[:1]
     for who, begin, end, approved in (("Owen", 18, 19, True), ("Lena", 20, 22, True), ("Theo", 25, 27, False)):
-        leave = mine["hr.leave"].create({"employee_id": people[who].id, "work_entry_type_id": kind.id, "request_date_from": day(begin), "request_date_to": day(end)})
-        leave.sudo().write({"state": "validate" if approved else "confirm"})
+        mine["hr.leave"].create({"employee_id": people[who].id, "work_entry_type_id": kind.id, "request_date_from": day(begin), "request_date_to": day(end),
+                                 "state": "validate" if approved else "confirm"})
 
 env.cr.commit()
 print("Ready. Look at", first.strftime("%B %Y"))
