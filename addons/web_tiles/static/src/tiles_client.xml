@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Inside the area of the page, so that it fits whatever stands above and below. -->
+    <t t-name="web_tiles.WebClient" t-inherit="web.WebClient" t-inherit-mode="extension">
+        <xpath expr="//ActionContainer" position="after">
+            <Portal t-if="this.tiles.isOpen()" target="'.o_action_manager'"><TilesScreen/></Portal>
+        </xpath>
+    </t>
+
+    <t t-name="web_tiles.Button">
+        <button t-if="this.tiles.isOn()" type="button" class="o_tiles_button" data-hotkey="h" title="Home" t-att-aria-expanded="this.tiles.isOpen() ? 'true' : 'false'"
+                t-on-click="() => this.tiles.toggle()">
+            <i class="oi" t-att-data-icon="this.tiles.underneath ? 'arrow_back' : 'apps'" aria-hidden="true"/>
+            <span t-if="this.tiles.underneath" class="o_tiles_back">Back to <t t-out="this.tiles.underneath"/></span>
+        </button>
+    </t>
+
+    <!-- In place of Odoo's small menu. On a phone, Odoo's button beside it still has the pages of the app that is open. -->
+    <t t-name="web_tiles.AppsMenu" t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='this.ui.isSmall']/a" position="before"><t t-call="web_tiles.Button"/></xpath>
+        <xpath expr="//div[hasclass('o_navbar_apps_menu')]/Dropdown" position="before"><t t-call="web_tiles.Button"/></xpath>
+        <xpath expr="//div[hasclass('o_navbar_apps_menu')]/Dropdown" position="attributes"><attribute name="t-if">!this.tiles.isOn()</attribute></xpath>
+    </t>
+</templates>

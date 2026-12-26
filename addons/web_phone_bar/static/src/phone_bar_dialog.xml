@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="web_phone_bar.Dialog">
+        <Dialog title.translate="Your phone bar" contentClass="'o_phone_choice'">
+            <p>Tap a place, then tap what you want there.</p>
+            <div class="o_phone_bar" role="tablist" aria-label="The four places">
+                <button t-foreach="this.places" t-as="place" t-key="place_index" type="button" class="o_phone_place" role="tab"
+                        t-att-aria-selected="place_index === this.place() ? 'true' : 'false'" t-on-click="() => this.place.set(place_index)">
+                    <t t-if="place" t-call="web_phone_bar.Icon" app="this.menus.getMenu(place.appID)"/>
+                    <span t-else="" class="o_phone_icon oi" data-icon="add" aria-hidden="true"/>
+                    <span class="o_phone_name"><t t-if="place" t-out="place.name"/><t t-else="">Empty</t></span>
+                </button>
+            </div>
+            <input type="search" class="o_phone_find" placeholder="Find an app or a page" aria-label="Find an app or a page" autocomplete="off"
+                   t-att-value="this.text()" t-on-input="(ev) => this.text.set(ev.target.value)"/>
+            <ul class="o_phone_choices">
+                <li t-foreach="this.choices" t-as="choice" t-key="choice.menu.id">
+                    <button type="button" t-att-data-place="choice.menu.xmlid" t-on-click="() => this.choose(choice.menu)">
+                        <t t-call="web_phone_bar.Icon" app="choice.app"/>
+                        <span t-out="choice.menu.name"/>
+                        <small t-if="!choice.isApp" t-out="choice.app.name"/>
+                        <i t-if="this.places.includes(choice.menu)" class="oi" data-icon="check" role="img" aria-label="On the bar"/>
+                    </button>
+                </li>
+                <li t-if="!this.choices.length" class="o_phone_nothing">Nothing found.</li>
+            </ul>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary" t-on-click="this.props.close">Done</button>
+                <button t-if="this.bar.isOwn()" type="button" class="btn btn-secondary" t-on-click="() => this.bar.reset()">As the company has it</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- After the page and not above it, so the page ends where the bar begins and no button is ever covered. -->
+    <t t-name="web_phone_bar.WebClient" t-inherit="web.WebClient" t-inherit-mode="extension">
+        <xpath expr="//ActionContainer" position="after"><PhoneBar t-if="!this.state.fullscreen and this.phoneBar.isThere()"/></xpath>
+    </t>
+
+    <t t-name="web_phone_bar.PhoneBar">
+        <nav class="o_phone_bar d-print-none" aria-label="Your places" t-att-hidden="this.bar.isTyping() ? true : undefined" t-on-contextmenu.prevent="() => {}">
+            <button t-foreach="this.bar.places()" t-as="place" t-key="place.id" type="button" class="o_phone_place" t-att-data-place="place.xmlid"
+                    t-att-aria-current="this.marked === place.id ? 'page' : undefined"
+                    t-on-pointerdown="(ev) => this.onPointerDown(ev, place_index)" t-on-click="() => this.open(place)">
+                <t t-call="web_phone_bar.Icon" app="this.menus.getMenu(place.appID)"/>
+                <span class="o_phone_name" t-out="place.name"/>
+                <b t-if="this.unread(place)" class="o_phone_unread" t-out="this.unread(place)"/>
+            </button>
+            <button type="button" class="o_phone_place" data-place="apps" t-att-aria-current="this.marked === 'apps' ? 'page' : undefined" t-on-click="() => this.openApps()">
+                <span class="o_phone_icon oi" data-icon="apps" aria-hidden="true"/>
+                <span class="o_phone_name">All apps</span>
+                <b t-if="this.unread('apps')" class="o_phone_unread" t-out="this.unread('apps')"/>
+            </button>
+        </nav>
+    </t>
+
+    <!-- The two kinds of icons that Odoo knows: a picture, or a sign of the icon font with its two colors. -->
+    <t t-name="web_phone_bar.Icon">
+        <span class="o_phone_icon" aria-hidden="true">
+            <img t-if="app.webIconData" t-att-src="app.webIconData" alt=""/>
+            <i t-else="" class="oi" t-att-data-icon="(app.webIcon or 'apps').split(',')[0]"/>
+        </span>
+    </t>
+</templates>

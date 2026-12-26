@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="web_tiles.TilesScreen">
+        <main class="o_tiles" tabindex="-1" t-ref="this.root" t-on-keydown="this.onKeydown">
+            <div class="o_tiles_inside" t-attf-style="--columns: {{ this.columns }}">
+                <header>
+                    <h1 t-out="this.greeting"/>
+                    <p><t t-out="this.today"/><span class="o_tiles_summary" t-out="this.summary"/></p>
+                </header>
+
+                <label class="o_tiles_field">
+                    <i class="oi" data-icon="search" aria-hidden="true"/>
+                    <input type="text" t-ref="this.field" t-att-value="this.search.text()" placeholder="Find an app, a page, a person…" aria-label="Search"
+                           autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-controls="o_tiles_results"
+                           t-att-aria-expanded="this.search.text() ? 'true' : 'false'" t-att-aria-activedescendant="this.search.text() and `o_tiles_result_${this.search.chosen()}`"
+                           t-on-input="(ev) => this.search.type(ev.target.value)"/>
+                    <button t-if="this.search.text()" type="button" class="oi" data-icon="close" aria-label="Clear" t-on-click="() => this.clear()"/>
+                </label>
+
+                <section t-if="this.search.text()" id="o_tiles_results" class="o_tiles_results" role="listbox" aria-label="Found">
+                    <div t-foreach="this.search.groups" t-as="group" t-key="group.title" role="group" t-att-aria-label="group.title">
+                        <h2 t-out="group.title"/>
+                        <button t-foreach="group.items" t-as="item" t-key="item.place" type="button" class="o_tiles_result" role="option" tabindex="-1"
+                                t-att-id="`o_tiles_result_${item.place}`" t-att-class="{ o_chosen: item.place === this.search.chosen() }"
+                                t-att-aria-selected="item.place === this.search.chosen() ? 'true' : 'false'"
+                                t-on-pointermove="() => this.search.chosen.set(item.place)" t-on-click="() => this.search.open(item)">
+                            <t t-call="web_tiles.Icon" app="item.app"/>
+                            <span t-out="item.name"/>
+                            <small t-if="item.more" t-out="item.more"/>
+                        </button>
+                    </div>
+                    <p t-if="this.search.isWaiting()">Looking…</p>
+                    <p t-elif="!this.search.groups.length">Nothing found for “<t t-out="this.search.text()"/>”.</p>
+                </section>
+
+                <nav class="o_tiles_grid" t-att-class="{ o_few: this.tiles.apps().length lt 5 }" t-ref="this.grid" aria-label="Apps" t-att-hidden="this.search.text() ? true : undefined">
+                    <a t-foreach="this.tiles.apps()" t-as="app" t-key="app.id" class="o_tile" draggable="false" t-att-class="{ o_opening: this.opening() === app.id }"
+                       t-att-href="this.href(app)" t-att-data-app="this.nameOf(app)" t-on-click.prevent="() => this.open(app)">
+                        <t t-call="web_tiles.Icon" app="app"/>
+                        <span class="o_tile_waiting"><b t-foreach="this.waiting(app)" t-as="one" t-key="one[1]"><t t-out="one[0] gt 99 ? '99+' : one[0]"/> <t t-out="one[1]"/></b></span>
+                        <span class="o_tile_name" t-out="app.name"/>
+                    </a>
+                </nav>
+            </div>
+        </main>
+    </t>
+
+    <t t-name="web_tiles.Icon">
+        <t t-set="sign" t-value="this.sign(app)"/>
+        <i t-if="sign" class="o_tile_icon oi" t-att-data-icon="sign.icon" t-att-style="sign.style" aria-hidden="true"/>
+        <img t-else="" class="o_tile_icon" t-att-src="app.webIconData" alt=""/>
+    </t>
+</templates>

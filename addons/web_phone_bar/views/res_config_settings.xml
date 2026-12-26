@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="settings" model="ir.ui.view">
+        <field name="name">res.config.settings.phone.bar</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app name="web_phone_bar" data-string="Phone Bar" string="Phone Bar" logo="/web_phone_bar/static/description/icon.png">
+                    <block title="Bar at the Bottom of the Phone">
+                        <setting string="Four places for everybody" company_dependent="1"
+                                 help="An app, or one page of an app. A place in gray is not chosen yet and fills itself. Everybody can put their own four there, on their phone.">
+                            <div class="row mt-2">
+                                <label for="phone_bar_1_id" string="First" class="col-4 col-lg-3 o_light_label"/>
+                                <field name="phone_bar_1_free" invisible="1"/>
+                                <field name="phone_bar_1_id" class="col" options="{'no_create': True, 'no_open': True, 'placeholder_field': 'phone_bar_1_free'}"
+                                       context="{'apps_first': True}"/>
+                            </div>
+                            <div class="row mt-2">
+                                <label for="phone_bar_2_id" string="Second" class="col-4 col-lg-3 o_light_label"/>
+                                <field name="phone_bar_2_free" invisible="1"/>
+                                <field name="phone_bar_2_id" class="col" options="{'no_create': True, 'no_open': True, 'placeholder_field': 'phone_bar_2_free'}"
+                                       context="{'apps_first': True}"/>
+                            </div>
+                            <div class="row mt-2">
+                                <label for="phone_bar_3_id" string="Third" class="col-4 col-lg-3 o_light_label"/>
+                                <field name="phone_bar_3_free" invisible="1"/>
+                                <field name="phone_bar_3_id" class="col" options="{'no_create': True, 'no_open': True, 'placeholder_field': 'phone_bar_3_free'}"
+                                       context="{'apps_first': True}"/>
+                            </div>
+                            <div class="row mt-2">
+                                <label for="phone_bar_4_id" string="Fourth" class="col-4 col-lg-3 o_light_label"/>
+                                <field name="phone_bar_4_free" invisible="1"/>
+                                <field name="phone_bar_4_id" class="col" options="{'no_create': True, 'no_open': True, 'placeholder_field': 'phone_bar_4_free'}"
+                                       context="{'apps_first': True}"/>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>
