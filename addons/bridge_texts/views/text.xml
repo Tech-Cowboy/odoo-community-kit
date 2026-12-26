@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Writing one, also from the list of employees -->
+    <record id="action_compose" model="ir.actions.act_window">
+        <field name="name">Write a text</field>
+        <field name="res_model">staff.text.compose</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+
+    <!-- What went out, and what didn't -->
+    <record id="text_list" model="ir.ui.view">
+        <field name="name">staff.text.list</field>
+        <field name="model">staff.text</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <header>
+                    <button name="%(action_compose)d" type="action" string="Write a text" class="btn-primary" display="always"/>
+                </header>
+                <field name="create_date" string="Written" width="150px"/>
+                <field name="employee_id" width="150px"/>
+                <field name="body"/>
+                <field name="state" widget="badge" width="130px" decoration-success="state in ('sent', 'delivered')" decoration-info="state in ('waiting', 'handed')" decoration-danger="state == 'failed'" decoration-warning="state == 'practice'" decoration-muted="state == 'dropped'"/>
+                <field name="why" width="330px"/>
+                <field name="at" optional="hide"/>
+                <button name="action_cancel" type="object" string="Don't send" invisible="state != 'waiting'"/>
+            </list>
+        </field>
+    </record>
+    <!-- The same on a phone -->
+    <record id="text_kanban" model="ir.ui.view">
+        <field name="name">staff.text.kanban</field>
+        <field name="model">staff.text</field>
+        <field name="arch" type="xml">
+            <kanban create="0" edit="0" delete="0">
+                <header>
+                    <button name="%(action_compose)d" type="action" string="Write a text" class="btn-primary" display="always"/>
+                </header>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="employee_id" class="fw-bold"/>
+                            <field name="state" widget="badge" decoration-success="state in ('sent', 'delivered')" decoration-info="state in ('waiting', 'handed')" decoration-danger="state == 'failed'" decoration-warning="state == 'practice'" decoration-muted="state == 'dropped'"/>
+                        </div>
+                        <field name="body"/>
+                        <field name="why" class="text-muted"/>
+                        <field name="create_date" class="text-muted small"/>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="text_form" model="ir.ui.view">
+        <field name="name">staff.text.form</field>
+        <field name="model">staff.text</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <field name="bridge_sms" invisible="1"/>
+                    <button name="action_cancel" type="object" string="Don't send" invisible="state != 'waiting'"/>
+                    <button name="action_open_there" type="object" string="Open in Enterprise" invisible="not bridge_sms"/>
+                    <field name="state" widget="statusbar" statusbar_visible="waiting,handed,sent"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="employee_id"/>
+                        <field name="number"/>
+                        <field name="body"/>
+                        <field name="why"/>
+                    </group>
+                    <group>
+                        <field name="create_uid" string="Written by"/>
+                        <field name="create_date" string="Written"/>
+                        <field name="at"/>
+                        <field name="until"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="text_search" model="ir.ui.view">
+        <field name="name">staff.text.search</field>
+        <field name="model">staff.text</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="body"/>
+                <filter name="waiting" string="Waiting" domain="[('state', '=', 'waiting')]"/>
+                <filter name="not_there" string="Did not get there" domain="[('state', 'in', ('failed', 'dropped'))]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="compose_form" model="ir.ui.view">
+        <field name="name">staff.text.compose.form</field>
+        <field name="model">staff.text.compose</field>
+        <field name="arch" type="xml">
+            <form>
+                <div class="alert alert-warning" role="alert" invisible="not practice">Practice mode: nobody will get this text. You can change that in Settings, under Staff Bridge.</div>
+                <group>
+                    <field name="employee_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="words" placeholder="The delivery is late. Please come at nine instead of eight."/>
+                    <field name="urgent"/>
+                    <field name="preview" invisible="not words"/>
+                    <field name="size" invisible="not words"/>
+                    <field name="without" invisible="not without" decoration-danger="1"/>
+                </group>
+                <footer>
+                    <button name="action_send" type="object" string="Send" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Everybody's own yes or no -->
+    <record id="mine_form" model="ir.ui.view">
+        <field name="name">staff.text.mine.form</field>
+        <field name="model">staff.text.mine</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <sheet>
+                    <field name="on" invisible="1"/>
+                    <div invisible="on">
+                        <h2>Do you want texts from work?</h2>
+                        <p>Then <field name="company" class="oe_inline"/> may text you about your work. It's your choice, and you can change it here at any time. Message and data rates may apply.</p>
+                    </div>
+                    <div invisible="not on">
+                        <h2>You get texts from work</h2>
+                        <p>They come from <field name="company" class="oe_inline"/>. You can turn them off here at any time.</p>
+                    </div>
+                    <group>
+                        <field name="number" widget="phone"/>
+                    </group>
+                    <button name="action_yes" type="object" string="Yes, text me" class="btn-primary me-2" invisible="on"/>
+                    <button name="action_yes" type="object" string="Save the new number" class="btn-secondary me-2" invisible="not on"/>
+                    <button name="action_no" type="object" string="No more texts" class="btn-secondary" invisible="not on"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Who said yes -->
+    <record id="people_list" model="ir.ui.view">
+        <field name="name">hr.employee.list.texts</field>
+        <field name="model">hr.employee</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="job_title"/>
+                <field name="text_number" string="Texts go to"/>
+                <field name="text_since"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="people_search" model="ir.ui.view">
+        <field name="name">hr.employee.search.texts</field>
+        <field name="model">hr.employee</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="yes" string="Said yes" domain="[('text_number', '!=', False)]"/>
+                <filter name="no" string="No answer, or no" domain="[('text_number', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_texts" model="ir.actions.act_window">
+        <field name="name">Texts</field>
+        <field name="res_model">staff.text</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No texts yet</p></field>
+    </record>
+    <record id="action_people" model="ir.actions.act_window">
+        <field name="name">Who said yes</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="people_list"/>
+        <field name="search_view_id" ref="people_search"/>
+    </record>
+    <record id="action_mine" model="ir.actions.server">
+        <field name="name">My texts</field>
+        <field name="model_id" ref="model_staff_text_mine"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_mine()</field>
+    </record>
+
+    <menuitem id="menu_texts" name="Texts" sequence="86" web_icon="bridge_texts,static/description/icon.png"/>
+    <menuitem id="menu_sent" name="Texts" parent="menu_texts" action="action_texts" sequence="1" groups="hr.group_hr_user"/>
+    <menuitem id="menu_people" name="Who said yes" parent="menu_texts" action="action_people" sequence="2" groups="hr.group_hr_user"/>
+    <menuitem id="menu_mine" name="My texts" parent="menu_texts" action="action_mine" sequence="3"/>
+</odoo>

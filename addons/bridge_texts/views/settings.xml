@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="settings_form" model="ir.ui.view">
+        <field name="name">res.config.settings.bridge.texts</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="staff_bridge.settings_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='staff_bridge']" position="inside">
+                <block title="Text messages" name="bridge_texts">
+                    <setting string="Really send texts" help="While this is off, texts are only practice: they arrive in Enterprise already cancelled, and nobody gets one. Once it is on, each text costs what your SMS service charges.">
+                        <field name="texts_live"/>
+                    </setting>
+                    <setting string="Quiet hours" help="What can wait goes out in the morning.">
+                        <div>
+                            Texts go out from <field name="texts_from" class="oe_inline o_input_3ch"/> to <field name="texts_to" class="oe_inline o_input_3ch"/> o'clock
+                        </div>
+                        <div class="mt-2">Time zone of the company: <field name="texts_tz" class="oe_inline"/></div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

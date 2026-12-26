@@ -8,6 +8,7 @@ Small, free add-ons for Odoo 20 Community. Each one comes with a video that buil
 | Shifts both ways | Shifts planned in Odoo Enterprise, staffed in Community, names back as text. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/shifts.md](docs/shifts.md) |
 | Week schedule | A week you can drag, copy last week, everybody's usual week, and a phone view where staff sign up | [docs/week.md](docs/week.md) |
 | Bookings both ways | Appointments booked in Odoo Enterprise, checked in by the staff in Community: arrived or no-show goes back. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/bookings.md](docs/bookings.md) |
+| Texts to staff | Short messages written in Community, sent by the SMS service of Odoo Enterprise, only to people who said yes. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/texts.md](docs/texts.md) |
 
 LGPL-3, no warranty. Try it with made-up data before you use it for real. Not approved or endorsed by Odoo.
 
