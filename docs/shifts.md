@@ -93,7 +93,7 @@ While Community can't be reached, saving a shift in Enterprise takes a few secon
 
 - **Nothing arrives:** is the shift published, and is **Resources** empty? Is Community reachable at the webhook address?
 - **The webhook gets a 404:** keep one database per Odoo server. With two, Odoo can't tell which one the address belongs to.
-- **Staff logins:** give a login the same email and phone as the employee. A new login without them empties both on the employee.
+- **An employee's email and phone are gone after they got a login:** update `staff_bridge` to 20.0.1.0.1 or later. Before that version, a new login without them emptied both.
 
 ## Tests
 
