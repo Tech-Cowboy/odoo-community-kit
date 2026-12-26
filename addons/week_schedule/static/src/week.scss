@@ -1,0 +1,99 @@
+// The colors of a kind of work are those of the timeline: .o_timebar_color_1 to _11 set --edge, --ground and --ink.
+$week-warm: #f7e8c8;
+
+.o_week_much { padding: 0 .35rem; border-radius: 99px; background: rgba($o-danger, .15); color: map-get($o-theme-text-colors, "danger"); font-weight: 700; }
+.o_timebar_bar.o_week_over { border-color: $o-gray-400; background: rgba($o-white, .6); box-shadow: none; color: $o-gray-700; }
+.o_part { padding: .05rem .55rem; border-radius: 99px; background: $week-warm; color: map-get($o-theme-text-colors, "warning"); font-size: .85rem; font-style: normal; font-weight: 600; }
+
+// ---- dialogs ----
+.o_week_ask {
+    display: flex; flex-direction: column; gap: .9rem;
+    p { margin: 0; }
+    small { display: block; color: $o-gray-600; font-size: .88rem; font-weight: 400; }
+    label, legend { display: block; margin: 0; font-size: 1rem; font-weight: 600; }
+    .form-control, .form-select { margin-top: .25rem; padding: .5rem .7rem; border: 1px solid $o-gray-400; border-radius: $o-border-radius; background-color: $o-white; font-weight: 400; }
+    .form-select { padding-right: 2rem; }
+}
+.o_week_pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.o_week_days {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; margin-top: .25rem;
+    button {
+        min-height: 2.6rem; padding: 0; border: 1px solid $o-gray-400; border-radius: $o-border-radius; background: $o-white; font-weight: 600;
+        small { color: inherit; font-size: .78rem; line-height: 1; opacity: .8; }
+        &[aria-pressed="true"] { border-color: $o-enterprise-action-color; background: $o-enterprise-action-color; color: $o-white; }
+    }
+}
+.o_week_kinds {
+    display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem;
+    button { min-height: 2rem; padding: 0 .7rem; border: 1px solid var(--edge); border-radius: 99px; background: var(--ground); color: var(--ink); font-size: .92rem;
+        &[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--edge); font-weight: 600; } }
+}
+.o_week_warning { display: flex; gap: .5rem; padding: .5rem .7rem; border-radius: $o-border-radius; background: $week-warm; color: map-get($o-theme-text-colors, "warning"); white-space: pre-line; }
+.o_week_ask .o_week_tick { display: flex; align-items: flex-start; gap: .7rem; input { flex: none; width: 1.35rem; height: 1.35rem; margin: .05rem 0 0; } }
+.o_week_need {
+    display: flex; align-items: center; gap: .5rem;
+    > span { flex: 1; font-weight: 600; }
+    em:not(.o_part) { color: $o-gray-600; font-style: normal; }
+    .btn { width: 2.5rem; height: 2.5rem; padding: 0; }
+    b { min-width: 1.4rem; font-size: 1.15rem; text-align: center; }
+}
+.o_week_when { font-size: 1.05rem; font-weight: 600; }
+.o_week_people {
+    overflow-y: auto; max-height: 24rem; margin-inline: -.4rem;
+    > label { display: flex; align-items: center; gap: .7rem; padding: .4rem; border-radius: $o-border-radius; cursor: pointer;
+        &:hover { background: $o-gray-100; }
+        &.o_on { background: rgba($o-enterprise-action-color, .09); }
+        &.o_busy { img { filter: grayscale(1); opacity: .6; } small { color: map-get($o-theme-text-colors, "warning"); } }
+        > span { flex: 1; min-width: 0; }
+        img { border-radius: 50%; object-fit: cover; }
+        input { flex: none; width: 1.35rem; height: 1.35rem; margin: 0 .3rem 0 0; }
+    }
+}
+
+// ---- the usual week ----
+.o_usual_hint { margin: 0; padding: .6rem 1rem; border-bottom: 1px solid $o-gray-300; background: $o-gray-100; color: $o-gray-700; }
+.o_usual_who { display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .4rem 1rem;
+    img { border-radius: 50%; object-fit: cover; } b, small { display: block; line-height: 1.2; } b { font-weight: 600; } small { color: $o-gray-600; } }
+.o_usual_block { display: block; width: 100%; padding: .25rem .5rem .3rem; border: 1px solid var(--edge); border-left-width: 3px; border-radius: $o-border-radius; background: var(--ground); color: var(--ink); font-size: .87rem; line-height: 1.3; text-align: start;
+    > * { display: block; overflow-wrap: anywhere; } &:hover { box-shadow: 0 1px 4px rgba($o-shadow-color, .25); } }
+.o_usual_add { border: 1px dashed $o-gray-400; border-radius: $o-border-radius; background: none; color: $o-gray-600; }
+.o_usual_hours { align-self: center; padding-right: 1rem; color: $o-gray-700; text-align: end; }
+.o_usual_line { border-bottom: 1px solid $o-gray-300; background: $o-white; }
+@include media-breakpoint-up(md) {
+    .o_usual_head, .o_usual_line { display: grid; grid-template-columns: 13rem repeat(7, minmax(6rem, 1fr)) 4rem; min-width: 59rem; }
+    .o_usual_head { position: sticky; z-index: 2; top: 0; border-bottom: 1px solid $o-gray-400; background: $o-gray-100;
+        > span { padding: .5rem .6rem; font-weight: 600; &:first-child { padding-left: 1rem; } &:last-child { text-align: end; } &.o_now { color: $o-enterprise-action-color; } } }
+    .o_usual_cell { display: flex; flex-direction: column; gap: .25rem; min-height: 3.4rem; padding: .3rem; border-left: 1px solid $o-gray-200;
+        .o_usual_add { flex: 1; opacity: .4; } &:not(.o_none) .o_usual_add { flex: 0 0 1.2rem; line-height: 1; } &:hover .o_usual_add, .o_usual_add:focus-visible { opacity: 1; } }
+}
+// On a phone each person is a card: first the days they have, then a plus for the others.
+@include media-breakpoint-down(md) {
+    .o_usual_head { display: none; }
+    .o_usual_line { position: relative; display: flex; flex-wrap: wrap; gap: .35rem; padding: .7rem 1rem; }
+    .o_usual_who { flex: 0 0 100%; padding: 0 4rem .3rem 0; }
+    .o_usual_hours { position: absolute; top: 1.1rem; right: 0; }
+    .o_usual_cell { display: grid; flex: 0 0 100%; grid-template-columns: 2.8rem 1fr; align-items: center; gap: .35rem;
+        &::before { content: attr(data-day); font-weight: 600; } .o_usual_block { grid-column: 2; min-height: 2.6rem; } .o_usual_add { display: none; }
+        &.o_none { display: flex; flex: 1 0 0; flex-direction: column; order: 2; gap: .1rem; &::before { font-size: .8rem; } .o_usual_add { display: block; width: 100%; min-height: 2.4rem; } } }
+}
+
+// ---- one day at a time, on a phone ----
+.o_week_phone {
+    overflow: auto; height: 100%; padding-bottom: 1.5rem; background: $o-gray-100;
+    h2 { display: flex; align-items: center; justify-content: space-between; margin: .9rem 1rem .6rem; font-size: 1.35rem; }
+    > p { margin: 0 1rem .6rem; }
+    article { margin: 0 1rem .6rem; padding: .65rem .8rem .7rem; border: 1px solid var(--edge); border-left-width: 4px; border-radius: $o-border-radius-lg; background: $o-white;
+        header { display: flex; align-items: center; justify-content: space-between; color: var(--ink); font-weight: 600; }
+        > b { font-size: 1.1rem; } > small { display: block; color: $o-gray-600; } > .btn { width: 100%; min-height: 2.7rem; margin-top: .6rem; } }
+}
+.o_week_phone_bar { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: .6rem 1rem; background: $o-white; .btn { min-height: 2.6rem; } }
+.o_week_strip {
+    display: grid; grid-template-columns: 1.6rem repeat(7, 1fr) 1.6rem; gap: .15rem; padding: .4rem .3rem .6rem; border-bottom: 1px solid $o-gray-300; background: $o-white;
+    button { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: .35rem 0; border: 0; border-radius: $o-border-radius; background: none; color: $o-gray-700; font-size: .82rem;
+        &.oi { justify-content: center; font-size: 1.2rem; } b { font-size: 1.1rem; } &.o_now { box-shadow: inset 0 0 0 1px $o-gray-400; } &.o_chosen { background: $o-enterprise-action-color; color: $o-white; } }
+    i { height: 1.1rem; margin-top: .2rem; border-radius: 99px; font-size: .78rem; font-style: normal; font-weight: 700; line-height: 1.1rem;
+        &.o_some:not(.o_missing) { width: .35rem; height: .35rem; margin-block: .575rem .375rem; background: currentColor; }
+        &.o_missing { min-width: 1.3rem; background: $week-warm; color: map-get($o-theme-text-colors, "warning"); text-align: center; } }
+}
+.o_week_mates { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin-top: .35rem; > span { display: inline-flex; align-items: center; gap: .35rem; padding: .1rem .6rem .1rem .1rem; border-radius: 99px; background: var(--ground); } img { border-radius: 50%; object-fit: cover; } }
+.o_week_phone_add { display: block; width: calc(100% - 2rem); min-height: 2.8rem; margin: .9rem 1rem 0; }

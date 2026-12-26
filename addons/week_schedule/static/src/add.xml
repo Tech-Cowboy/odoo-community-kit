@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="week_schedule.AddDialog">
+        <Dialog size="'md'" title="this.title" contentClass="'o_week_dialog'">
+            <div class="o_week_ask">
+                <div>
+                    <label>What
+                        <input type="text" class="form-control" name="what" placeholder="Front desk, deliveries, cleaning" t-att-value="this.state.name" t-on-input="(ev) => (this.state.name = ev.target.value)" t-ref="this.first"/>
+                    </label>
+                    <div class="o_week_kinds" t-if="this.state.kinds.length">
+                        <button t-foreach="this.state.kinds" t-as="kind" t-key="kind.name" type="button" t-attf-class="o_timebar_color_{{ kind.color }}" t-att-aria-pressed="kind.name === this.state.name ? 'true' : 'false'" t-on-click="() => this.change({ name: kind.name, from: kind.from, to: kind.to })" t-out="kind.name"/>
+                    </div>
+                </div>
+                <div class="o_week_pair">
+                    <label>From<input type="time" class="form-control" name="from" step="900" t-att-value="this.state.from" t-on-change="(ev) => this.change({ from: ev.target.value })"/></label>
+                    <label>To<input type="time" class="form-control" name="to" step="900" t-att-value="this.state.to" t-on-change="(ev) => this.change({ to: ev.target.value })"/></label>
+                </div>
+                <fieldset>
+                    <legend>On these days</legend>
+                    <div class="o_week_days">
+                        <button t-foreach="this.week" t-as="day" t-key="day.iso" type="button" t-att-aria-pressed="this.state.days.includes(day.iso) ? 'true' : 'false'" t-att-aria-label="day.date.toFormat('cccc, LLLL d')" t-on-click="() => this.toggle(day.iso)"><t t-out="day.date.toFormat('ccc')"/><small t-out="day.date.day"/></button>
+                    </div>
+                </fieldset>
+                <label>Who
+                    <select class="form-select" name="who" t-on-change="(ev) => this.give(ev.target.value)">
+                        <option value="0" t-att-selected="!this.state.person">Nobody yet</option>
+                        <optgroup t-foreach="this.groups" t-as="group" t-key="group[0]" t-att-label="group[0]">
+                            <option t-foreach="group[1]" t-as="one" t-key="one.id" t-att-value="one.id" t-att-selected="one.id === this.state.person"><t t-out="one.name"/><t t-if="one.why"> (<t t-out="one.why"/>)</t></option>
+                        </optgroup>
+                    </select>
+                </label>
+                <p t-if="this.state.words.length and this.state.person" class="o_week_warning"><i class="oi" data-icon="warning" aria-hidden="true"/><span t-out="this.state.words.join('\n')"/></p>
+                <label t-if="this.state.person" class="o_week_tick"><input type="checkbox" class="form-check-input" name="weekly" t-att-checked="this.state.weekly" t-on-change="(ev) => (this.state.weekly = ev.target.checked)"/><span>Every week from now on<small>Goes into the usual week</small></span></label>
+                <t t-else="">
+                    <div class="o_week_need">
+                        <span>How many people</span>
+                        <button type="button" class="btn btn-secondary oi" data-icon="remove" aria-label="One person less" t-att-disabled="this.state.needed &lt;= 1" t-on-click="() => this.state.needed--"/>
+                        <b t-out="this.state.needed"/>
+                        <button type="button" class="btn btn-secondary oi" data-icon="add" aria-label="One person more" t-on-click="() => this.state.needed++"/>
+                    </div>
+                    <label class="o_week_tick"><input type="checkbox" class="form-check-input" name="open" t-att-checked="this.state.open" t-on-change="(ev) => (this.state.open = ev.target.checked)"/><span>Put it out as open<small>Staff can sign up for it themselves</small></span></label>
+                </t>
+            </div>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary" t-att-disabled="!this.ready" t-on-click="() => this.save()" t-out="this.does"/>
+                <button type="button" class="btn btn-secondary" t-on-click="() => this.props.close()">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

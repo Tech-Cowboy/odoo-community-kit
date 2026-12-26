@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="week_schedule.WeekController" t-inherit="web_timebar.TimebarController" t-inherit-mode="primary">
+        <xpath expr="//div[hasclass('o_timebar')]" position="attributes"><attribute name="t-if">!this.ui.isSmall</attribute></xpath>
+        <xpath expr="//div[hasclass('o_timebar')]" position="after"><PhoneWeek t-else="" t-props="this.phoneProps"/></xpath>
+        <xpath expr="//button[hasclass('o_timebar_new')]" position="attributes"><attribute name="t-if">this.canCreate and !this.ui.isSmall</attribute></xpath>
+    </t>
+
+    <t t-name="week_schedule.Buttons">
+        <t t-if="this.isBoss">
+            <button t-if="this.model.shown.scale === 'week'" type="button" class="btn btn-secondary o_week_copy" title="Copy the shifts and people of the week before" t-att-disabled="this.state.busy" t-on-click="() => this.copyWeek()"><i class="oi me-1" data-icon="content_copy" aria-hidden="true"/>Same as last week</button>
+            <button type="button" class="btn btn-secondary o_week_usual" t-on-click="() => this.openUsual()"><i class="oi me-1" data-icon="autorenew" aria-hidden="true"/>Usual week</button>
+        </t>
+    </t>
+
+    <t t-name="week_schedule.WeekRenderer" t-inherit="web_timebar.TimebarRenderer" t-inherit-mode="primary">
+        <xpath expr="//span[hasclass('o_timebar_total')]" position="replace">
+            <span t-if="this.totalOf(row)" class="o_timebar_total" t-att-class="{ o_week_much: this.isTooMuch(row) }" t-out="this.totalOf(row)"/>
+        </xpath>
+        <xpath expr="//span[hasclass('o_timebar_label')]" position="after"><b t-if="bar.count" class="o_timebar_count" t-out="bar.count"/></xpath>
+    </t>
+</templates>

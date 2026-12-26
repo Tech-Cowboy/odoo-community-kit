@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="shift_timebar" model="ir.ui.view">
+        <field name="name">staff.shift.week</field>
+        <field name="model">staff.shift</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <timebar js_class="week_schedule" date_start="start" date_stop="stop" rows="employee_ids" default_scale="week" scales="day,week,month" default_hours="9-17"
+                     label="name" color="color" times="1" total="hours" empty_rows="1" display_unavailability="1" resize="day" decoration-warning="open_spots &gt; 0">
+                <field name="note"/>
+                <field name="employee_ids" widget="many2many_avatar_employee"/>
+                <field name="open_spots"/>
+                <field name="needed"/>
+            </timebar>
+        </field>
+    </record>
+
+    <record id="week_schedule.action_schedule" model="ir.actions.act_window"><field name="res_model">staff.shift</field></record>
+    <record id="week_schedule.action_coming" model="ir.actions.act_window"><field name="res_model">staff.shift</field></record>
+</odoo>

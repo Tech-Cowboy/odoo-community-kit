@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="week_schedule.PhoneWeek">
+        <div class="o_week_phone">
+            <div t-if="this.props.isBoss" class="o_week_phone_bar">
+                <button type="button" class="btn btn-secondary o_week_copy" t-on-click="() => this.props.copy(this.page.first, () => this.load())">Same as last week</button>
+                <button type="button" class="btn btn-secondary o_week_usual" t-on-click="() => this.props.usual()">Usual week</button>
+            </div>
+            <nav class="o_week_strip" aria-label="Days">
+                <button type="button" class="oi" data-icon="chevron_left" aria-label="A week earlier" t-on-click="() => this.go(-1)"/>
+                <button t-foreach="this.days" t-as="day" t-key="day.iso" type="button" t-att-class="{ o_now: day.isToday, o_chosen: day.iso === this.page.day }" t-att-aria-pressed="day.iso === this.page.day ? 'true' : 'false'" t-att-aria-label="day.date.toFormat('cccc, LLLL d')" t-on-click="() => (this.page.day = day.iso)">
+                    <span t-out="day.date.toFormat('ccc')"/><b t-out="day.date.day"/><i t-att-class="{ o_some: day.shifts.length, o_missing: day.missing }" t-out="day.missing or ''"/>
+                </button>
+                <button type="button" class="oi" data-icon="chevron_right" aria-label="A week later" t-on-click="() => this.go(1)"/>
+            </nav>
+            <h2><t t-out="this.title"/><em t-if="this.day.missing" class="o_part"><t t-out="this.day.missing"/> to fill</em></h2>
+            <p t-if="!this.day.shifts.length" class="text-muted">No shifts on this day yet.</p>
+            <article t-foreach="this.day.shifts" t-as="shift" t-key="shift.id" t-attf-class="o_timebar_color_{{ shift.color }}" t-att-role="this.props.isBoss ? 'button' : undefined" t-att-tabindex="this.props.isBoss ? 0 : undefined" t-on-click="() => this.open(shift)" t-on-keydown="(ev) => ev.key === 'Enter' and this.open(shift)">
+                <header><span t-out="this.timeRange(shift.from, shift.to)"/><em t-if="shift.open_spots" class="o_part"><t t-out="shift.open_spots"/> to fill</em></header>
+                <b t-out="shift.name"/>
+                <small t-if="shift.note" t-out="shift.note"/>
+                <div class="o_week_mates"><span t-foreach="shift.people" t-as="one" t-key="one.id"><img t-attf-src="/web/image/hr.employee.public/{{ one.id }}/avatar_128" width="26" height="26" loading="lazy" alt=""/><t t-out="one.name"/></span></div>
+                <button t-if="shift.can_take" type="button" class="btn btn-primary" t-att-disabled="this.page.busy" t-on-click.stop="() => this.change(shift, 'action_take')">I'll take it</button>
+                <button t-if="shift.can_drop" type="button" class="btn btn-secondary" t-att-disabled="this.page.busy" t-on-click.stop="() => this.change(shift, 'action_drop')">Give it back</button>
+            </article>
+            <button t-if="this.props.isBoss" type="button" class="btn btn-primary o_week_phone_add" t-on-click="() => this.props.add(this.page.day, () => this.load())">Add a shift</button>
+        </div>
+    </t>
+</templates>

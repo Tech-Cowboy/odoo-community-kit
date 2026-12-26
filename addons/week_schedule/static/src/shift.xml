@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="week_schedule.ShiftDialog">
+        <Dialog size="'md'" title="this.state.shift?.name or ''" contentClass="'o_week_dialog'">
+            <div t-if="this.state.shift" class="o_week_ask">
+                <p class="o_week_when"><t t-out="this.when"/><small t-if="this.state.shift.note" t-out="this.state.shift.note"/></p>
+                <div class="o_week_need">
+                    <span>People needed</span>
+                    <em t-att-class="{ o_part: this.free }"><t t-if="this.free"><t t-out="this.free"/> to fill</t><t t-else="">Full</t></em>
+                    <button type="button" class="btn btn-secondary oi" data-icon="remove" aria-label="One person less" t-att-disabled="this.state.busy or !this.free or this.state.shift.needed &lt;= 1" t-on-click="() => this.write({ needed: this.state.shift.needed - 1 })"/>
+                    <b t-out="this.state.shift.needed"/>
+                    <button type="button" class="btn btn-secondary oi" data-icon="add" aria-label="One person more" t-att-disabled="this.state.busy" t-on-click="() => this.write({ needed: this.state.shift.needed + 1 })"/>
+                </div>
+                <label class="o_week_tick"><input type="checkbox" class="form-check-input" name="open" t-att-checked="this.state.shift.is_open" t-att-disabled="this.state.busy" t-on-change="() => this.write({ is_open: !this.state.shift.is_open })"/><span>Put it out as open<small>Staff can sign up for it themselves</small></span></label>
+                <input t-if="this.state.people.length &gt; 8" type="search" class="form-control" placeholder="Find somebody" aria-label="Find somebody" t-att-value="this.state.find" t-on-input="(ev) => (this.state.find = ev.target.value)"/>
+                <div class="o_week_people">
+                    <label t-foreach="this.shown" t-as="one" t-key="one.id" t-att-class="{ o_on: one.on, o_busy: one.why }">
+                        <img t-attf-src="/web/image/hr.employee.public/{{ one.id }}/avatar_128" width="36" height="36" loading="lazy" alt=""/>
+                        <span><b t-out="one.name"/><small t-out="this.says(one)"/></span>
+                        <input type="checkbox" class="form-check-input" t-att-checked="one.on" t-att-disabled="this.state.busy" t-on-change="() => this.toggle(one)"/>
+                    </label>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary" t-on-click="() => this.props.close()">Done</button>
+                <button type="button" class="btn btn-secondary" t-on-click="() => this.edit()">Change time or name</button>
+                <button type="button" class="btn btn-link text-danger ms-auto" t-on-click="() => this.remove()">Delete</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

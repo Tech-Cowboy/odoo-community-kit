@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="week_schedule.UsualWeek">
+        <div class="o_action o_week_usual_page">
+            <Layout display="{ controlPanel: {} }">
+                <t t-set-slot="control-panel-buttons"><button type="button" class="btn btn-primary o_usual_new" t-on-click="() => this.edit()">New</button></t>
+                <t t-set-slot="control-panel-navigation-additional"><button type="button" class="btn btn-secondary o_usual_back" t-on-click="() => this.openSchedule()"><i class="oi me-1" data-icon="calendar_today" aria-hidden="true"/>Schedule</button></t>
+                <p class="o_usual_hint">What people do every week. Press a day to add something. The next <t t-out="this.page.data.weeks"/> weeks of the schedule are filled in from it, without whoever is off. What you change on the schedule itself stays as you left it.</p>
+                <div class="o_usual_table" role="table" aria-label="Usual week">
+                    <div class="o_usual_head" role="row">
+                        <span role="columnheader">Who</span>
+                        <span t-foreach="this.days" t-as="day" t-key="day.id" role="columnheader" t-att-class="{ o_now: day.id === this.today }" t-out="day.short"/>
+                        <span role="columnheader">Hours</span>
+                    </div>
+                    <div t-foreach="this.page.data.people" t-as="person" t-key="person.id" class="o_usual_line" role="row" t-att-data-person="person.name">
+                        <div class="o_usual_who" role="rowheader">
+                            <img t-attf-src="/web/image/hr.employee.public/{{ person.id }}/avatar_128" width="32" height="32" loading="lazy" alt=""/>
+                            <span><b t-out="person.name"/><small t-out="person.job"/></span>
+                        </div>
+                        <div t-foreach="this.days" t-as="day" t-key="day.id" role="cell" class="o_usual_cell" t-att-class="{ o_none: !this.on(person, day).length }" t-att-data-day="day.short">
+                            <button t-foreach="this.on(person, day)" t-as="line" t-key="line.id" type="button" class="o_usual_block" t-attf-class="o_timebar_color_{{ line.color }}" t-on-click="() => this.edit(person, day, line)"><b t-out="this.when(line)"/><span t-out="line.name"/></button>
+                            <button type="button" class="o_usual_add" t-attf-aria-label="Add {{ day.name }} for {{ person.name }}" t-on-click="() => this.edit(person, day)">+</button>
+                        </div>
+                        <span class="o_usual_hours" role="cell"><t t-if="person.hours"><t t-out="person.hours"/> h</t></span>
+                    </div>
+                </div>
+            </Layout>
+        </div>
+    </t>
+
+    <t t-name="week_schedule.UsualDialog">
+        <Dialog size="'md'" title="this.title" contentClass="'o_week_dialog'">
+            <div class="o_week_ask">
+                <label t-if="!this.props.person">Who
+                    <select class="form-select" name="who" t-on-change="(ev) => (this.state.person = ev.target.value)">
+                        <option value="0">Choose somebody</option>
+                        <option t-foreach="this.props.people" t-as="one" t-key="one.id" t-att-value="one.id" t-out="one.name"/>
+                    </select>
+                </label>
+                <label>What <input type="text" class="form-control" name="what" placeholder="Front desk" t-att-value="this.state.name" t-on-input="(ev) => (this.state.name = ev.target.value)"/></label>
+                <fieldset>
+                    <legend t-out="this.props.usual ? 'Every' : 'On these days'"/>
+                    <div class="o_week_days"><button t-foreach="this.days" t-as="day" t-key="day.id" type="button" t-att-aria-pressed="this.state.days.includes(day.id) ? 'true' : 'false'" t-att-aria-label="day.name" t-on-click="() => this.toggle(day.id)" t-out="day.short"/></div>
+                </fieldset>
+                <div class="o_week_pair">
+                    <label>From <input type="time" class="form-control" name="from" step="900" t-att-value="this.state.from" t-on-input="(ev) => (this.state.from = ev.target.value)"/></label>
+                    <label>To <input type="time" class="form-control" name="to" step="900" t-att-value="this.state.to" t-on-input="(ev) => (this.state.to = ev.target.value)"/></label>
+                </div>
+                <label>Note <input type="text" class="form-control" name="note" t-att-value="this.state.note" t-on-input="(ev) => (this.state.note = ev.target.value)"/></label>
+                <button t-if="!this.state.some" type="button" class="btn btn-link p-0 align-self-start" t-on-click="() => (this.state.some = true)">Only for some time</button>
+                <div t-else="" class="o_week_pair">
+                    <label>First day <input type="date" class="form-control" t-att-value="this.state.since" t-on-change="(ev) => (this.state.since = ev.target.value)"/></label>
+                    <label>Last day <input type="date" class="form-control" t-att-value="this.state.until" t-on-change="(ev) => (this.state.until = ev.target.value)"/></label>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary" t-att-disabled="!this.ready" t-on-click="() => this.save()">Save</button>
+                <button type="button" class="btn btn-secondary" t-on-click="() => this.props.close()">Cancel</button>
+                <button t-if="this.props.usual" type="button" class="btn btn-link text-danger ms-auto" t-att-disabled="this.state.busy" t-on-click="() => this.run('drop_usual', [this.props.usual.id])">Take it out</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

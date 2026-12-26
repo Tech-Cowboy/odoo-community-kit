@@ -9,13 +9,13 @@ class StaffShift(models.Model):
         keys = super()._timebar_keys(name)
         if name == "employee_ids":
             for shift in self.filtered(lambda one: one.open_spots and one.employee_ids):
-                keys[shift.id] = [False, *keys[shift.id]]
+                keys[shift.id] = [False, *(key for key in keys[shift.id] if key)]
         return keys
 
     @api.model
     def _timebar_all_keys(self, name):
         keys = super()._timebar_all_keys(name)
-        return [False, *keys] if name == "employee_ids" else keys
+        return [False, *(key for key in keys if key)] if name == "employee_ids" else keys
 
 
 class HrEmployee(models.Model):
