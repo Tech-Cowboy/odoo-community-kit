@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="settings_form" model="ir.ui.view">
+        <field name="name">res.config.settings.bridge.applicants</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="staff_bridge.settings_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='staff_bridge']" position="inside">
+                <block title="Job applicants">
+                    <setting string="Only these jobs" help="Applicants for these jobs are shared, commas between the names. Empty means: for all jobs.">
+                        <field name="bridge_jobs" placeholder="Delivery Driver, Plant Care Assistant"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

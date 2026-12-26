@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="applicant_form" model="ir.ui.view">
+        <field name="name">hr.applicant.form.bridge</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+        <field name="arch" type="xml">
+            <!-- For those who are also in Enterprise, “Hire” does the same thing without making two employees. -->
+            <button name="create_employee_from_applicant" position="attributes">
+                <attribute name="invisible" add="bridge_on" separator=" or "/>
+            </button>
+            <button name="archive_applicant" position="before">
+                <button name="action_hire" type="object" string="Hire" groups="hr_recruitment.group_hr_recruitment_user"
+                        invisible="not bridge_on or not active or bridge_hire or employee_id"
+                        confirm="They move to the hired stage and onto the staff list here. In Enterprise they stay a contact, with Staff ticked. No employee is made there."
+                        confirm-title="Hire this applicant?" confirm-label="Hire"/>
+            </button>
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <field name="bridge_on" invisible="1"/>
+                <field name="bridge_hire" invisible="1"/>
+                <div name="bridge_hint" class="text-muted mb-3" invisible="not bridge_on">
+                    <span invisible="bridge_hire">Also in Enterprise. Every email to them is sent from there.</span>
+                    <span invisible="not bridge_hire or employee_id">Hired. On the way to the staff list.</span>
+                    <span invisible="not bridge_hire or not employee_id">On the staff list here. In Enterprise they are a contact with Staff ticked.</span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

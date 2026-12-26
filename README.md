@@ -20,6 +20,7 @@ Small, free add-ons for Odoo 20 Community. Each one comes with a video that buil
 | Hours into Gusto | Hours from the time clock, checked and approved per pay period, then put into the draft payroll in Gusto. With a practice mode | [docs/gusto.md](docs/gusto.md) |
 | Leads both ways | Leads come in at Odoo Enterprise, people follow up on them in Community, and Enterprise sends the answers. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/leads.md](docs/leads.md) |
 | Projects both ways | Projects planned in Odoo Enterprise, tasks ticked off in Community on a phone, names back as tags. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/projects.md](docs/projects.md) |
+| Job applicants both ways | People apply in Odoo Enterprise, and you read, refuse and hire in Community, with the resume. Enterprise sends every email. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/applicants.md](docs/applicants.md) |
 
 ## Updating
 

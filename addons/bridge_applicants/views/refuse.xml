@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The dialog exists twice, for one applicant and for several. In both, the email is not written here if Enterprise sends it. -->
+    <record id="refuse_several" model="ir.ui.view">
+        <field name="name">applicant.get.refuse.reason.form.bridge</field>
+        <field name="model">applicant.get.refuse.reason</field>
+        <field name="inherit_id" ref="hr_recruitment.applicant_get_refuse_reason_view_form"/>
+        <field name="arch" type="xml">
+            <field name="send_mail" position="after">
+                <field name="bridge_on" invisible="1"/>
+                <div name="bridge_hint" class="text-muted" colspan="2" invisible="not bridge_on or not send_mail">
+                    Enterprise sends them the email that belongs to this reason there. If the reason has no email, they get none.
+                </div>
+            </field>
+            <xpath expr="//group[@invisible='not send_mail']" position="attributes">
+                <attribute name="invisible">not send_mail or bridge_on</attribute>
+            </xpath>
+            <field name="subject" position="attributes">
+                <attribute name="required">send_mail and not bridge_on</attribute>
+            </field>
+            <xpath expr="//footer/div[@invisible='not send_mail']" position="attributes">
+                <attribute name="invisible">not send_mail or bridge_on</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="refuse_one" model="ir.ui.view">
+        <field name="name">applicant.refuse.single.form.bridge</field>
+        <field name="model">applicant.refuse.single</field>
+        <field name="inherit_id" ref="hr_recruitment.applicant_refuse_single_view_form"/>
+        <field name="arch" type="xml">
+            <field name="send_mail" position="after">
+                <field name="bridge_on" invisible="1"/>
+                <div name="bridge_hint" class="text-muted" colspan="2" invisible="not bridge_on or not send_mail">
+                    Enterprise sends them the email that belongs to this reason there. If the reason has no email, they get none.
+                </div>
+            </field>
+            <xpath expr="//group[@invisible='not send_mail']" position="attributes">
+                <attribute name="invisible">not send_mail or bridge_on</attribute>
+            </xpath>
+            <field name="subject" position="attributes">
+                <attribute name="required">send_mail and not bridge_on</attribute>
+            </field>
+            <field name="scheduled_date" position="attributes">
+                <attribute name="invisible">not send_mail or bridge_on</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>
