@@ -1,6 +1,6 @@
 {
     "name": "Bridge: Points and Booking",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "Staff see their points and book a workshop with them, through one server action in Enterprise",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

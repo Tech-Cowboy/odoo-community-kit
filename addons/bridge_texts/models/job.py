@@ -27,5 +27,5 @@ class Job(models.Model):
                 text._end("failed" if self.state == "failed" else "waiting", self.result)
 
     @api.model
-    def _compare(self):
-        return super()._compare() + self.env["staff.text"].sudo()._bridge_compare()
+    def _comparisons(self):
+        return {**super()._comparisons(), "Texts": self.env["staff.text"].sudo()._bridge_compare}

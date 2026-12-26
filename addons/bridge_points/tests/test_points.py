@@ -5,6 +5,7 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+from odoo.addons.bridge_base.tests.company import check_companies
 from odoo.addons.staff_bridge.models.enterprise import EnterpriseError
 
 ACTION = 77
@@ -128,6 +129,20 @@ class TestPoints(TransactionCase):
             self.points.with_user(guest).action_mine()
         self.assertFalse(self.workshop(6, guest).can_book)
         self.assertIn("no points yet", self.workshop(6, guest).action_book()["params"]["message"])
+
+    def test_customers_do_not_get_through(self):
+        customer, asked = new_test_user(self.env, "customer_points", groups="base.group_portal"), len(self.there.asked)
+        with self.assertRaises(AccessError):
+            self.workshop(5, customer).action_book()
+        with self.assertRaises(AccessError):
+            self.points.with_user(customer).action_mine()
+        self.assertEqual(len(self.there.asked), asked, "Enterprise wasn't even asked")
+
+    def test_another_company_sees_nothing(self):
+        check_companies(self, self.points.search([("employee_id", "=", self.owen.id)]))
+
+    def test_nor_the_workshops(self):
+        check_companies(self, self.env["staff.workshop"].search([("number", "=", 5)]))
 
     def test_the_comparison(self):
         self.assertEqual(self.points._bridge_compare(), 0)

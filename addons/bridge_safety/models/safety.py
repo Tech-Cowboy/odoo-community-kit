@@ -32,8 +32,8 @@ class Safety(models.AbstractModel):
     @api.model
     def _connection_problem(self, text):
         """'key' or 'down' if nothing works at the moment, None if only this one record has a problem.
-        The bridge gives us the error as text, so that is what we read."""
-        found = re.match(r"Enterprise (did not answer|said (?:401|502|503|504)\b)", text or "")
+        The bridge gives us the error as text, so that is what we read. The comparison says first what it was about: "Shifts: ..."."""
+        found = re.match(r"(?:[\w ]+: )?Enterprise (did not answer|said (?:401|502|503|504)\b)", text or "")
         return found and ("key" if found[1].endswith("401") else "down")
 
     @api.model

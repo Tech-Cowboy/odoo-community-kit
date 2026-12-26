@@ -19,6 +19,9 @@ class Job(models.Model):
         return super()._work()
 
     @api.model
-    def _compare(self):
-        self.env["staff.booking.type"].sudo()._bridge_learn()
-        return super()._compare() + self.env["staff.booking"].sudo()._bridge_compare()
+    def _comparisons(self):
+        def bookings():
+            self.env["staff.booking.type"].sudo()._bridge_learn()
+            return self.env["staff.booking"].sudo()._bridge_compare()
+
+        return {**super()._comparisons(), "Bookings": bookings}

@@ -1,6 +1,6 @@
 {
     "name": "Bridge: Bookings",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "Appointments booked in Enterprise, checked in by the staff in Community",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

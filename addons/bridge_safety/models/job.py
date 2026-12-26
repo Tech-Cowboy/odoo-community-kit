@@ -2,27 +2,27 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 
-from odoo.addons.staff_bridge.models.enterprise import EnterpriseError
-
 from .removal import Removal
 
 MANY = 5  # removals at once that need no yes
 SETTLE = timedelta(minutes=1)  # time for the others to arrive, so that all of them are counted together
 ABOUT = "About to remove: "
 KEEP = timedelta(days=30)  # how long finished jobs stay
+LEFT = "Left in Enterprise"  # these stay for good: the shift would come back if nobody remembered that it was deleted here
+GAVE_UP = [("state", "=", "failed"), ("kind", "!=", "comparison")]  # what couldn't be compared is told separately, see _compare_safely
 
 
 class Job(models.Model):
     _inherit = "staff.bridge.job"
 
-    state = fields.Selection(selection_add=[("held", "Waiting for your yes")], ondelete={"held": "cascade"})
+    state = fields.Selection(selection_add=[("held", "Waiting for your yes")], ondelete={"held": "set failed"})  # see uninstall_hook
     removal = fields.Selection([("seen", "Would remove something"), ("ok", "Few enough"), ("held", "Held back"), ("yes", "Somebody said yes")], readonly=True)
     found = fields.Boolean("Found by the comparison", readonly=True)  # and not announced by a webhook
 
     @api.model_create_multi
-    def create(self, values_list):
+    def create(self, vals_list):
         found = bool(self.env.context.get("bridge_compare"))
-        return super().create([{"found": found, **values} for values in values_list])
+        return super().create([{"found": found, **vals} for vals in vals_list])
 
     def _record(self):
         return self.direction, self.kind, self.contact, self.number
@@ -34,9 +34,9 @@ class Job(models.Model):
     # ------------------------------------------------------------ the queue
     @api.model
     def _add(self, direction, contact):
-        """The Staff Bridge adds nothing if a job for this contact is waiting. But that one may be running right now, with the old values
-        already read, and then the change would be lost until the next comparison. So every change gets its own job, and _run does those
-        that wait together in one go."""
+        """Before version 20.0.1.1.0, the Staff Bridge adds nothing if a job for this contact is waiting. But that one may be running right now,
+        with the old values already read, and then the change would be lost until the next comparison. So every change gets its own job, and
+        _run does those that wait together in one go."""
         if self.env.context.get("bridge_compare"):  # finds the same thing again and again, there one is enough
             return super()._add(direction, contact)
         self.create({"direction": direction, "contact": contact})
@@ -49,7 +49,7 @@ class Job(models.Model):
             return  # one question instead of a hundred failing jobs
         self._judge()
         super(Job, self.with_context(bridge_look=True))._run_queue()
-        if failed := self.search_count([("state", "=", "failed")]):
+        if failed := self.search_count(GAVE_UP):
             safety._tell("failed", f"{failed} could not be sent", "The bridge gave up on them after many tries. The page says why.")
         else:
             safety._over("failed")
@@ -75,9 +75,9 @@ class Job(models.Model):
             self.tries = tries
             return self._put_aside(str(removal))
         if self.state in ("done", "failed"):
-            self._others(("state", "=", "failed")).unlink()  # this one says how it is now
+            self._others(("state", "=", "failed"), ("kind", "!=", "comparison")).unlink()  # this one says how it is now
         elif safety._connection_problem(self.result):
-            self.write({"tries": tries, "next_try": fields.Datetime.now()})
+            (self | self._others(("state", "=", "waiting"))).write({"tries": tries, "next_try": fields.Datetime.now()})
             safety._lost(self.result)
 
     # ------------------------------------------------------------ removals
@@ -102,7 +102,7 @@ class Job(models.Model):
             return
         # What went a moment ago counts, and so does what is held already: the last few of a big removal must not slip through alone.
         lately = self.search(["|", "&", ("removal", "=", "ok"), ("write_date", ">", now - timedelta(minutes=10)), "&", ("removal", "=", "held"), ("state", "in", ("held", "waiting"))])
-        many = self.env["ir.config_parameter"].sudo().get_int("bridge_safety.many") or MANY
+        many = self.env["ir.config_parameter"].sudo().get_int("bridge_safety.many", MANY)  # 0 means: ask every time
         if len({job._record() for job in seen | lately}) <= many:
             due.removal = "ok"
             return
@@ -121,7 +121,7 @@ class Job(models.Model):
     def action_leave(self):
         """Deleted here, but it stays in Enterprise. The other way round there is nothing to leave: the comparison would find it again."""
         self.check_access("write")
-        self.filtered(lambda job: job.state == "held" and job.direction == "out").write({"state": "done", "result": "Left in Enterprise"})
+        self.filtered(lambda job: job.state == "held" and job.direction == "out").write({"state": "done", "result": LEFT})
 
     # ------------------------------------------------------------ the comparison
     @api.model
@@ -131,30 +131,35 @@ class Job(models.Model):
         # Those held back are looked at again. Whatever was put right in the meantime leaves the list by itself.
         self.search([("state", "=", "held")]).write({"state": "waiting", "next_try": fields.Datetime.now()})
         self.env.ref("staff_bridge.cron_queue").sudo()._trigger()
-        try:
-            count = self.with_context(bridge_compare=True)._compare()
-        except EnterpriseError as error:
-            text = str(error)
-            if safety._connection_problem(text):
-                safety._lost(text)
-            else:
-                safety._set("compare_problem", text)
-                safety._tell("compare", "The comparison did not finish", text)
-            return 0, text
+        count = self.with_context(bridge_compare=True)._compare()  # never fails. What it couldn't compare stands in the queue
+        troubles = self._troubles().mapped("result")
+        if lost := next(filter(safety._connection_problem, troubles), None):
+            safety._lost(lost)
+            return count, f"Not compared: {lost}"
         safety._found()
-        safety._set("compare_problem", None)
-        safety._over("compare")
+        problem = f"Not compared: {' '.join(troubles)}" if troubles else None
+        safety._set("compare_problem", problem)
+        if problem:
+            safety._tell("compare", "The comparison did not finish", problem)
+        else:
+            safety._over("compare")
         safety._set("compared", {"at": fields.Datetime.to_string(self.env.cr.now()), "count": count})  # the very moment its jobs were made
         safety._check_key()
-        return count, None
+        return count, problem
+
+    def _work(self):
+        if self.kind == "comparison":  # somebody pressed Try again: then the page and the managers want to know how it went as well
+            return f"Compared again: {self._compare_safely()[0]} different"
+        return super()._work()
 
     @api.model
     def action_compare(self):
         self.check_access("write")
         count, problem = self.sudo()._compare_safely()
+        found = f"{count} different, now in the queue." if count else ""
         if problem:
-            return self._say(problem, "danger")
-        return self._say(f"{count} different, now in the queue." if count else "Both sides match.", "warning" if count else "success")
+            return self._say(f"{found} {problem}".strip(), "danger")
+        return self._say(found or "Both sides match.", "warning" if count else "success")
 
     @api.model
     def _say(self, message, kind, then=None):
@@ -164,4 +169,4 @@ class Job(models.Model):
     # ------------------------------------------------------------ tidy up
     @api.autovacuum
     def _gc_done(self):
-        self.search([("state", "=", "done"), ("write_date", "<", fields.Datetime.now() - KEEP)]).unlink()
+        self.search([("state", "=", "done"), ("result", "!=", LEFT), ("write_date", "<", fields.Datetime.now() - KEEP)]).unlink()

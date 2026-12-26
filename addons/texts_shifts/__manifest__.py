@@ -1,6 +1,6 @@
 {
     "name": "Texts for Shifts",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "A text for a new, changed or cancelled shift",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

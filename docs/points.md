@@ -11,6 +11,8 @@ Staff see their points in free Odoo Community and book a workshop with them. The
 
 This is our own code, written by Kavalo. It isn't an Odoo app and not a copy of one.
 
+**More than one company in your database?** The bridge belongs to one of them, the one the database started with. Whoever doesn't have that company under **Allowed companies** sees neither points nor workshops.
+
 ## The idea: one narrow door
 
 The easy way would be to let the bridge user write points and attendees. Then its API key could also give points, change prices and enter anybody anywhere, and two people could get the last place, because "look" and "book" would be two steps.
@@ -146,9 +148,19 @@ They use a stand-in for Enterprise. Run them on a copy of your server, not next 
 
 Tested with two real databases, Odoo 20 Community in Docker and Odoo 20 Enterprise on Odoo.sh: giving points, booking, a full workshop, too few points, a canceled event, two people taking the last place at the same moment, one person pressing twice, the same points for two workshops at once, points given during a booking, made-up prices and strange values sent with the real key, a wrong key, a wrong number and a missed webhook.
 
-Not tested: Odoo Online, several companies, other Odoo versions, more than a handful of people, and more than three presses at the same moment. If somebody enters an attendee by hand in Events in the same second as a booking, only Odoo's own check of the seats counts, and the two could both get in.
+Tested only with a stand-in for Enterprise: several companies.
+
+Not tested: Odoo Online, other Odoo versions, more than a handful of people, and more than three presses at the same moment. If somebody enters an attendee by hand in Events in the same second as a booking, only Odoo's own check of the seats counts, and the two could both get in.
 
 What it doesn't have: canceling by staff, a waiting list, points that are given by themselves, and points that expire.
+
+## What is new
+
+December 26, 2026: `bridge_base` 20.0.1.1.0 and `bridge_points` 20.0.1.0.1. How to update is on the [first page](../README.md#updating). Nothing changes in Enterprise.
+
+- **Security:** a customer with a login for the portal can no longer make the bridge ask Enterprise for a booking. They never got a place, because Enterprise doesn't know them as staff.
+- **Security:** with several companies in one database, points and workshops are only shown to people of the company that has the bridge.
+- If one part of the bridge can't be compared, the others still are. A short interruption no longer uses up the tries.
 
 ## License
 

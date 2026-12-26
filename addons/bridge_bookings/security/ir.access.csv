@@ -3,3 +3,5 @@ booking_staff,Everybody on staff sees the bookings,staff.booking,base.group_user
 booking_manager,Managers say who looks after them,staff.booking,hr.group_hr_user,ru,
 type_staff,Everybody on staff sees the kinds,staff.booking.type,base.group_user,r,
 type_manager,Managers choose what comes over,staff.booking.type,hr.group_hr_user,ru,
+booking_company,Only for the company of the bridge,staff.booking,,crud,"[] if user._has_bridge(company_ids) else [('id', '<', 0)]"
+type_company,Only for the company of the bridge,staff.booking.type,,crud,"[] if user._has_bridge(company_ids) else [('id', '<', 0)]"

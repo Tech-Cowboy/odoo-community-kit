@@ -1,6 +1,6 @@
 {
     "name": "Bridge: Shifts",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "summary": "Shifts planned in Enterprise, filled with people in Community",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

@@ -8,6 +8,9 @@ from odoo import fields
 from odoo.exceptions import AccessError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+from odoo.addons.staff_bridge.models.enterprise import EnterpriseError
+
+from .. import uninstall_hook
 from ..models.job import MANY
 
 
@@ -68,6 +71,7 @@ class Common:
         self.there.add(99, x_studio_staff=False)  # somebody who isn't staff: Enterprise is never empty
         self.told = []
         self.startPatcher(patch.object(self.registry["staff.bridge.safety"], "_notify", lambda _self, title, text: self.told.append(title)))
+        self.startPatcher(patch.object(self.registry["ir.cron"], "_commit_progress", lambda *_args, **_more: None))  # the queue saves after every job
 
     def queue(self, later=False):
         if later:  # the minute that a removal waits, and every pause after a failed try
@@ -165,6 +169,33 @@ class TestSafety(Common, TransactionCase):
         self.there.broken, self.there.refused = None, ()
         self.assertEqual(self.jobs.action_compare()["params"]["message"], "Both sides match.")
 
+    def test_a_part_that_cannot_be_compared(self):
+        parts = {"Contacts": lambda: 2, "Leads": lambda: self.fails("Enterprise said 403: the bridge user may not do this with crm.lead")}
+        self.startPatcher(patch.object(self.registry["staff.bridge.job"], "_comparisons", lambda _jobs: parts))
+        for _hour in range(2):
+            told = self.jobs.action_compare()["params"]
+        self.assertEqual((told["type"], told["message"]), ("danger", "2 different, now in the queue. Not compared: Leads: Enterprise said 403: the bridge user may not do this with crm.lead"))
+        self.queue()
+        page = self.env["staff.bridge.health"].create({})
+        self.assertEqual((page.state, page.headline, len(page.failed_ids), page.different), ("bad", "The comparison did not finish", 0, 2))
+        self.assertEqual((self.told, self.safety._get("trouble")), (["The comparison did not finish"], None), "told once, and the connection is fine")
+        line = self.jobs.search([("kind", "=", "comparison"), ("state", "=", "failed")])
+        line.action_try_again()
+        self.queue()
+        self.assertEqual((line.state, len(self.jobs._troubles())), ("done", 1), "tried again, and there is still one line about it")
+        parts["Leads"] = lambda: 0
+        self.assertEqual(self.jobs._compare_safely(), (2, None))
+        self.assertFalse(self.jobs._troubles() or self.safety._get("told") or self.safety._get("compare_problem"))
+
+    def test_the_connection_breaks_during_the_comparison(self):
+        parts = {"Contacts": lambda: 1, "Shifts": lambda: self.fails("Enterprise did not answer (ConnectTimeout). Check the address.")}
+        self.startPatcher(patch.object(self.registry["staff.bridge.job"], "_comparisons", lambda _jobs: parts))
+        self.assertIn("did not answer", self.jobs._compare_safely()[1])
+        self.assertEqual((self.safety._get("trouble")["kind"], self.told), ("down", []), "it may just be restarting")
+
+    def fails(self, text):
+        raise EnterpriseError(text)
+
     def test_the_hourly_job_is_ours(self):
         cron = self.env.ref("staff_bridge.cron_compare")
         self.there.broken = 401
@@ -260,6 +291,17 @@ class TestSafety(Common, TransactionCase):
         self.queue(later=True)
         self.assertEqual(self.people(), 2)
 
+    def test_none_without_a_yes(self):
+        """0 in the settings is an answer, and not the same as nothing."""
+        self.env["res.config.settings"].create({"bridge_many": 0}).execute()
+        self.assertEqual(self.env["res.config.settings"].create({}).bridge_many, 0)
+        self.staff([1, 2])
+        self.there.contacts[1]["active"] = False
+        self.jobs._compare_safely()
+        self.queue()
+        self.queue(later=True)
+        self.assertEqual((self.people(), self.jobs.search_count([("state", "=", "held")])), (2, 1))
+
     def test_removals_in_enterprise_are_held_as_well(self):
         """For a kind that deletes over there, the way a deleted shift does."""
         def work(job):
@@ -281,6 +323,26 @@ class TestSafety(Common, TransactionCase):
         held[1:].action_yes()
         self.queue()
         self.assertEqual(set(held[1:].mapped("result")), {"Deleted there"})
+
+    def test_uninstalling_forgets_nothing(self):
+        """The removals stay in the queue, for everybody to see."""
+        held = self.jobs.create([{"direction": "out", "contact": 0, "number": number, "state": "held", "removal": "held", "result": f"planning.slot {number}, in Enterprise"} for number in (1, 2)])
+        uninstall_hook(self.env)
+        self.assertEqual(held.exists().mapped("state"), ["failed", "failed"])
+        self.assertIn("planning.slot 1, in Enterprise", held[0].result)
+
+    def test_what_counts_as_a_removal(self):
+        """Archiving in Enterprise with its button counts as well. What ends in an everyday way doesn't, however many there are."""
+        for method, more, held in (("action_archive", {}, MANY + 1), ("action_archive", {"bridge_ended": True}, 0), ("unlink", {"bridge_ended": True}, 0), ("action_feedback", {}, 0)):
+            self.jobs.search([]).unlink()
+            asked = self.there.asked
+            work = lambda job: job.env["staff.bridge.enterprise"].with_context(**more)._ask("some.model", method, ids=[job.number]) and "" or "Done there"
+            with patch.object(self.registry["staff.bridge.job"], "_work", work):
+                for number in range(1, MANY + 2):
+                    self.jobs._add_work("out", "comparison", number)
+                self.queue()
+                self.queue(later=True)
+            self.assertEqual((self.jobs.search_count([("state", "=", "held")]), self.there.asked - asked), (held, MANY + 1 - held), (method, more))
 
     def test_shifts_are_held_as_well(self):
         if "staff.shift" not in self.env:
@@ -324,13 +386,14 @@ class TestSafety(Common, TransactionCase):
         self.assertEqual((self.there.asked, self.jobs.search_count([("state", "=", "waiting")])), (1, 0))
 
     def test_old_jobs_go(self):
-        self.staff([1, 2])
-        old, new = self.jobs.search([], order="id")
+        self.staff([1, 2, 3])
+        old, new, left = self.jobs.search([], order="id")
+        left.result = "Left in Enterprise"  # has to be remembered: otherwise the comparison would bring it back here
         self.env.flush_all()
-        self.env.cr.execute("UPDATE staff_bridge_job SET write_date = now() - interval '31 days' WHERE id = %s", [old.id])
+        self.env.cr.execute("UPDATE staff_bridge_job SET write_date = now() - interval '31 days' WHERE id IN %s", [(old.id, left.id)])
         self.jobs.invalidate_model()
         self.jobs._gc_done()
-        self.assertEqual((old.exists(), new.exists()), (self.jobs, new))
+        self.assertEqual((old.exists(), new.exists(), left.exists()), (self.jobs, new, left))
 
     def test_the_page(self):
         manager = new_test_user(self.env, "safety_manager", "hr.group_hr_manager,base.group_user")

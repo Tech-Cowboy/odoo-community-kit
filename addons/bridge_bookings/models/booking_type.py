@@ -7,6 +7,7 @@ class StaffBookingType(models.Model):
     """The kinds of appointments in Enterprise. Nothing comes over before somebody ticks it here:
     an interview or a doctor's visit is an appointment as well, and not for everybody's eyes."""
     _name = "staff.booking.type"
+    _inherit = "bridge.guard"
     _description = "Kind of Booking"
     _order = "name, id"
 
@@ -18,9 +19,9 @@ class StaffBookingType(models.Model):
 
     _type_once = models.UniqueIndex("(bridge_type) WHERE bridge_type > 0")
 
-    def write(self, values):
-        result = super().write(values)
-        if {"show", "with_contact", "with_answers"} & set(values):
+    def write(self, vals):
+        result = super().write(vals)
+        if {"show", "with_contact", "with_answers"} & set(vals):
             # What is no longer wanted goes right away, also when Enterprise can't be reached.
             bookings = self.env["staff.booking"].sudo().with_context(from_bridge=True)
             bookings.search([("type_id", "in", self.filtered(lambda kind: not kind.show).ids)]).unlink()

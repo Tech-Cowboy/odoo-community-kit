@@ -23,7 +23,10 @@ class Enterprise(models.AbstractModel):
                 404: f"there is no {model}. Is the app installed there?",
             }.get(answer.status_code, answer.text[:200])
             raise EnterpriseError(f"Enterprise said {answer.status_code}: {hint}")
-        return answer.json()
+        try:
+            return answer.json()
+        except ValueError as error:  # the address leads to some web page, for example the one of the company
+            raise EnterpriseError("Enterprise did not answer (a web page came instead). Check the address.") from error
 
     def _me(self):
         """The number of the bridge user over there, to tell what the bridge made from what people made."""

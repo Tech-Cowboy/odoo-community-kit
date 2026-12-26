@@ -32,6 +32,7 @@ STATES = {"outgoing": "handed", "process": "handed", "pending": "sent", "sent": 
 
 class StaffText(models.Model):
     _name = "staff.text"
+    _inherit = "bridge.guard"
     _description = "Text Message"
     _order = "id desc"
     _rec_name = "body"
@@ -62,6 +63,7 @@ class StaffText(models.Model):
         at, until = self._times(start, urgent)
         texts = self.sudo().create([{
             "employee_id": person.id, "number": person.text_number, "body": body, "urgent": urgent, "start": start, "at": at, "until": until,
+            "practice": not self._live(),  # decided now: somebody may switch on real texts while this one waits for the morning
         } for person in people])
         for text in texts:
             if not text.number:
@@ -77,6 +79,10 @@ class StaffText(models.Model):
         """The name of the company in front, so that people know who it is. Too long gets cut, unless somebody can still change it."""
         words = plain(f"{self.env.company.name}: {words or ''}")
         return words if len(words) <= LONGEST or not cut else words[:LONGEST - 3].rstrip(" ,.") + "..."
+
+    @api.model
+    def _live(self):
+        return self.env["ir.config_parameter"].sudo().get_bool("bridge_texts.live")
 
     # ------------------------------------------------------------ when
     @api.model
@@ -163,7 +169,7 @@ class StaffText(models.Model):
                 person._texts_off(STOPPED)
                 return text._end("dropped", STOPPED)
             values = {"number": text.number, "body": text.body, "uuid": text.key, "sms_type": "alert"}
-            text.practice = not self.env["ir.config_parameter"].sudo().get_bool("bridge_texts.live")
+            text.practice = text.practice or not self._live()  # or somebody has switched real texts off since
             if text.practice:  # The queue over there takes neither cancelled texts nor marked ones, so nothing can go out
                 values.update({"state": "canceled", "to_delete": True})
             known = there._ask("sms.sms", "create", vals_list=[values])

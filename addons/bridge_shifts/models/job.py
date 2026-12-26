@@ -19,5 +19,5 @@ class Job(models.Model):
         return super()._work()
 
     @api.model
-    def _compare(self):
-        return super()._compare() + self.env["staff.shift"].sudo()._bridge_compare()
+    def _comparisons(self):
+        return {**super()._comparisons(), "Shifts": self.env["staff.shift"].sudo()._bridge_compare}

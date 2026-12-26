@@ -14,6 +14,8 @@ Made-up people and practice texts. The "No credit" answer was put in by hand, be
 
 This is our own code, written by Kavalo. It isn't Odoo's SMS Marketing app or a copy of it.
 
+**More than one company in your database?** The bridge belongs to one of them, the one the database started with. Managers who don't have that company under **Allowed companies** can't write texts, and don't see what went out.
+
 ## Before you start: two things about texts
 
 - **People have to agree.** This package asks each person and keeps the date of their yes. It is a tool, not legal advice. Check the rules where you are.
@@ -92,7 +94,9 @@ Each person opens **Texts > My texts** with their own Community login, checks th
 
 ![Everybody decides for themselves](texts-yes.png)
 
-**Who said yes** shows managers who gets texts, and since when. Somebody without a login can't say yes, so they get none.
+**Who said yes** shows managers who gets texts, at which number, and since when. Somebody without a login can't say yes, so they get none.
+
+The package takes the number that the person types in, and doesn't check whose phone it is. Look through the list now and then.
 
 ## 6. Use it
 
@@ -120,6 +124,16 @@ Smart quotes, accents and emojis are replaced or left out. With a single one of 
 
 A practice text is made in Enterprise **already cancelled** and marked for deletion. The job there that sends texts takes neither. That is why you don't find it in the list of texts in Enterprise. Open the text in Community and click **Open in Enterprise**. Don't click **Retry** there.
 
+A copy of your database that was [neutralized](https://github.com/Tech-Cowboy/odoo-staff-bridge#a-copy-for-testing) is in practice mode again. A plain copy isn't: it sends real texts.
+
+A text stays what it was when it was written. If you switch on real texts while a practice text is waiting for the morning, it is still only practice. And if you switch them off, nothing that is waiting goes out for real any more.
+
+### Texts about shifts
+
+With `texts_shifts`, people get a text when a manager gives them a shift, moves it or takes it away. It waits two minutes first, so dragging a shift around costs one text and not five.
+
+There is no text about shifts that only follow somebody's **usual week** (see [Week schedule](week.md)): not when the week is planned, not when a line of it is changed or taken away, and not when the next days are filled in at night. Otherwise one change would be a text for each of the coming weeks. Tell people about it yourself, under **Texts > Write a text**. If you change a single one of these shifts on the schedule, the person does get a text.
+
 ### About STOP
 
 With Odoo's own SMS service, people can't reply to a text, so writing STOP doesn't reach you. They stop texts under **My texts**, or you add the number in Enterprise, under **Settings > Technical > Phone / SMS > Phone Blacklist**. If you use another service, ask it whether a STOP ends up in that list. We didn't test that.
@@ -132,7 +146,7 @@ One line tells somebody something:
 self.env["staff.text"]._tell(employees, "The van is back.", start=None, urgent=False)
 ```
 
-`start` is when the thing happens that it is about: no text goes out after that, and it doesn't wait for the morning if that would be too late. `texts_shifts` is a small example, about 80 lines. It waits two minutes, so dragging a shift around costs one text and not five, and it doesn't text people about what they did themselves.
+`start` is when the thing happens that it is about: no text goes out after that, and it doesn't wait for the morning if that would be too late. `texts_shifts` is a small example, about 90 lines. It doesn't text people about what they did themselves.
 
 ## If it doesn't work
 
@@ -157,9 +171,20 @@ They use a stand-in for Enterprise, so they can't send anything. Run them on a c
 
 Tested with two real databases, Odoo 20 Community in Docker and Odoo 20 Enterprise on Odoo.sh: texts arriving there with only number and words, the narrow rights, a yes and a no by staff themselves, quiet hours, a wrong API key, a missed webhook, and that Odoo's sending job leaves practice texts alone. The answers of the SMS service (no credit, not set up, wrong number, sent, delivered) were written into Enterprise by hand, to see that they arrive in Community.
 
-Tested only with a stand-in for Enterprise: sending for real, a blocked number (Odoo doesn't take made-up numbers into that list), a lost answer, and `texts_shifts`.
+Tested only with a stand-in for Enterprise: sending for real, a blocked number (Odoo doesn't take made-up numbers into that list), a lost answer, several companies, and `texts_shifts`.
 
-Not tested: any SMS service, costs, registration, replies, numbers outside the US, Odoo Online, several companies, and hundreds of texts a day.
+Not tested: any SMS service, costs, registration, replies, numbers outside the US, Odoo Online, and hundreds of texts a day.
+
+## What is new
+
+December 26, 2026: `bridge_base` 20.0.1.1.0, `bridge_texts` and `texts_shifts` 20.0.1.0.1. How to update is on the [first page](../README.md#updating).
+
+- **Security:** a copy of your database that was neutralized no longer sends real texts.
+- **Security:** a text that was written in practice mode is never sent for real. Before, it was, if somebody switched on real texts while it waited for the morning.
+- **Security:** with several companies in one database, only managers of the company that has the bridge write texts and see them.
+- **Security:** nobody can say yes for somebody else over Odoo's API either.
+- No texts any more about shifts that only follow somebody's usual week. Before, planning a week for one person sent up to 20 at once.
+- If one part of the bridge can't be compared, the others still are. A short interruption no longer uses up the tries.
 
 ## License
 

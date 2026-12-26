@@ -3,8 +3,10 @@ from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.modules.neutralize import get_neutralization_queries
 from odoo.tests import TransactionCase, new_test_user, tagged
 
+from odoo.addons.bridge_base.tests.company import check_companies
 from odoo.addons.bridge_texts.models.words import number, parts, plain, pretty
 from odoo.addons.staff_bridge.models.enterprise import EnterpriseError
 
@@ -105,6 +107,39 @@ class TestTexts(TextCase):
         self.texts._tell(self.owen, "Hello")
         self.run_queue()
         self.assertEqual([row["state"] for row in self.there.texts.values()], ["canceled"])
+
+    def test_practice_stays_practice(self):
+        """Written at night to try it out, and in the morning somebody has switched on real texts."""
+        self.clock(datetime(2027, 1, 6, 5))  # eleven at night in Chicago
+        self.settings.set_bool("bridge_texts.live", False)
+        tried = self.texts._tell(self.owen, "Only a try")
+        self.settings.set_bool("bridge_texts.live", True)
+        real = self.texts._tell(self.owen, "The van leaves at nine")
+        self.clock(datetime(2027, 1, 6, 15))
+        self.run_queue()
+        self.assertEqual([row["state"] for row in self.there.texts.values()], ["canceled", "outgoing"])
+        self.assertEqual((tried.state, real.state), ("practice", "handed"))
+
+    def test_real_texts_can_be_stopped_while_they_wait(self):
+        self.clock(datetime(2027, 1, 6, 5))
+        text = self.texts._tell(self.owen, "The van leaves at nine")
+        self.settings.set_bool("bridge_texts.live", False)
+        self.clock(datetime(2027, 1, 6, 15))
+        self.run_queue()
+        self.assertEqual((text.state, [row["state"] for row in self.there.texts.values()]), ("practice", ["canceled"]))
+
+    def test_a_neutralized_copy_only_practices(self):
+        self.env.flush_all()
+        for query in get_neutralization_queries(["bridge_texts"]):  # what Odoo runs in a copy
+            self.env.cr.execute(query)
+        self.env.cr.execute("SELECT key FROM ir_config_parameter WHERE key LIKE 'bridge_texts.%' ORDER BY key")
+        self.assertEqual(self.env.cr.fetchall(), [("bridge_texts.from",), ("bridge_texts.to",)])  # no "live", and that is practice
+
+    def test_another_company_sees_nothing(self):
+        check_companies(self, self.texts._tell(self.owen, "Hello"))
+        boss = self.env["res.users"].search([("login", "=", "boss_other")])
+        with self.assertRaises(AccessError):  # nor do they write any: this company would pay for them
+            self.env["staff.text.compose"].with_user(boss).create({"words": "Hello", "employee_ids": []})
 
     def test_why_not(self):
         text = self.texts._tell(self.owen, "Hello")
@@ -256,6 +291,8 @@ class TestTexts(TextCase):
         long = self.texts._tell(self.owen, "x" * 400)
         self.assertEqual(len(long.body), 300)
         waiting = self.texts.with_user(boss).search([("state", "=", "waiting")])
+        with self.assertRaises(AccessError):
+            waiting.write({"bridge_sms": 7})  # which text it is over there, only the bridge says
         waiting.action_cancel()
         self.run_queue()
         self.assertFalse(self.there.texts)

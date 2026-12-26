@@ -9,11 +9,15 @@ class Job(models.Model):
     @api.model
     def _hook_kinds(self):
         """Whatever was saved over there, we ask for the whole picture. It is small, and the action is the only thing we may ask."""
-        return {**super()._hook_kinds(), "x_points_person": "points", "x_points_offer": "points", "event.registration": "points"}
+        return {**super()._hook_kinds(), "x_points_person": "points", "x_points_offer": "points"}
+
+    @api.model
+    def _hook_jobs(self, model):
+        return super()._hook_jobs(model) + (["points"] if model == "event.registration" else [])
 
     def _work(self):
         return self.env["staff.points"].sudo()._bridge_look() if self.kind == "points" else super()._work()
 
     @api.model
-    def _compare(self):
-        return super()._compare() + self.env["staff.points"].sudo()._bridge_compare()
+    def _comparisons(self):
+        return {**super()._comparisons(), "Points": self.env["staff.points"].sudo()._bridge_compare}

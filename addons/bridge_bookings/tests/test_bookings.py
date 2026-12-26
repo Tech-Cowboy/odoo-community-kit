@@ -5,6 +5,8 @@ from odoo import fields
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, freeze_time, new_test_user, tagged
 
+from odoo.addons.bridge_base.tests.company import check_companies
+
 NAMES = {1: "Garden visit", 2: "Workshop", 3: "Job interview"}
 
 
@@ -95,6 +97,25 @@ class TestBookings(TransactionCase):
         self.run_queue()
         self.assertEqual(self.there.writes, [{"appointment_status": "attended"}, {"appointment_status": "no_show"}])
         self.assertEqual(self.bookings._bridge_compare(), 0)
+
+    def test_undo_goes_back_to_what_it_was(self):
+        event, booking = self.arrive(appointment_status="request")
+        mine = booking.with_user(self.staff)
+        mine.action_arrived()
+        self.run_queue()
+        mine.action_no_show()
+        mine.action_undo()
+        self.assertEqual((booking.status, booking.marked_by_id, booking.marked_at), ("request", self.env["res.users"], False))
+        self.run_queue()
+        self.assertEqual((self.there.events[event]["appointment_status"], self.bookings._bridge_compare()), ("request", 0))
+        # Confirmed there while it was marked and taken back here: that stays
+        mine.action_arrived()
+        mine.action_undo()
+        self.there.events[event]["appointment_status"] = "booked"
+        self.run_queue()
+        self.assertEqual((self.there.events[event]["appointment_status"], self.bookings._bridge_compare()), ("booked", 1))
+        self.run_queue()
+        self.assertEqual(booking.status, "booked")
 
     def test_only_what_is_ticked(self):
         self.assertFalse(self.arrive(appointment_type_id=3)[1])
@@ -192,6 +213,17 @@ class TestBookings(TransactionCase):
         outside = new_test_user(self.env, "booking_outside", groups="base.group_portal")
         with self.assertRaises(AccessError):
             booking.with_user(outside).action_arrived()
+        manager = new_test_user(self.env, "booking_manager", groups="hr.group_hr_user")
+        booking.with_user(manager).note = "Bring the plant list"
+        for record, name in ((booking, "bridge_event"), (self.visit, "bridge_type")):  # which one it is over there, only the bridge says
+            with self.assertRaises(AccessError):
+                record.with_user(manager).write({name: 7})
+
+    def test_another_company_sees_nothing(self):
+        check_companies(self, self.arrive()[1])
+
+    def test_nor_what_can_be_booked(self):
+        check_companies(self, self.visit)
 
     def test_today_is_the_day_of_whoever_looks(self):
         """A new company is on UTC. In Chicago, 7 in the evening is already the next day there."""

@@ -38,7 +38,7 @@ class StaffTextCompose(models.TransientModel):
             text.without = f"{', '.join(names)} {'have' if len(names) > 1 else 'has'} not said yes to texts." if names else False
 
     def _compute_practice(self):
-        self.practice = not self.env["ir.config_parameter"].sudo().get_bool("bridge_texts.live")
+        self.practice = not self.env["staff.text"]._live()
 
     def action_send(self):
         self.ensure_one()

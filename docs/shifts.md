@@ -11,6 +11,8 @@ Plan what you need in Odoo Enterprise, and put people on it in free Odoo Communi
 
 This is our own code, written by Kavalo. It isn't Odoo's Planning app, which is part of Odoo Enterprise, and it isn't a copy of it.
 
+**More than one company in your database?** The bridge belongs to one of them, the one the database started with: employees who come over are made there. Whoever doesn't have that company under **Allowed companies** doesn't see the shifts, and can't plan in the [week schedule](week.md) while the bridge is installed.
+
 ## Why nobody is put on the shift in Enterprise
 
 [Odoo's guide to light users](https://www.odoo.com/documentation/20.0/applications/general/users/light_users.html) lists planning shifts among the things that can make somebody without a login count as a light user, so here the shift in Enterprise stays open and only carries the name as text. That is how this package works, not a promise about what you will pay: check your own contract, and ask Odoo if you are unsure. People who work in Enterprise still need their own user there.
@@ -48,7 +50,7 @@ docker compose restart odoo
 
 In Enterprise: Settings > Users & Companies > Users > **Staff Bridge**. Set **Planning** to **Administrator** and save. The API key stays the same.
 
-If Odoo shows "Oops! Something went wrong" when you choose it: open the **Security** tab of that user, click **Log out from all devices**, and try again. We saw this in one build of Odoo 20, for a user who had been logged in before.
+If Odoo shows "Oops! Something went wrong" when you choose it, the right was **not** saved, even if the page looks like it afterwards. This is a fault in some builds of Odoo 20, for a user who is logged in somewhere, and you may just have done that to make the key. This way works: switch on the developer mode (Settings, at the bottom), open Settings > Users & Companies > **Groups**, look for **Planning / Administrator** and open it. Under **Users**, click **Add a line**, choose Staff Bridge, and save.
 
 ## 3. Two automation rules
 
@@ -79,9 +81,11 @@ The webhook address is in Community, under Settings > Staff Bridge. Treat it lik
 
 ![The name in Enterprise](shifts-enterprise.png)
 
-The words in square brackets belong to the bridge. If you change them in Enterprise, they are put back. If both sides change the same thing before they have talked to each other, Community wins.
+The names in square brackets at the start belong to the bridge. If you change them in Enterprise, they are put back. Brackets of your own, like `[Bring keys] Lock up at ten`, are part of the note. If both sides change the same thing before they have talked to each other, Community wins.
 
-If a shift in Enterprise is given to somebody there, it leaves Community, because then it is no longer open.
+If a shift in Enterprise is given to somebody there, it leaves Community, because then it is no longer open. When it is open again, it comes back.
+
+If somebody leaves and you archive them, their shifts need somebody again.
 
 ## 5. When something gets lost
 
@@ -107,9 +111,25 @@ They use a stand-in for Enterprise. Run them on a copy of your server, not next 
 
 Tested with two real databases, Odoo 20 Community in Docker and Odoo 20 Enterprise on Odoo.sh: new shifts, changes and deleting from both sides, names as text, two people taking the last spot at the same moment, changes while the bridge is sending, a wrong API key, and a missed webhook.
 
-Not tested: Odoo Online, repeating shifts, several companies, other Odoo versions, and hundreds of shifts a day.
+The changes of December 26, 2026 were tested between two databases of Odoo Community, one of which played Enterprise. Several companies were tested without Enterprise.
 
-What it doesn't have: messages to staff about new or changed shifts. They see them when they look.
+Not tested: Odoo Online, repeating shifts, other Odoo versions, and hundreds of shifts a day.
+
+What it doesn't have: messages to staff about new or changed shifts. For that, there is [Texts to your staff](texts.md).
+
+## What is new
+
+December 26, 2026: `bridge_base` and `bridge_shifts` 20.0.1.1.0, `week_schedule_bridge` 20.0.1.0.1. How to update is on the [first page](../README.md#updating).
+
+- **Security:** only the bridge itself says which shift in Enterprise belongs to one in Community. Before, a manager could have pointed it at another shift, over Odoo's API.
+- **Security:** with several companies in one database, the shifts are only shown to people of the company that has the bridge.
+- A shift that is deleted and added again is no longer lost. Together with the [safety net](safety.md), both the old and the new one disappeared.
+- A shift made in Community comes back when somebody in Enterprise had it for a while and gave it up again.
+- A coming shift of somebody who was archived counts as open. The shifts they worked stay theirs.
+- Words in square brackets that you write at the start of a note are kept. They were taken for names, and dropped on both sides.
+- A role with `%` or `_` in its name is no longer mixed up with another one.
+- If one part of the bridge can't be compared, the others still are. A short interruption no longer uses up the tries.
+- In the [week schedule](week.md), nobody signs up for two shifts at the same time any more, or for one while they are off. The usual week of another company stays out of your Enterprise. Uninstalling the bridge leaves the week schedule in working order.
 
 ## License
 

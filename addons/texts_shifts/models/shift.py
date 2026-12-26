@@ -1,5 +1,8 @@
 """Tell people about their shifts. A shift remembers what each person was told. Two minutes after a change we compare, and text only
-what is really news. So dragging a shift back and forth costs one text, or none."""
+what is really news. So dragging a shift back and forth costs one text, or none.
+
+What the usual week does by itself (see week_schedule, it says so with from_usual) is no news: everybody knows their usual week, and one change
+of it would be a text for each of the coming weeks. What a manager changes in a single one of these shifts is."""
 from datetime import timedelta
 
 from odoo import api, fields, models
@@ -13,19 +16,19 @@ class StaffShift(models.Model):
     told = fields.Json(copy=False, groups="hr.group_hr_user")  # {employee: [role, start, end]}
 
     @api.model_create_multi
-    def create(self, values_list):
-        shifts = super().create(values_list)
+    def create(self, vals_list):
+        shifts = super().create(vals_list)
         shifts.filtered("employee_ids")._text_later()
         return shifts
 
-    def write(self, values):
-        result = super().write(values)
-        if {"name", "start", "stop", "employee_ids"} & set(values):
+    def write(self, vals):
+        result = super().write(vals)
+        if {"name", "start", "stop", "employee_ids"} & set(vals):
             self._text_later()
         return result
 
     def unlink(self):
-        for shift in self.sudo():
+        for shift in self.sudo() if not self.env.context.get("from_usual") else ():
             shift._text_people({}, shift.told or {})
         return super().unlink()
 
@@ -41,6 +44,10 @@ class StaffShift(models.Model):
         self.sudo().told = {person: what for person, what in (self.sudo().told or {}).items() if person != me}
 
     def _text_later(self):
+        if self.env.context.get("from_usual"):
+            for shift in self.sudo():  # later changes are compared with this. It is only a note, so nobody else's write has to hear of it
+                super(StaffShift, shift).write({"told": shift._now()})
+            return
         at = fields.Datetime.now() + WAIT
         for shift in self:
             self.env["staff.bridge.job"].sudo().create({"direction": "out", "kind": "shift_text", "number": shift.id, "contact": 0, "next_try": at})
@@ -66,7 +73,7 @@ class StaffShift(models.Model):
             new, old = now.get(person), told.get(person)
             employee = self.env["hr.employee"].sudo().browse(int(person)).exists()
             start = fields.Datetime.to_datetime((new or old)[1])
-            if new == old or not employee or start <= fields.Datetime.now():
+            if new == old or not employee.active or start <= fields.Datetime.now():  # nor does whoever has left the company
                 continue
             words = "You have a shift: " if not old else "Your shift has changed. It is now: " if new else "This shift is no longer yours: "
             self.env["staff.text"]._tell(employee, words + self._text_when(new or old), start=start)

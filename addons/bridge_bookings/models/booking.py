@@ -9,6 +9,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 MARKS = ("booked", "attended", "no_show")  # what may be changed here. Cancelling can mean a refund or an email, so that is done over there.
+CAME = ("attended", "no_show")  # what staff say about somebody
 BEHIND, AHEAD = 2, 60  # days that the comparison looks back and ahead
 KEEP = 90  # days that a booking stays here after it is over
 MANY = 20  # bookings missing at once: more than anybody takes out by hand
@@ -16,6 +17,7 @@ MANY = 20  # bookings missing at once: more than anybody takes out by hand
 
 class StaffBooking(models.Model):
     _name = "staff.booking"
+    _inherit = "bridge.guard"
     _description = "Booking"
     _order = "start, id"
 
@@ -39,6 +41,7 @@ class StaffBooking(models.Model):
     note = fields.Text("Staff note")
     marked_by_id = fields.Many2one("res.users", "Marked by", readonly=True)
     marked_at = fields.Datetime(readonly=True)
+    unmarked = fields.Char(readonly=True, copy=False)  # the status before somebody marked it, for "Undo"
 
     can_mark = fields.Boolean(compute="_compute_can_mark")
     color = fields.Integer(related="type_id.id", string="Color")
@@ -75,18 +78,20 @@ class StaffBooking(models.Model):
         self._mark("no_show")
 
     def action_undo(self):
-        self._mark("booked")
+        """Back to what it was. Not every booking was confirmed before the customer came."""
+        self._mark(None)
 
     def _mark(self, status):
         self.check_access("read")  # everybody on staff who sees the booking
         if not all(self.mapped("can_mark")):
             raise UserError("This booking can't be marked. It is cancelled, or it is not today yet.")
-        done = status != "booked"
-        self.sudo().write({"status": status, "marked_by_id": done and self.env.uid, "marked_at": done and fields.Datetime.now()})
+        for booking in self.sudo():
+            before = booking.unmarked or "booked" if booking.status in CAME else booking.status
+            booking.write({"status": status or before, "unmarked": status and before, "marked_by_id": status and self.env.uid, "marked_at": status and fields.Datetime.now()})
 
-    def write(self, values):
-        result = super().write(values)
-        if "status" in values and not self.env.context.get("from_bridge"):
+    def write(self, vals):
+        result = super().write(vals)
+        if "status" in vals and not self.env.context.get("from_bridge"):
             for booking in self.filtered("bridge_event"):
                 self.env["staff.bridge.job"].sudo()._add_work("out", "booking", booking.id)
         return result
@@ -177,7 +182,8 @@ class StaffBooking(models.Model):
         if not theirs or theirs["status"] == "cancelled":
             self.env["staff.bridge.job"]._add_work("in", "booking", booking.bridge_event)
             return f"{booking.display_name}. Changed there, looking again"
-        send = booking.status in MARKS and booking.status != theirs["status"]
+        # "Not confirmed yet" only goes there to take our own mark back. Somebody there may have confirmed it in the meantime.
+        send = booking.status != theirs["status"] and (booking.status in MARKS or booking.status == "request" and theirs["status"] in CAME)
         if send:
             self.env["staff.bridge.enterprise"]._ask("calendar.event", "write", ids=[booking.bridge_event], vals={"appointment_status": booking.status})
         booking.bridge_status = booking.status

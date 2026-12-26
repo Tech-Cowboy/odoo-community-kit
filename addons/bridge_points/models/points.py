@@ -170,6 +170,7 @@ class StaffWorkshop(models.Model):
     def action_book(self):
         """Pressing it twice, or again after an answer got lost, is safe: Enterprise knows who has a place already."""
         self.ensure_one()
+        self.check_access("read")  # a customer in the portal has no business in Enterprise
         me, points = self.env.user.sudo().employee_id, self.env["staff.points"].sudo()
         try:
             answer = points._bridge_book(me, self.sudo())

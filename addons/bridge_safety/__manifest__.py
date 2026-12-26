@@ -1,6 +1,6 @@
 {
     "name": "Bridge: Safety net",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "summary": "Shows if both databases are in step, says so once when they are not, and holds back mass deletions",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

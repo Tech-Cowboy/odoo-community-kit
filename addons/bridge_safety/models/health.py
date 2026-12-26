@@ -2,6 +2,8 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 
+from .job import GAVE_UP
+
 SHOWN = 50
 
 
@@ -41,9 +43,10 @@ class Health(models.TransientModel):
             page.key_until = (safety._get("key_until") or "")[:10] or False
             page.compared, page.different = time(compared.get("at")), compared.get("count", 0)
             page.waiting = jobs.search_count([("state", "=", "waiting")])
-            page.failed_ids = jobs.search([("state", "=", "failed")], limit=SHOWN)
+            page.failed_ids = jobs.search(GAVE_UP, limit=SHOWN)
             page.held_ids = jobs.search([("state", "=", "held")], limit=SHOWN)
-            page.found_ids = jobs.search([("found", "=", True), ("create_date", ">=", page.compared)], limit=SHOWN) if page.different else jobs
+            found = [("found", "=", True), ("kind", "!=", "comparison"), ("create_date", ">=", page.compared)]
+            page.found_ids = jobs.search(found, limit=SHOWN) if page.different else jobs
             page.state, page.headline, page.advice = page._words(trouble)
 
     def _words(self, trouble):
@@ -87,7 +90,7 @@ class Health(models.TransientModel):
         return answer
 
     def action_try_again(self):
-        self.env["staff.bridge.job"].search([("state", "=", "failed")]).action_try_again()
+        self.env["staff.bridge.job"].search(GAVE_UP).action_try_again()
         return self._open()
 
     def action_yes(self):

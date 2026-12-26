@@ -11,6 +11,8 @@ Customers book in Odoo Enterprise. Your staff see who is coming in free Odoo Com
 
 This is our own code, written by Kavalo. It isn't Odoo's Appointments app, which is part of Odoo Enterprise, and it isn't a copy of it. Customers still book in Enterprise.
 
+**More than one company in your database?** The bridge belongs to one of them, the one the database started with. Whoever doesn't have that company under **Allowed companies** doesn't see the bookings.
+
 ## Why no staff member is on the booking in Enterprise
 
 [Odoo's guide to light users](https://www.odoo.com/documentation/20.0/applications/general/users/light_users.html) lists what can make somebody without a login count as a light user. "Planning shifts and schedules" is on that list. Appointments isn't named there, but the list says "include", so don't read it as complete.
@@ -92,7 +94,7 @@ What is off isn't asked for. If you switch something off later, it is removed fr
 | See who comes today | Bookings > Check-in |
 | Somebody is here | **Arrived**. In Enterprise: Checked-In. |
 | Somebody didn't come | **No-show**. The same there. |
-| Take it back | **Undo**. In Enterprise: Booked. |
+| Take it back | **Undo**. It goes back to what it was, in Enterprise too: Booked, or Request if it wasn't confirmed yet. |
 | Say who looks after it | A manager (Employees: Officer) opens the booking and fills in **Looked after by** |
 | See the week | Bookings > All bookings |
 | Move or cancel a booking | In Enterprise. Cancelling can mean an email or a refund, so it is not offered here. |
@@ -133,9 +135,20 @@ To look at the pages without an Enterprise, run `demo/bookings.py` in a test dat
 
 Tested with two real databases, Odoo 20 Community in Docker and Odoo 20 Enterprise on Odoo.sh: new bookings, also from the public web page, moving, cancelling (also by the customer) and deleting, marks from both sides, the same booking marked on both sides, a cancelled booking marked in Community, a wrong API key, a missed webhook, private events, and staff without the right to change things.
 
-Not tested: Odoo Online, appointments that have to be paid or confirmed first, all-day and repeating events, a kind booked by user instead of by resource, several companies, other Odoo versions, and hundreds of bookings a day.
+Tested only with a stand-in for Enterprise: Undo on a booking that wasn't confirmed yet, and several companies.
+
+Not tested: Odoo Online, appointments that have to be paid first, all-day and repeating events, a kind booked by user instead of by resource, other Odoo versions, and hundreds of bookings a day.
 
 What it doesn't have: messages to staff about new bookings, and arrivals for each person of a group. A booking for three people is marked as one.
+
+## What is new
+
+December 26, 2026: `bridge_base` 20.0.1.1.0 and `bridge_bookings` 20.0.1.0.1. How to update is on the [first page](../README.md#updating).
+
+- **Security:** only the bridge itself says which booking in Enterprise belongs to one in Community. Before, a manager could have pointed it at another calendar event, over Odoo's API.
+- **Security:** with several companies in one database, the bookings are only shown to people of the company that has the bridge.
+- **Undo** goes back to what the booking was. Before, it made "Expected" of a booking that nobody had confirmed yet, in Enterprise too.
+- If one part of the bridge can't be compared, the others still are. A short interruption no longer uses up the tries.
 
 ## License
 
