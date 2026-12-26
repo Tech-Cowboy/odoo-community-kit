@@ -1,0 +1,19 @@
+# Practice mode: a made-up payroll on this computer plays Gusto, and nothing goes to Gusto. See docs/gusto.md, step 1.
+services:
+  odoo:
+    environment:
+      GUSTO_API_BASE_URL: http://localhost:8199   # with this, Odoo only talks to the practice payroll
+    ports:
+      - "127.0.0.1:8199:8199"                     # so that you can look at it in your browser
+
+  practice:
+    image: odoo:20.0                              # is here already, and has the Python it needs
+    network_mode: "service:odoo"                  # so that localhost:8199 is the same place for Odoo and for your browser
+    depends_on:
+      odoo:
+        condition: service_started
+        restart: true
+    working_dir: /mnt/extra-addons/pay_sheets_gusto
+    entrypoint: ["python3", "-B", "-m", "practice.standin", "8199"]
+    volumes:
+      - ./addons:/mnt/extra-addons:ro

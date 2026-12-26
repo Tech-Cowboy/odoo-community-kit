@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pay_sheets.PaySheetField">
+        <p t-if="!this.sheet" class="o_pay_first">Choose the days, then press <b>Work out the hours</b>. They come from the clock.</p>
+        <div t-else="" class="o_pay" t-att-class="{ o_busy: this.state.busy }">
+            <p t-if="this.sheet.approved" class="o_pay_approved"><i class="oi" data-icon="check" aria-hidden="true"/> <span t-out="this.sheet.approved"/></p>
+
+            <div t-if="this.sheet.changes.length" class="o_pay_changes" role="alert">
+                <i class="oi" data-icon="update" aria-hidden="true"/>
+                <div>
+                    <b t-if="this.sheet.open">Hours changed since this was worked out</b><b t-else="">Hours changed after this was approved</b>
+                    <ul><li t-foreach="this.sheet.changes" t-as="change" t-key="change_index"><t t-out="change.name"/>: <t t-if="change.now !== change.was">now <b t-out="change.now"/> instead of <t t-out="change.was"/></t><t t-else="">the same hours, on other days or split differently</t></li></ul>
+                    <button t-if="this.sheet.open" type="button" class="btn btn-secondary btn-sm" t-on-click="() => this.call('action_refresh')">Work it out again</button>
+                    <span t-else="">The numbers below are still the approved ones. Open it again to take over the new ones.</span>
+                </div>
+            </div>
+            <div t-if="!this.sheet.chosen" class="o_pay_changes">
+                <i class="oi" data-icon="rule" aria-hidden="true"/>
+                <div><b>No overtime rule is chosen yet</b><p>All hours count as regular until then.<t t-if="!this.isSystem"> The administrator chooses it in the settings.</t></p>
+                    <button t-if="this.isSystem" type="button" class="btn btn-secondary btn-sm" t-on-click="() => this.openSettings()">Choose one</button></div>
+            </div>
+
+            <div t-if="this.sheet.people.length" class="o_pay_sums">
+                <div name="worked"><b t-out="this.asClock(this.sums[0] + this.sums[1] + this.sums[2])"/><span>worked by <t t-out="this.sheet.people.length"/> <t t-if="this.sheet.people.length === 1">person</t><t t-else="">people</t></span></div>
+                <div name="overtime"><b t-out="this.asClock(this.sums[1] + this.sums[2])"/><span>of it overtime</span></div>
+                <div name="off"><b t-out="this.asClock(this.sums[3])"/><span>time off</span></div>
+                <div t-if="this.sheet.open" name="look" t-att-class="this.sheet.issues.length ? 'o_look' : 'o_fine'"><b t-if="this.sheet.issues.length" t-out="this.sheet.issues.length"/><b t-else=""><i class="oi" data-icon="check"/></b><span><t t-if="this.sheet.issues.length">to look at</t><t t-else="">nothing to look at</t></span></div>
+            </div>
+
+            <section t-if="this.sheet.issues.length" class="o_pay_look">
+                <h3><t t-if="this.sheet.open">Look at this first</t><t t-else="">Known when it was approved</t></h3>
+                <ul>
+                    <li t-foreach="this.issues" t-as="issue" t-key="issue_index" t-att-class="issue.must ? 'o_must' : 'o_maybe'" t-att-data-kind="issue.kind">
+                        <i class="oi" t-att-data-icon="issue.must ? 'error' : 'help'" aria-hidden="true"/>
+                        <span class="o_who"><b t-out="issue.name"/> <span t-out="issue.day"/></span>
+                        <span class="o_what" t-out="issue.text"/>
+                        <span t-if="this.sheet.open" class="o_do">
+                            <button t-if="issue.settle" type="button" class="btn btn-link btn-sm" t-att-disabled="this.state.busy" t-on-click="() => this.call('settle', [issue.ids, issue.seen])">It's right</button>
+                            <button type="button" class="btn btn-secondary btn-sm" t-on-click="() => this.openDay(issue.employee, issue.date)"><t t-if="issue.ids.length">Put it right</t><t t-else="">Look</t></button>
+                        </span>
+                    </li>
+                </ul>
+                <button t-if="this.sheet.issues.length gt this.issues.length" type="button" class="btn btn-link btn-sm ps-0" t-on-click="() => this.state.all = true">Show all <t t-out="this.sheet.issues.length"/></button>
+            </section>
+
+            <p t-if="!this.sheet.people.length" class="o_pay_first">Nobody has hours or time off on these days.</p>
+            <t t-elif="this.ui.isSmall" t-call="pay_sheets.Cards"/>
+            <t t-else="" t-call="pay_sheets.Table"/>
+
+            <p class="o_pay_small">Overtime: <t t-out="this.sheet.rule"/>. The workweek starts on <t t-out="this.sheet.week"/>. Days run from midnight to midnight, <t t-out="this.sheet.tz"/>. A shift past midnight counts for the day it began on.</p>
+        </div>
+    </t>
+
+    <!-- On a computer: a row per person, a column per day. -->
+    <t t-name="pay_sheets.Table">
+        <t t-set="weeks" t-value="this.weeks"/>
+        <div class="o_pay_scroll"><table class="o_pay_table">
+            <thead>
+                <tr><th/><th t-foreach="weeks" t-as="week" t-key="week.key" t-att-colspan="week.days.length + 1" class="o_week" t-out="week.name"/><th t-att-colspan="this.hasDouble ? 4 : 3" class="o_week">Total</th></tr>
+                <tr>
+                    <th class="o_name">Name</th>
+                    <t t-foreach="weeks" t-as="week" t-key="week.key">
+                        <th t-foreach="week.days" t-as="day" t-key="day.iso" class="o_day" t-att-class="{ o_weekend: day.weekend, o_today: day.today }"><t t-out="day.name"/><b t-out="day.number"/></th>
+                        <th class="o_sum">Week</th>
+                    </t>
+                    <th class="o_total">Regular</th><th class="o_total">Overtime</th><th t-if="this.hasDouble" class="o_total">Double time</th><th class="o_total">Time off</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="this.sheet.people" t-as="person" t-key="person.id" t-att-data-employee="person.name">
+                    <th scope="row" class="o_name"><span t-out="person.name"/><small t-out="person.job"/></th>
+                    <t t-foreach="weeks" t-as="week" t-key="week.key">
+                        <td t-foreach="week.days" t-as="day" t-key="day.iso"><t t-call="pay_sheets.Cell"/></td>
+                        <td class="o_sum" t-out="this.week(person, week) ? this.asClock(this.week(person, week)) : ''"/>
+                    </t>
+                    <td class="o_total" name="regular" t-att-class="{ o_none: !person.total[0] }" t-out="this.asClock(person.total[0])"/>
+                    <td class="o_total" name="overtime" t-att-class="{ o_none: !person.total[1], o_overtime: person.total[1] }" t-out="this.asClock(person.total[1])"/>
+                    <td t-if="this.hasDouble" class="o_total" name="double" t-att-class="{ o_none: !person.total[2], o_double: person.total[2] }" t-out="this.asClock(person.total[2])"/>
+                    <td class="o_total" name="off" t-att-class="{ o_none: !person.total[3] }" t-att-title="person.kinds.join(', ')" t-out="this.asClock(person.total[3])"/>
+                </tr>
+            </tbody>
+        </table></div>
+        <p class="o_pay_legend">
+            <span t-if="this.sums[1]" class="o_overtime">Overtime</span><span t-if="this.hasDouble" class="o_double">Double time</span><span t-if="this.sums[3]" class="o_off">Time off</span>
+            <span t-if="this.sheet.issues.some((issue) => !issue.must)" class="o_maybe">Look at this</span><span t-if="this.sheet.issues.some((issue) => issue.must)" class="o_must">Has to be put right</span>
+        </p>
+    </t>
+
+    <!-- On a phone: a card per person, a line of seven days per week. -->
+    <t t-name="pay_sheets.Cards">
+        <t t-set="weeks" t-value="this.weeks"/>
+        <div class="o_pay_cards">
+            <article t-foreach="this.sheet.people" t-as="person" t-key="person.id" t-att-data-employee="person.name">
+                <header><b t-out="person.name"/><b t-out="this.asClock(person.total[0] + person.total[1] + person.total[2])"/></header>
+                <p>
+                    <span t-if="person.total[0]"><t t-out="this.asClock(person.total[0])"/> regular</span>
+                    <span t-if="person.total[1]" class="o_overtime"><t t-out="this.asClock(person.total[1])"/> overtime</span>
+                    <span t-if="person.total[2]" class="o_double"><t t-out="this.asClock(person.total[2])"/> double time</span>
+                    <span t-foreach="person.kinds" t-as="kind" t-key="kind_index" class="o_off" t-out="kind"/>
+                </p>
+                <div t-foreach="weeks" t-as="week" t-key="week.key" class="o_seven">
+                    <div t-foreach="week.days" t-as="day" t-key="day.iso" t-attf-style="grid-column:{{ day.column }}"><small><t t-out="day.name"/> <t t-out="day.number"/></small><t t-call="pay_sheets.Cell"/></div>
+                </div>
+            </article>
+        </div>
+    </t>
+
+    <t t-name="pay_sheets.Cell">
+        <t t-set="cell" t-value="this.cell(person, day)"/>
+        <button type="button" class="o_pay_cell" t-att-class="cell.classes" t-att-data-day="day.iso" t-att-title="cell.title" t-attf-aria-label="{{ person.name }}, {{ day.name }} {{ day.number }}: {{ cell.title }}" t-on-click="() => this.openDay(person.id, day.iso)">
+            <span t-out="cell.main"/><small t-if="cell.small" t-out="cell.small"/>
+        </button>
+    </t>
+</templates>

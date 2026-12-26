@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pay_sheet_form" model="ir.ui.view">
+        <field name="name">pay.sheet.form</field>
+        <field name="model">pay.sheet</field>
+        <field name="arch" type="xml">
+            <form string="Pay sheet" class="o_pay_sheet" js_class="pay_sheet_form" disable_autofocus="1">
+                <header>
+                    <button name="action_refresh" type="object" string="Work out the hours" class="btn-primary" invisible="id"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="not id or state != 'open' or early"/>
+                    <button name="action_refresh" type="object" string="Work it out again" class="btn-secondary" invisible="not id or state != 'open'"/>
+                    <button name="action_approve" type="object" string="Approve early" class="btn-secondary" invisible="not id or state != 'open' or not early"
+                            confirm="These days are not over yet. Hours that come in later would not be on this pay sheet. Approve it anyway?" confirm-label="Approve"/>
+                    <button name="action_download" type="object" string="Download" class="btn-secondary" invisible="not id"/>
+                    <button name="action_reopen" type="object" string="Open again" class="btn-secondary" invisible="state != 'approved'"
+                            confirm="Its numbers can change then. If people were paid from it already, tell whoever runs payroll." confirm-label="Open again"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="early" invisible="1"/>
+                    <field name="shown" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group invisible="state != 'open'">
+                        <group>
+                            <field name="first" string="Days" widget="daterange" options="{'end_date_field': 'last'}"/>
+                            <field name="last" invisible="1"/>
+                        </group>
+                        <group groups="base.group_multi_company">
+                            <field name="company_id" readonly="id"/>
+                        </group>
+                    </group>
+                    <field name="sheet" widget="pay_sheet" nolabel="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="pay_sheet_list" model="ir.ui.view">
+        <field name="name">pay.sheet.list</field>
+        <field name="model">pay.sheet</field>
+        <field name="arch" type="xml">
+            <list string="Pay sheets">
+                <field name="name"/>
+                <field name="people"/>
+                <field name="worked_hours" widget="float_time" options="{'numeric': True}"/>
+                <field name="overtime_hours" widget="float_time" options="{'numeric': True}"/>
+                <field name="off_hours" widget="float_time" options="{'numeric': True}"/>
+                <field name="to_check" decoration-warning="to_check &gt; 0 and state == 'open'" decoration-muted="not to_check or state != 'open'"/>
+                <field name="approved_by_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" column_invisible="1"/>
+                <field name="early" column_invisible="1"/>
+                <field name="status" string="Status" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'open' and not early"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pay_sheet_kanban" model="ir.ui.view">
+        <field name="name">pay.sheet.kanban</field>
+        <field name="model">pay.sheet</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="state"/>
+                <field name="early"/>
+                <field name="to_check"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-baseline fs-5 fw-bold"><field name="name"/><field name="worked_hours" widget="float_time" options="{'numeric': True}"/></div>
+                        <div class="d-flex justify-content-between align-items-center mt-1">
+                            <field name="status" widget="badge" decoration-success="state == 'approved'" decoration-warning="state == 'open' and not early"/>
+                            <span t-if="record.to_check.raw_value and record.state.raw_value === 'open'"><field name="to_check"/> to look at</span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="pay_sheet_search" model="ir.ui.view">
+        <field name="name">pay.sheet.search</field>
+        <field name="model">pay.sheet</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="line_ids" string="Person" filter_domain="[('line_ids.employee_id', 'ilike', self)]"/>
+                <filter name="to_approve" string="To approve" domain="[('state', '=', 'open'), ('last', '&lt;', 'today')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <separator/>
+                <filter name="days" string="Last day" date="last"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pay_sheets" model="ir.actions.act_window">
+        <field name="name">Pay sheets</field>
+        <field name="res_model">pay.sheet</field>
+        <field name="path">pay-sheets</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No pay sheets yet</p>
+            <p>Make one for each pay period. The hours come from the clock, time off is put next to them.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_root" name="Pay Sheets" sequence="205" web_icon="pay_sheets,static/description/icon.png" groups="group_pay_manager"/>
+    <menuitem id="menu_pay_sheets" name="Pay sheets" parent="menu_root" action="action_pay_sheets" sequence="1"/>
+</odoo>

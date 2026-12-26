@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="practice">
+        <p t-if="practice" class="o_gusto_practice">Practice mode. This is the practice payroll at <b t-out="practice"/>, not Gusto.</p>
+    </template>
+
+    <!-- The window before sending: what goes, next to what is there now. Below it what somebody has to do there by hand. -->
+    <template id="table">
+        <div class="o_gusto_send">
+            <t t-call="pay_sheets_gusto.practice"/>
+            <p class="o_gusto_draft">Draft payroll for <b><t t-out="first"/> to <t t-out="last"/></b><t t-if="payday">, payday <t t-out="payday"/></t></p>
+            <table t-if="going" class="o_gusto_going">
+                <thead>
+                    <tr><th>These hours go there</th><th>Regular</th><th>Overtime</th><th>Double time</th><th class="o_now">In the draft now</th></tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="going" t-as="row" t-att-data-name="row['name']">
+                        <td><b t-out="row['name']"/></td>
+                        <td t-foreach="row['hours']" t-as="hours" t-att-class="'' if hours else 'o_none'"><t t-out="'%.2f' % hours"/></td>
+                        <td class="o_now"><t t-if="any(row['there'])" t-out="' + '.join('%.2f' % some for some in row['there'] if some)"/><span t-else="" class="o_none">nothing yet</span></td>
+                    </tr>
+                </tbody>
+                <tfoot><tr><th>Total</th><th t-foreach="sums" t-as="total" t-out="'%.2f' % total"/><th/></tr></tfoot>
+            </table>
+            <p t-if="same" class="o_gusto_fine">All of these hours are in the draft already.</p>
+            <p t-elif="replaces" class="o_gusto_small">What is in the draft now is replaced.</p>
+            <p t-if="going" class="o_gusto_small">Payroll counts in decimals: 5:04 is 5.07.<t t-if="salary"> Paid a salary, so without hours: <t t-out="salary"/>.</t></p>
+            <p t-else="">There is nobody whose hours can go.</p>
+            <p t-if="left" class="o_gusto_small"><b t-out="left"/> left there. Check that a last payroll has not paid these hours already.</p>
+            <t t-call="pay_sheets_gusto.todo"/>
+        </div>
+    </template>
+
+    <template id="todo">
+        <div t-if="todo" class="o_gusto_todo">
+            <h4>Not sent. Do this by hand</h4>
+            <ul><li t-foreach="todo" t-as="one" t-att-data-name="one[0]"><b t-out="one[0]"/><span t-out="one[1]"/></li></ul>
+        </div>
+    </template>
+
+    <!-- On the pay sheet afterwards. -->
+    <template id="card">
+        <div t-attf-class="o_gusto_card {{ 'o_changed' if sheet.gusto_changed else '' }}">
+            <t t-set="where"><t t-if="sheet.gusto_where">the practice payroll</t><t t-else="">the draft payroll in Gusto</t></t>
+            <p t-if="sheet.gusto_changed" class="o_gusto_head"><i class="oi" data-icon="update"/> <b>Changed since these hours went to <t t-out="where"/>.</b>
+                <t t-if="sheet.state == 'approved'">Send them once more.</t><t t-else="">Approve them, then send them once more.</t></p>
+            <p t-else="" class="o_gusto_head"><i class="oi" data-icon="check"/> <span><b>In <t t-out="where"/></b> since <t t-out="when"/>, sent by <t t-out="who"/>. Look at it there, then run payroll there.</span></p>
+            <t t-call="pay_sheets_gusto.todo"/>
+        </div>
+    </template>
+</odoo>

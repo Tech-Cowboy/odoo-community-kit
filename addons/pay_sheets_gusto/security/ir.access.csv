@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+person_manager,Managers match people in Gusto,gusto.person,pay_sheets.group_pay_manager,ru,
+person_company,People in Gusto of the own companies,gusto.person,,crud,"[('company_id', 'in', company_ids)]"
+send_manager,Managers see what would be sent,gusto.send,pay_sheets.group_pay_manager,r,
+send_company,What would be sent for the own companies,gusto.send,,crud,"[('sheet_id.company_id', 'in', company_ids)]"
+connection_admin,Administrators connect Gusto,gusto.connection,base.group_system,crud,
+connection_company,Connections of the own companies,gusto.connection,,crud,"[('company_id', 'in', company_ids)]"

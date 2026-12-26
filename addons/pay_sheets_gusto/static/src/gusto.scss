@@ -1,0 +1,54 @@
+// The same calm colors as on the pay sheet.
+$gusto-petrol: #155e6b;
+$gusto-amber: #fbe3c0;
+$gusto-ink-amber: #7a4a08;
+
+.o_gusto_practice { margin: 0 0 1rem; padding: .6rem .9rem; border-radius: .5rem; background: $gusto-amber; color: #3d2703; .o_field_widget { margin: 0; } }
+.o_gusto_small { margin: 0 0 .4rem; color: $o-gray-700; font-size: .875rem; }
+.o_gusto_head { display: flex; align-items: baseline; gap: .55rem; margin: 0; .oi { flex: none; align-self: center; color: $gusto-petrol; font-size: 1.3rem; } }
+.o_field_widget[name=table], .o_field_widget[name=gusto_card] { display: block; width: 100%; margin: 0; }
+
+// ---- the window before sending ----
+.o_gusto_draft { margin: 0 0 .7rem; font-size: 1.1rem; }
+.o_gusto_fine { margin: 0 0 .4rem; color: $gusto-petrol; font-weight: 600; }
+.o_gusto_going {
+    width: 100%; margin-bottom: .7rem; font-variant-numeric: tabular-nums;
+    th, td { padding: .5rem .6rem; text-align: right; &:first-child { padding-left: 0; text-align: left; } }
+    thead th { border-bottom: 2px solid rgba($gusto-petrol, .3); color: $o-gray-700; font-size: .875rem; font-weight: 600; }
+    tbody td { border-bottom: 1px solid $o-gray-200; font-size: 1.05rem; }
+    tfoot th { font-weight: 600; }
+    .o_none { color: $o-gray-600; }
+    .o_now { padding-left: 1.2rem; color: $o-gray-700; }
+}
+.o_gusto_todo {
+    margin-top: 1rem; padding: .8rem 1rem .5rem; border: 1px solid $o-gray-300; border-radius: .5rem;
+    h4 { margin: 0 0 .3rem; font-size: 1rem; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { display: flex; gap: 1rem; padding: .4rem 0; border-top: 1px solid $o-gray-200; &:first-child { border-top: 0; } }
+    li b { flex: 0 0 9.5rem; }
+}
+
+// ---- on the pay sheet afterwards ----
+.o_gusto_card {
+    margin: .4rem 0 .6rem; padding: .85rem 1rem; border-radius: .5rem; background: #dcebea; color: #0f3a42;
+    &.o_changed { background: $gusto-amber; color: #3d2703; .o_gusto_head .oi { color: $gusto-ink-amber; } }
+    .o_gusto_todo { border: 0; background: $o-white; color: $o-gray-900; }
+}
+
+// ---- connecting ----
+.o_gusto_steps {
+    margin: 0; padding: 0; list-style: none; counter-reset: step;
+    > li { position: relative; min-height: 2.2rem; margin-bottom: 1.3rem; padding-left: 3rem; counter-increment: step; }
+    > li::before {
+        content: counter(step); position: absolute; top: -.2rem; left: 0; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+        background: $gusto-petrol; color: $o-white; font-weight: 600; line-height: 2.1rem; text-align: center;
+    }
+    .btn { margin-top: .6rem; min-height: 40px; }
+    .o_field_widget { width: 100%; margin: .5rem 0 0; }
+    input.o_input { min-height: 42px; padding: .3rem .7rem; border: 1px solid $o-gray-500; border-radius: .3rem; }
+}
+
+@include media-breakpoint-down(md) {
+    .o_gusto_going { th, td { padding: .5rem .3rem; } tbody td { font-size: .95rem; } .o_now { padding-left: .4rem; } }
+    .o_gusto_todo li { display: block; b { display: block; } }
+}

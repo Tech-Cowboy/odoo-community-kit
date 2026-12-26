@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pay_sheet_form" model="ir.ui.view">
+        <field name="name">pay.sheet.form.gusto</field>
+        <field name="model">pay.sheet</field>
+        <field name="inherit_id" ref="pay_sheets.pay_sheet_form"/>
+        <field name="arch" type="xml">
+            <button name="action_download" position="before">
+                <button name="action_gusto" type="object" string="Send to Gusto" class="btn-primary" invisible="state != 'approved' or gusto_sent_on and not gusto_changed"/>
+                <button name="action_gusto" type="object" string="Send to Gusto again" class="btn-secondary" invisible="state != 'approved' or not gusto_sent_on or gusto_changed"/>
+            </button>
+            <field name="sheet" position="before">
+                <field name="gusto_sent_on" invisible="1"/>
+                <field name="gusto_changed" invisible="1"/>
+                <field name="gusto_card" nolabel="1" readonly="1" invisible="not gusto_sent_on"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="pay_sheet_list" model="ir.ui.view">
+        <field name="name">pay.sheet.list.gusto</field>
+        <field name="model">pay.sheet</field>
+        <field name="inherit_id" ref="pay_sheets.pay_sheet_list"/>
+        <field name="arch" type="xml">
+            <field name="status" position="before">
+                <field name="gusto_sent_on" widget="date" optional="show"/>
+            </field>
+        </field>
+    </record>
+</odoo>

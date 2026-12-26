@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="connection_form" model="ir.ui.view">
+        <field name="name">gusto.connection.form</field>
+        <field name="model">gusto.connection</field>
+        <field name="arch" type="xml">
+            <form string="Connect Gusto" class="o_gusto_connection">
+                <field name="step" invisible="1"/>
+                <field name="page" invisible="1"/>
+                <p class="o_gusto_practice" invisible="not practice">Practice mode. This is the practice payroll at <b><field name="practice" class="d-inline"/></b>, not Gusto.</p>
+
+                <div invisible="step != 'missing'">
+                    <p>Gusto's command-line tool is not on this server yet. It is a program that Gusto publishes, and it has to be added to the server once.</p>
+                    <p>The instructions show how: <b>docs/gusto.md</b>, step 1.</p>
+                </div>
+
+                <div invisible="step != 'connected' or page">
+                    <p class="o_gusto_head"><i class="oi" data-icon="check"/> <span>Connected to <b><field name="connected_to" class="d-inline"/></b></span></p>
+                    <p class="o_gusto_small">The sign-in is kept on this server by Gusto's own tool, outside the database. A copy of the database is not connected.</p>
+                </div>
+
+                <ol class="o_gusto_steps" invisible="not page">
+                    <li>
+                        <b>Sign in and allow it.</b> This happens on Gusto's own page. Odoo never sees your password.
+                        <div><button name="action_page" type="object" string="Open the sign-in page" class="btn-primary"/></div>
+                    </li>
+                    <li><b>Then a page does not open. That is right.</b> Copy its whole address. It begins with http://127.0.0.1</li>
+                    <li>
+                        <b>Paste it here.</b>
+                        <div><field name="address" placeholder="http://127.0.0.1…" nolabel="1"/></div>
+                    </li>
+                </ol>
+                <footer>
+                    <button name="action_finish" type="object" string="Connect" class="btn-primary" invisible="not page"/>
+                    <button name="%(pay_sheets_gusto.action_people)d" type="action" string="People in Gusto" class="btn-primary" invisible="step != 'connected' or page"/>
+                    <button name="action_again" type="object" string="Sign in again" class="btn-secondary" invisible="step != 'connected' or page"/>
+                    <button name="action_disconnect" type="object" string="Disconnect" class="btn-secondary" invisible="step != 'connected' or page"
+                            confirm="Take the sign-in off this server? In Gusto nothing changes, and you can sign in again at any time."/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_connection" model="ir.actions.server">
+        <field name="name">Connect Gusto</field>
+        <field name="model_id" ref="model_gusto_connection"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
+    </record>
+
+    <record id="action_sign_in" model="ir.actions.server">
+        <field name="name">Sign in to Gusto again</field>
+        <field name="model_id" ref="model_gusto_connection"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open(again=True)</field>
+    </record>
+
+    <menuitem id="menu_connection" name="Connection" parent="menu_gusto" action="action_connection" sequence="2" groups="base.group_system"/>
+</odoo>

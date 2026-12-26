@@ -17,6 +17,7 @@ Small, free add-ons for Odoo 20 Community. Each one comes with a video that buil
 | Reviews, papers and expenses | Talks that both sides prepare, papers that everybody reads and signs, and money back for receipts and miles. Staff see only their own | [docs/hr-tools.md](docs/hr-tools.md) |
 | Easy Repairs | Scan the label on a machine, take a photo, and whoever repairs it sees it at once. With a board, labels to print, and regular care that comes up again | [docs/repairs.md](docs/repairs.md) |
 | Clock in at work | Staff clock in on their phone, but only at work, and everybody else at a tablet on the wall | [docs/clock-in.md](docs/clock-in.md) |
+| Hours into Gusto | Hours from the time clock, checked and approved per pay period, then put into the draft payroll in Gusto. With a practice mode | [docs/gusto.md](docs/gusto.md) |
 
 ## Updating
 

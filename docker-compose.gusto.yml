@@ -1,0 +1,14 @@
+# Odoo with Gusto's own command-line tool in it. How to switch it on: docs/gusto.md, step 1.
+#
+# The long number is the checksum that Gusto publishes with this version of the tool. If the download were ever a different file, the
+# build stops. Gusto publishes the tool for Linux on Intel and AMD processors only, which is why the platform is set.
+services:
+  odoo:
+    image: odoo-community-kit:gusto
+    platform: linux/amd64
+    build:
+      dockerfile_inline: |
+        FROM odoo:20.0
+        ADD --checksum=sha256:2add1d704900a10beea0178480a1e3bd177e270ea4590ac6425e6eab100503bc \
+            --chmod=755 \
+            https://github.com/Gusto/gusto-cli/releases/download/v0.5.0/gusto-linux-x64 /usr/local/bin/gusto

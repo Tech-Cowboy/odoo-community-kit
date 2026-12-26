@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+pay_sheet_manager,Managers work with pay sheets,pay.sheet,pay_sheets.group_pay_manager,crud,
+pay_line_manager,Managers read the hours on them,pay.sheet.line,pay_sheets.group_pay_manager,r,
+pay_sheet_company,Pay sheets of the own companies,pay.sheet,,crud,"[('company_id', 'in', company_ids)]"
+pay_line_company,Hours of the own companies,pay.sheet.line,,crud,"[('sheet_id.company_id', 'in', company_ids)]"

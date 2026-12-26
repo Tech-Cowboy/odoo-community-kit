@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pay_sheets.DayDialog">
+        <Dialog size="'md'" title="this.state.day.name + ', ' + this.state.day.day" contentClass="'o_pay_day'">
+            <div t-foreach="this.rows" t-as="row" t-key="row_index" class="o_pay_stretch">
+                <p t-foreach="row.points" t-as="point" t-key="point_index" class="o_pay_point" t-att-class="{ o_must: point.must }">
+                    <i class="oi" t-att-data-icon="point.must ? 'error' : 'help'" aria-hidden="true"/> <span t-out="point.text"/>
+                    <button t-if="point.settle and this.props.isOpen" type="button" class="btn btn-link" t-att-disabled="this.state.busy" t-on-click="() => this.settle(row)">It's right</button>
+                </p>
+                <div class="o_pay_times">
+                    <label>Came <input type="time" name="start" class="form-control" t-att-value="row.start" t-att-disabled="!this.props.isOpen" t-on-change="(ev) => row.start = ev.target.value"/></label>
+                    <label>Left <input type="time" name="stop" class="form-control" t-att-value="row.stop" t-att-disabled="!this.props.isOpen" t-on-change="(ev) => row.stop = ev.target.value"/></label>
+                    <label>Break, minutes <input type="number" name="pause" min="0" max="600" class="form-control" t-att-value="row.pause" t-att-disabled="!this.props.isOpen" t-on-change="(ev) => row.pause = ev.target.value"/></label>
+                    <b class="o_pay_length"><t t-out="this.length(row)"/><small t-if="this.isNextDay(row)">until the next day</small></b>
+                    <button t-if="this.props.isOpen" type="button" class="btn btn-light" name="remove" title="Remove" aria-label="Remove" t-on-click="() => row.gone = true"><i class="oi" data-icon="delete"/></button>
+                </div>
+                <p t-if="this.isTwice(row)" class="o_pay_point"><i class="oi" data-icon="info" aria-hidden="true"/> <span>The clocks go back this night, so this hour comes twice. The first one counts.</span></p>
+            </div>
+            <p t-foreach="this.state.day.points" t-as="point" t-key="point_index" class="o_pay_point"><i class="oi" data-icon="info" aria-hidden="true"/> <span t-out="point"/></p>
+            <p t-foreach="this.state.day.off" t-as="off" t-key="off_index" class="o_pay_free"><i class="oi" data-icon="event_available" aria-hidden="true"/> <span><t t-out="off.name"/>, <t t-out="this.asClock(off.minutes)"/><t t-if="off.waits">, not approved yet</t></span></p>
+            <p t-if="!this.rows.length" class="text-muted">Nobody clocked in on this day.</p>
+            <button t-if="this.props.isOpen" type="button" class="btn btn-link ps-0" name="add" t-on-click="() => this.add()"><i class="oi" data-icon="add" aria-hidden="true"/> Add hours</button>
+            <p class="o_pay_small"><t t-if="this.props.isOpen">Times in <t t-out="this.props.zone"/>.</t><t t-else="">This pay sheet is approved. Open it again to change hours.</t></p>
+            <t t-set-slot="footer">
+                <button t-if="this.props.isOpen" type="button" class="btn btn-primary" name="save" t-att-disabled="this.state.busy or !this.changed.length" t-on-click="() => this.save()">Save</button>
+                <button type="button" class="btn btn-secondary" name="close" t-on-click="() => this.props.close()">Close</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>
