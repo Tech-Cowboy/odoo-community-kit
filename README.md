@@ -16,6 +16,28 @@ Small, free add-ons for Odoo 20 Community. Each one comes with a video that buil
 | White label | Your own name, logo and colors, set on one page: login page, browser tab, phone app, emails and menus | [docs/white-label.md](docs/white-label.md) |
 | Reviews, papers and expenses | Talks that both sides prepare, papers that everybody reads and signs, and money back for receipts and miles. Staff see only their own | [docs/hr-tools.md](docs/hr-tools.md) |
 
+## Updating
+
+Each page says under **What is new** what has changed. The versions of December 26, 2026 close security gaps and keep dates and shifts from getting lost, so please update if yours are older.
+
+Make a backup first. Get the files again, and copy the packages as you did the first time. If you use the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge), get both folders from the same day:
+
+```bash
+cp -r odoo-community-kit/addons/* odoo-staff-bridge/addons/
+cd odoo-staff-bridge
+```
+
+Then one command updates everything from here that you have installed, and passes over the rest:
+
+```bash
+docker compose exec odoo sh -c 'odoo --db_host=$HOST -r $USER -w $PASSWORD -d staff -u staff_bridge,web_timebar,staff_own,white_label,web_tidy --stop-after-init --http-port 8099'
+docker compose restart odoo
+```
+
+`staff` is the name of your Community database. `staff_bridge` stands for everything that talks to Enterprise, `web_timebar` for the timeline and the week schedule, and `staff_own` for reviews, papers and expenses.
+
+Don't name a single one of those packages there, like `-u bridge_bookings`. Odoo then updates that one and what builds on it, but not what it builds on, and the others run with new code on an old database.
+
 LGPL-3, no warranty. Try it with made-up data before you use it for real. Not approved or endorsed by Odoo.
 
 Made by [Kavalo](https://www.kavalo.ai). If you'd rather not do it yourself, we can build this for you: contact us at [kavalo.ai](https://www.kavalo.ai).
