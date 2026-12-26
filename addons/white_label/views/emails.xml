@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The two frames that Odoo puts around its emails. With the brand in use: a white sheet with your logo above, your line below it. -->
+
+    <template id="mail_logo" name="Your brand: top of an email">
+        <div style="padding: 0 0 16px;">
+            <img t-if="white_label['logo_in_mails']" t-att-src="'/white_label/logo?v=%s' % white_label['version']" t-att-alt="white_label['name']" height="40"
+                t-attf-style="height: 40px; width: auto; border: 0; {{'background: %s; padding: 8px 12px; border-radius: 6px;' % white_label['colors']['strong'] if white_label['logo_is_light'] else ''}}"/>
+            <span t-else="" t-attf-style="font-size: 20px; font-weight: bold; color: {{white_label['colors']['strong']}};" t-out="white_label['name']"/>
+        </div>
+    </template>
+
+    <template id="mail_foot" name="Your brand: bottom of an email">
+        <t t-if="white_label['footer']"><t t-out="white_label['footer']"/><br/></t>
+        <t t-if="white_label['support_url']"><t t-out="white_label['help']"/>: <a t-att-href="white_label['support_url']" t-attf-style="color: {{white_label['colors']['link']}};" t-out="white_label['support']"/></t>
+    </template>
+
+    <template id="mail_notification_layout" inherit_id="mail.mail_notification_layout" priority="1" name="Your brand: emails">
+        <xpath expr="//body" position="attributes">
+            <attribute name="style"/>
+            <attribute name="t-attf-style">font-family:Verdana, Arial,sans-serif; color: #454748;{{' background: #f1f3f5; margin: 0; padding: 24px 8px;' if white_label else ''}}</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='mail.notification_preview']/following-sibling::div[1]" position="attributes">
+            <attribute name="style"/>
+            <attribute name="t-att-style">'max-width: 640px; margin: 0 auto; padding: 24px; box-sizing: border-box; background: #ffffff; border-top: 4px solid %s; border-radius: 6px;' % white_label['colors']['strong'] if white_label else 'max-width: 900px; width: 100%;'</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='mail.notification_preview']/following-sibling::div[1]/div[1]" position="before">
+            <t t-if="white_label" t-call="white_label.mail_logo"/>
+        </xpath>
+        <xpath expr="//span[@id='mail_unfollow']/.." position="attributes">
+            <attribute name="t-if">show_footer and not white_label</attribute>
+        </xpath>
+        <xpath expr="//span[@id='mail_unfollow']/.." position="after">
+            <div t-if="white_label" t-attf-style="color: #555555; font-size: 11px; {{'margin-top: 12px;' if show_footer else 'margin-top: 24px; padding-top: 12px; border-top: 1px solid #cccccc;'}}">
+                <t t-call="white_label.mail_foot"/>
+                <span t-if="show_footer and show_unfollow" id="mail_unfollow">
+                    | <a href="/mail/unfollow" style="text-decoration:none; color:#555555;">Unfollow</a>
+                </span>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="mail_notification_light" inherit_id="mail.mail_notification_light" priority="1" name="Your brand: emails, light frame">
+        <xpath expr="//t[@t-call='mail.notification_preview']/following-sibling::table[1]/tr[1]/td/table" position="attributes">
+            <attribute name="style"/>
+            <attribute name="t-attf-style">padding: 24px; background-color: white; color: #454748; border-collapse:separate;{{' border-top: 4px solid %s; border-radius: 6px;' % white_label['colors']['strong'] if white_label else ''}}</attribute>
+        </xpath>
+        <xpath expr="//img[contains(@t-att-src, 'logo.png')]/.." position="attributes">
+            <attribute name="t-if">company and not company.uses_default_logo and not white_label</attribute>
+        </xpath>
+        <xpath expr="//img[contains(@t-att-src, 'logo.png')]/.." position="after">
+            <td t-if="white_label" valign="middle" align="right"><t t-call="white_label.mail_logo"/></td>
+        </xpath>
+        <xpath expr="//span[@id='mail_unfollow']/../.." position="attributes">
+            <attribute name="t-if">not white_label</attribute>
+        </xpath>
+        <xpath expr="//span[@id='mail_unfollow']/../.." position="after">
+            <tr t-if="white_label"><td align="center" style="min-width: 590px; padding: 12px; font-size: 11px;">
+                <t t-call="white_label.mail_foot"/>
+                <span t-if="show_unfollow" id="mail_unfollow">
+                    | <a href="/mail/unfollow" style="text-decoration:none; color:#555555;">Unfollow</a>
+                </span>
+            </td></tr>
+        </xpath>
+    </template>
+</odoo>

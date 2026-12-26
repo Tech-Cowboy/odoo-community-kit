@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="white_label.BrandColor">
+        <div class="wl_color">
+            <label class="wl_swatch" t-att-style="'background:' + this.color">
+                <input type="color" t-att-value="this.color" t-att-disabled="this.props.readonly" aria-label="Pick a color" t-on-input="this.pick"/>
+            </label>
+            <input class="o_input" type="text" maxlength="7" spellcheck="false" t-att-value="this.color" t-att-readonly="this.props.readonly"
+                aria-label="Color as # and six digits" t-on-change="(ev) => this.save(ev.target)"/>
+        </div>
+    </t>
+
+    <t t-name="white_label.Preview.Icon">
+        <img t-if="this.picture('brand_icon')" class="wl_icon" t-att-src="this.picture('brand_icon')" alt=""/>
+        <span t-else="" class="wl_icon wl_letter" t-out="(this.name.trim()[0] or '?').toUpperCase()"/>
+    </t>
+
+    <t t-name="white_label.Preview.Logo">
+        <img t-if="this.picture('brand_logo')" class="wl_logo" t-att-class="{ wl_light: this.data.brand_logo_is_light }" t-att-src="this.picture('brand_logo')" alt=""/>
+        <strong t-else="" class="wl_logo" t-out="this.name"/>
+    </t>
+
+    <t t-name="white_label.Preview">
+        <div class="wl_preview" t-att-style="this.variables">
+            <h2>Preview</h2>
+            <div class="wl_drawings" aria-hidden="true">
+                <div class="wl_window">
+                    <div class="wl_tab"><t t-call="white_label.Preview.Icon"/><span t-out="this.name"/></div>
+                    <div class="wl_page">
+                        <div class="wl_side" t-att-class="{ wl_photo: this.panelStyle }" t-att-style="this.panelStyle"><p t-out="this.data.brand_login_text or ''"/></div>
+                        <div class="wl_paper">
+                            <t t-call="white_label.Preview.Logo"/>
+                            <i class="wl_box"/><i class="wl_box"/>
+                            <b class="wl_button">Log in</b>
+                            <small t-out="this.data.brand_footer or ''"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="wl_window wl_app">
+                    <div class="wl_bar"><i class="oi" data-icon="apps"/><span>Contacts</span><span class="wl_away">Configuration</span></div>
+                    <div class="wl_paper">
+                        <div><b class="wl_button">New</b> <u>Open the list</u></div>
+                        <div class="wl_line wl_chosen">Selected</div>
+                        <div class="wl_line">Not selected</div>
+                    </div>
+                </div>
+                <div class="wl_phone">
+                    <div><t t-call="white_label.Preview.Icon"/><small t-out="this.shortName"/></div>
+                </div>
+                <div class="wl_mail">
+                    <t t-call="white_label.Preview.Logo"/>
+                    <p>Hello, your order is ready.</p>
+                    <b class="wl_button wl_button_mail">View order</b>
+                    <small><t t-out="this.data.brand_footer or ''"/><br/><t t-if="this.help">Help: <u t-out="this.help"/></t></small>
+                </div>
+            </div>
+            <p t-foreach="this.state.notes" t-as="note" t-key="note" class="wl_note"><i class="oi" data-icon="contrast"/> <t t-out="note"/></p>
+        </div>
+    </t>
+</templates>

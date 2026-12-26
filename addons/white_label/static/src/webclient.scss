@@ -1,0 +1,12 @@
+// An empty screen greets with the icon of the brand. The page brings its address along, only while the brand is in use (views/pages.xml).
+html:has(style.wl_on) .o_view_nocontent .o_nocontent_help {
+    .o_view_nocontent_smiling_face:before,
+    .o_view_nocontent_neutral_face:before {
+        width: 88px;
+        height: 88px;
+        margin-bottom: 24px;
+        border-radius: 22%;
+        background-image: var(--wl-icon);
+        background-size: cover;
+    }
+}

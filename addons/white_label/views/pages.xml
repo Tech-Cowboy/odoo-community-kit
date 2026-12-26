@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Every change asks first if the brand is in use. While it's off, the pages are exactly Odoo's own.
+         Priority 1: before other apps change the same places. -->
+
+    <template id="layout" inherit_id="web.layout" priority="1" name="Your brand: browser tab">
+        <xpath expr="//title" position="attributes">
+            <attribute name="t-out">title or (white_label and white_label['name']) or 'Odoo'</attribute>
+        </xpath>
+        <xpath expr="//link[@rel='shortcut icon']" position="attributes">
+            <attribute name="t-att-href">x_icon or (white_label and '/white_label/favicon.ico?v=%s' % white_label['version']) or '/web/static/img/favicon.ico'</attribute>
+        </xpath>
+    </template>
+
+    <!-- Pages outside of the app, like "page not found". Their logo comes from controllers/main.py. -->
+    <template id="brand_promotion_message" inherit_id="web.brand_promotion_message" priority="1" name="Your brand: footer line of other pages">
+        <xpath expr="//t[@t-out]" position="attributes">
+            <attribute name="t-if">not white_label</attribute>
+        </xpath>
+        <xpath expr="//t[@t-out]" position="after">
+            <span t-elif="white_label['footer']" t-out="white_label['footer']"/>
+        </xpath>
+    </template>
+
+    <!-- The logo. A light logo gets a dark tone of the main color behind it, else it would be white on white. -->
+    <template id="logo" name="Your brand: logo">
+        <img class="wl_logo" t-att-src="'/white_label/logo?v=%s' % white_label['version']" t-att-alt="white_label['name']"
+            t-attf-style="display: block; margin: 0 auto; max-width: 100%; max-height: {{height or 64}}px; width: auto;
+                {{'background: %s; padding: 12px 18px; border-radius: 8px; box-sizing: border-box;' % white_label['colors']['strong'] if white_label['logo_is_light'] else ''}}"/>
+    </template>
+
+    <!-- Login, new password, sign up. Priority 99: after the Website app, which puts its own page around the form. -->
+    <template id="login_layout" inherit_id="web.login_layout" priority="99" name="Your brand: login pages">
+        <xpath expr="t[@t-call]" position="attributes">
+            <attribute name="t-if">not white_label</attribute>
+        </xpath>
+        <xpath expr="t[@t-call]" position="after">
+            <t t-if="white_label" t-call="white_label.login_page"><t t-out="0"/></t>
+        </xpath>
+    </template>
+
+    <template id="login_page" name="Your brand: the page around the login form">
+        <t t-set="colors" t-value="white_label['colors']"/>
+        <t t-call="web.frontend_layout" html_data="{'style': 'height: 100%;'}" body_classname.f="wl_body" no_header="True" no_footer="True" head="head">
+            <div class="wl_login" t-attf-style="--wl-bar: {{colors['bar']}}; --wl-bar-over: {{colors['bar_over']}}; --wl-on-bar: {{colors['on_bar']}}; --wl-link: {{colors['link']}}; --wl-accent: {{colors['accent']}}; --wl-panel: {{colors['panel']}}; --wl-panel-deep: {{colors['panel_deep']}}; --wl-on-panel: {{colors['on_panel']}};">
+                <div t-attf-class="wl_panel #{'wl_photo' if white_label['has_panel_image'] else ''}"
+                    t-att-style="white_label['has_panel_image'] and &quot;background-image: url('/white_label/panel?v=%s')&quot; % white_label['version']">
+                    <p t-if="white_label['login_text']" class="wl_line" t-out="white_label['login_text']"/>
+                </div>
+                <div class="wl_sheet">
+                    <div class="wl_form">
+                        <t t-if="white_label['has_logo']" t-call="white_label.logo" height="96"/>
+                        <p t-else="" class="wl_name" t-out="white_label['name']"/>
+                        <t t-out="0"/>
+                    </div>
+                    <div class="wl_foot">
+                        <span t-if="white_label['footer']" t-out="white_label['footer']"/>
+                        <a t-if="white_label['support_url']" t-att-href="white_label['support_url']"><t t-out="white_label['help']"/>: <t t-out="white_label['support']"/></a>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- What a chat shows when somebody posts the address of the login page -->
+    <template id="login" inherit_id="web.login" priority="1" name="Your brand: link preview">
+        <xpath expr="//t[@t-if='disable_opengraph']" position="attributes">
+            <attribute name="t-if">disable_opengraph and not white_label</attribute>
+        </xpath>
+        <xpath expr="//t[@t-if='disable_opengraph and not white_label']" position="after">
+            <t t-if="white_label">
+                <meta property="og:type" content="website"/>
+                <meta property="og:site_name" t-att-content="white_label['name']"/>
+                <meta property="og:title" t-att-content="white_label['name']"/>
+                <meta property="og:description" t-att-content="white_label['login_text']"/>
+                <meta property="og:image" t-att-content="'%s/white_label/icon/512?v=%s' % (request.httprequest.url_root.rstrip('/'), white_label['version'])"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- The app itself -->
+    <template id="webclient_bootstrap" inherit_id="web.webclient_bootstrap" priority="1" name="Your brand: app">
+        <xpath expr="//meta[@name='theme-color']" position="attributes">
+            <attribute name="content"/>
+            <attribute name="t-att-content">white_label['colors']['bar'] if white_label else '#71639e'</attribute>
+        </xpath>
+        <xpath expr="//link[@rel='apple-touch-icon']" position="attributes">
+            <attribute name="href"/>
+            <attribute name="t-att-href">'/white_label/icon/180?whole=1&amp;v=%s' % white_label['version'] if white_label else '/web/static/img/odoo-icon-ios.png'</attribute>
+        </xpath>
+        <xpath expr="//link[@rel='apple-touch-icon']" position="after">
+            <t t-if="white_label">
+                <meta name="apple-mobile-web-app-title" t-att-content="white_label['name']"/>
+                <style class="wl_on">:root { --wl-icon: url('/white_label/icon/192?v=<t t-out="white_label['version']"/>'); }</style>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="webclient_offline" inherit_id="web.webclient_offline" priority="1" name="Your brand: no connection">
+        <xpath expr="//style" position="after">
+            <style t-if="white_label">
+                .card img { filter: none !important; border-radius: 22%; }
+                .card button { background-color: <t t-out="white_label['colors']['bar']"/> !important; border-color: transparent !important; color: <t t-out="white_label['colors']['on_bar']"/> !important; }
+            </style>
+        </xpath>
+    </template>
+
+    <template id="report_layout" inherit_id="web.report_layout" priority="1" name="Your brand: title of PDF files">
+        <xpath expr="//title/t" position="attributes">
+            <attribute name="t-out">title or (white_label and white_label['name']) or 'Odoo Report'</attribute>
+        </xpath>
+    </template>
+
+    <template id="report_preview_layout" inherit_id="web.report_preview_layout" priority="1" name="Your brand: title of PDF previews">
+        <xpath expr="//title/t" position="attributes">
+            <attribute name="t-out">title or (white_label and white_label['name']) or 'Odoo Report'</attribute>
+        </xpath>
+    </template>
+
+    <template id="discuss_public_channel_template" inherit_id="mail.discuss_public_channel_template" priority="1" name="Your brand: chats with guests">
+        <xpath expr="//title" position="attributes">
+            <attribute name="t-out">title or (white_label and white_label['name']) or 'Odoo'</attribute>
+        </xpath>
+        <xpath expr="//link[@rel='shortcut icon']" position="attributes">
+            <attribute name="t-att-href">x_icon or (white_label and '/white_label/favicon.ico?v=%s' % white_label['version']) or '/web/static/img/favicon.ico'</attribute>
+        </xpath>
+    </template>
+</odoo>

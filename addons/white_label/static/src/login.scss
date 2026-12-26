@@ -1,0 +1,145 @@
+// The login page while the brand is in use: a colored part or a photo, and the form on white next to it. On a phone it's above the form.
+.wl_body {
+    margin: 0;
+}
+
+.wl_login {
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #fff;
+
+    .wl_panel {
+        flex: 1 1 55%;
+        display: flex;
+        align-items: flex-end;
+        padding: clamp(32px, 6vw, 88px);
+        color: var(--wl-on-panel);
+        background: linear-gradient(200deg, var(--wl-panel), var(--wl-panel-deep));
+    }
+    .wl_photo {
+        position: relative;
+        color: #fff;
+        background-color: var(--wl-panel-deep);
+        background-position: center;
+        background-size: cover;
+
+        // A shadow under the text, so that it can be read on any photo
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(#000, .78), rgba(#000, .45) 45%, rgba(#000, .1) 75%);
+        }
+    }
+    .wl_line {
+        position: relative;
+        max-width: 18ch;
+        margin: 0;
+        font-size: clamp(28px, 3.6vw, 52px);
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: -.01em;
+        text-wrap: balance;
+    }
+    .wl_sheet {
+        flex: 1 1 45%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 40px;
+        padding: 40px 24px 24px;
+    }
+    .wl_form {
+        width: 100%;
+        max-width: 340px;
+        margin: auto auto 0;
+
+        form {
+            max-width: none; // the Website app makes it narrower
+        }
+    }
+    .wl_logo {
+        margin-bottom: 36px !important;
+    }
+    .wl_name {
+        margin-bottom: 32px;
+        font-size: 28px;
+        font-weight: 600;
+        text-align: center;
+        color: #1b1f24;
+    }
+    .wl_foot {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: auto 0 0;
+        text-align: center;
+        font-size: 13px;
+        color: #5b646d;
+    }
+
+    .form-control {
+        min-height: 44px;
+        border-radius: 8px;
+
+        &:focus {
+            border-color: var(--wl-link);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--wl-link) 22%, transparent);
+        }
+    }
+    .input-group .form-control {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    .btn-primary {
+        min-height: 46px;
+        border-radius: 8px;
+        border-color: var(--wl-bar) !important; // the customer portal sets its own with force
+        font-weight: 600;
+        color: var(--wl-on-bar) !important;
+        background: var(--wl-bar) !important;
+
+        &:hover, &:focus-visible, &:active {
+            border-color: var(--wl-bar-over) !important;
+            background: var(--wl-bar-over) !important;
+        }
+    }
+    a, .btn-link {
+        color: var(--wl-link) !important;
+    }
+    // The page that asks for the password again has a picture of the company of its own. One logo is enough.
+    .oe_check_identity_form img {
+        display: none;
+    }
+}
+
+@media (max-width: 767px) {
+    .wl_login {
+        flex-direction: column;
+
+        .wl_panel {
+            flex: 0 0 auto;
+            min-height: 168px;
+            padding: 28px 24px 24px;
+        }
+        .wl_photo {
+            min-height: 220px;
+        }
+        .wl_line {
+            max-width: none;
+            font-size: 26px;
+        }
+        .wl_sheet {
+            flex: 1 1 auto;
+            justify-content: flex-start;
+            padding-top: 32px;
+        }
+        .wl_form {
+            margin-top: 0;
+        }
+        .wl_logo {
+            margin-bottom: 24px !important;
+        }
+    }
+}

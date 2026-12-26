@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.white.label</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="priority" eval="1"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Your brand" string="Your brand" name="white_label" logo="/white_label/static/description/icon.png" groups="base.group_system">
+                    <field name="brand_id" invisible="1"/>
+                    <field name="brand_logo_is_light" invisible="1"/>
+                    <div class="wl_settings">
+                        <div class="wl_choices">
+                            <block title="Your brand" name="wl_name_block">
+                                <setting id="wl_in_use" string="Use your own brand" class="col-lg-12" help="Off: everything looks like it did before.">
+                                    <field name="brand_in_use"/>
+                                </setting>
+                                <setting id="wl_name" string="Name of the system" help="In the browser tab, on the login page, on phones and in emails.">
+                                    <field name="brand_name" required="1"/>
+                                </setting>
+                                <setting id="wl_assistant" string="Name of the assistant" help="The robot that writes in chats and in the history of a record.">
+                                    <field name="brand_assistant" placeholder="Your name + Assistant"/>
+                                </setting>
+                                <setting id="wl_logo" string="Logo" help="PNG or JPG. Above the login form and in emails.">
+                                    <field name="brand_logo" widget="image" class="wl_picture wl_picture_wide" options="{'convert_to_webp': False}"/>
+                                </setting>
+                                <setting id="wl_icon" string="Square icon" help="PNG or JPG, best 512 by 512. All icons are made from it. Without one it's the first letter.">
+                                    <field name="brand_icon" widget="image" class="wl_picture" options="{'convert_to_webp': False}"/>
+                                </setting>
+                            </block>
+                            <block title="Colors" name="wl_color_block">
+                                <setting id="wl_main_color" string="Main color" help="Top bar and buttons.">
+                                    <field name="brand_main_color" widget="brand_color"/>
+                                </setting>
+                                <setting id="wl_accent_color" string="Accent color" help="Links, and what is selected.">
+                                    <field name="brand_accent_color" widget="brand_color"/>
+                                </setting>
+                            </block>
+                            <block title="Login page" name="wl_login_block">
+                                <setting id="wl_panel_color" string="Background" help="The colored part next to the form.">
+                                    <field name="brand_panel_color" widget="brand_color"/>
+                                </setting>
+                                <setting id="wl_panel_image" string="Picture" help="If you like, a photo instead of the color.">
+                                    <field name="brand_panel_image" widget="image" class="wl_picture wl_picture_wide" options="{'convert_to_webp': False}"/>
+                                </setting>
+                                <setting id="wl_login_text" class="col-lg-12" string="One line of text" help="Large, on the colored part.">
+                                    <field name="brand_login_text"/>
+                                </setting>
+                            </block>
+                            <block title="Below pages and emails" name="wl_foot_block">
+                                <setting id="wl_footer" string="Footer line" help="Below the login form and below emails.">
+                                    <field name="brand_footer"/>
+                                </setting>
+                                <setting id="wl_support" string="Where people get help" help="An email address, a phone number or a link. It's behind Help in everybody's menu.">
+                                    <field name="brand_support" placeholder="help@yourcompany.example"/>
+                                </setting>
+                            </block>
+                        </div>
+                        <widget name="white_label_preview"/>
+                    </div>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

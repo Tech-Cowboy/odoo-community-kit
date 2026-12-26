@@ -1,0 +1,275 @@
+// Settings > Your brand: what you choose on the left, what it looks like on the right. Below each other where it's narrow.
+.wl_settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+
+    .wl_choices {
+        flex: 1 1 520px;
+        min-width: 0;
+    }
+    .o_widget_white_label_preview {
+        position: sticky;
+        top: 0;
+        flex: 1 1 480px;
+        max-width: 640px;
+        min-width: 0;
+    }
+    // Names and lines are longer than the small boxes of the settings page
+    .o_field_char {
+        width: 100% !important;
+    }
+    .o_field_char .o_input {
+        width: 100%;
+    }
+    .wl_picture img {
+        width: 72px;
+        height: 72px;
+        padding: 4px;
+        border: 1px solid $border-color;
+        border-radius: 8px;
+        object-fit: contain;
+        background: $white;
+    }
+    .wl_picture_wide img {
+        width: 168px;
+    }
+}
+
+.wl_color {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 180px;
+
+    .wl_swatch {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        margin: 0;
+        border: 1px solid rgba($black, .2);
+        border-radius: 8px;
+        cursor: pointer;
+
+        &:focus-within {
+            outline: 2px solid $o-main-link-color;
+            outline-offset: 2px;
+        }
+        input {
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+    }
+}
+
+.wl_preview {
+    padding: 0 $o-horizontal-padding $o-horizontal-padding;
+
+    .wl_drawings {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 16px;
+        user-select: none;
+        font-size: 13px;
+        color: #1b1f24;
+    }
+    .wl_window, .wl_mail {
+        overflow: hidden;
+        border: 1px solid rgba($black, .14);
+        border-radius: 10px;
+        background: $white;
+        box-shadow: 0 1px 3px rgba($black, .08);
+    }
+    .wl_window:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .wl_icon {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        object-fit: contain;
+    }
+    .wl_letter {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--wl-on-bar);
+        background: var(--wl-bar);
+    }
+    .wl_logo {
+        display: block;
+        max-width: 100%;
+        max-height: 44px;
+        margin: 0 auto 6px;
+        object-fit: contain;
+        &.wl_light { // white on white can't be seen
+            padding: 6px 10px;
+            border-radius: 5px;
+            background: var(--wl-strong);
+        }
+    }
+    .wl_button {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 6px;
+        text-align: center;
+        font-weight: 600;
+        color: var(--wl-on-bar);
+        background: var(--wl-bar);
+    }
+    u {
+        color: var(--wl-link);
+        text-decoration: none;
+    }
+
+    .wl_tab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        max-width: 60%;
+        margin: 8px 12px 0;
+        padding: 6px 14px 6px 10px;
+        border-radius: 8px 8px 0 0;
+        background: #eef0f2;
+
+        span:last-child {
+            @include text-truncate();
+        }
+    }
+    .wl_page {
+        display: flex;
+        min-height: 248px;
+        border-top: 6px solid #eef0f2;
+    }
+    .wl_side {
+        position: relative;
+        flex: 1 1 52%;
+        display: flex;
+        align-items: flex-end;
+        padding: 20px;
+        color: var(--wl-on-panel);
+        background: linear-gradient(200deg, var(--wl-panel), var(--wl-panel-deep));
+
+        p {
+            position: relative;
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.2;
+            text-wrap: balance;
+        }
+    }
+    .wl_photo {
+        color: $white;
+        background-position: center;
+        background-size: cover;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(#000, .78), rgba(#000, .45) 45%, rgba(#000, .1) 75%);
+        }
+    }
+    .wl_paper {
+        flex: 1 1 48%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+        padding: 16px 20px;
+
+        small {
+            text-align: center;
+            color: #5b646d;
+        }
+    }
+    .wl_box {
+        height: 26px;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+    }
+
+    .wl_app .wl_paper {
+        padding: 12px;
+    }
+    .wl_bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        font-weight: 600;
+        color: var(--wl-on-bar);
+        background: var(--wl-bar);
+    }
+    .wl_away {
+        font-weight: 400;
+    }
+    .wl_line {
+        padding: 5px 8px;
+        border-left: 3px solid transparent;
+    }
+    .wl_chosen {
+        border-left-color: var(--wl-link);
+        background: var(--wl-soft);
+    }
+
+    .wl_phone {
+        display: grid;
+        place-items: center;
+        width: 116px;
+        min-height: 148px;
+        border: 6px solid #22262b;
+        border-radius: 20px;
+        background: linear-gradient(160deg, #dfe6ea, #b9c6cd);
+
+        div {
+            display: grid;
+            justify-items: center;
+            gap: 6px;
+        }
+        .wl_icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 13px;
+            font-size: 30px;
+        }
+        small {
+            font-weight: 600;
+        }
+    }
+    .wl_mail {
+        grid-column: 1 / -1;
+        padding: 16px 20px;
+        border-top: 4px solid var(--wl-strong);
+
+        .wl_logo {
+            margin: 0 0 10px;
+            max-height: 32px;
+        }
+        p {
+            margin-bottom: 10px;
+        }
+        .wl_button_mail {
+            color: $white;
+            background: var(--wl-strong);
+        }
+        small {
+            display: block;
+            margin-top: 12px;
+            color: #5b646d;
+        }
+    }
+    .wl_note {
+        margin: 12px 0 0;
+        color: $o-gray-700;
+    }
+}
