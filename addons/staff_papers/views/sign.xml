@@ -5,7 +5,7 @@
         <field name="name">staff.paper.sign.form</field>
         <field name="model">staff.paper.sign</field>
         <field name="arch" type="xml">
-            <form string="Paper to sign" class="o_staff_form" create="0" delete="0" disable_autofocus="1">
+            <form string="Paper to sign" class="o_staff_form" js_class="staff_seen_form" create="0" delete="0" disable_autofocus="1">
                 <sheet>
                     <field name="mine" invisible="1"/><field name="state" invisible="1"/><field name="paper_fingerprint" invisible="1"/>
                     <div class="o_staff_head">
@@ -16,6 +16,7 @@
                             <span class="o_full" invisible="state != 'signed'">Signed</span>
                         </div>
                     </div>
+                    <div class="alert alert-danger mt-3 mb-0" role="alert" invisible="not changed">This is not the text that was signed. Somebody has changed it since, past all the rules. Please tell a manager.</div>
                     <div class="o_staff_file" invisible="not file">
                         <field name="file" widget="pdf_viewer" readonly="1"/>
                         <field name="file" id="file_link" readonly="1"/>

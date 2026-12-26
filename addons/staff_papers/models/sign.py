@@ -24,27 +24,37 @@ class StaffPaperSign(models.Model):
     body = fields.Html(related="paper_id.body")
     file = fields.Binary(related="paper_id.file")
     paper_fingerprint = fields.Char(related="paper_id.fingerprint")
+    changed = fields.Boolean(compute="_compute_changed", help="What is here now is not what this person has signed.")
 
     _once = models.Constraint("UNIQUE (paper_id, employee_id)", "Everybody signs a paper once.")
 
     @api.depends("paper_id.display_name")
     def _compute_display_name(self):
         for sign in self:
-            sign.display_name = sign.sudo().paper_id.display_name
+            sign.display_name = sign._stored().paper_id.display_name
 
     @api.depends("state", "has_login")
     def _compute_status(self):
         for sign in self:
             sign.status = _("Signed") if sign.state == "signed" else _("Not signed yet") if sign.has_login else _("Has no login yet")
 
+    @api.depends("state", "fingerprint", "paper_id.fingerprint")
+    def _compute_changed(self):
+        for sign in self:
+            stored = sign._stored()
+            sign.changed = stored.state == "signed" and stored.fingerprint != stored.paper_id.fingerprint
+
     def _missing(self):
         """Who still has to sign. Somebody who left doesn't count any more."""
         return self.filtered(lambda sign: sign.state == "open" and sign.sudo().employee_id.active)
 
+    def _may_change(self):
+        return {"signed_name"}
+
     def write(self, vals):
         """Typing the name is all that anybody can change here, and typing it is not signing yet. The button is. After that nobody changes it,
         code that runs with all rights neither."""
-        if any(sign.state == "signed" for sign in self) or not self.env.su and (set(vals) - {"signed_name"} or not all(sign.mine for sign in self)):
+        if any(sign.state == "signed" for sign in self) or not self.env.su and (set(vals) - self._may_change() or not all(sign.mine for sign in self)):
             raise AccessError(_("Nobody can change a signature."))
         return super().write(vals)
 

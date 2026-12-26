@@ -21,11 +21,11 @@ class StaffDesk(models.AbstractModel):
 
         others = [("employee_id.user_id", "!=", self.env.uid)]
         to_pay = [{
-            "name": person.name, "text": _("%s expenses", len(theirs)) if len(theirs) > 1 else theirs.name, "side": theirs.currency_id[:1].format(sum(theirs.mapped("amount"))),
+            "name": person.name, "text": _("%s expenses", len(theirs)) if len(theirs) > 1 else theirs.name, "side": currency.format(sum(theirs.mapped("amount"))),
             "action": action, "context": {"search_default_employee_id": person.id, "search_default_approved": 1},
-            "button": _("Paid back"), "confirm": _("Did %(who)s get %(amount)s back?", who=person.name, amount=theirs.currency_id[:1].format(sum(theirs.mapped("amount")))),
-            "model": "staff.cost", "method": "action_paid", "ids": theirs.ids,
-        } for person, theirs in costs.search([*others, ("state", "=", "approved")]).grouped("employee_id").items()]
+            "button": _("Paid back"), "confirm": _("Did %(who)s get %(amount)s back?", who=person.name, amount=currency.format(sum(theirs.mapped("amount")))),
+            "model": "staff.cost", "method": "action_paid", "ids": theirs.ids, "seen": {"seen_times_sent": {str(cost.id): cost.times_sent for cost in theirs}},
+        } for (person, currency), theirs in costs.search([*others, ("state", "=", "approved")]).grouped(lambda cost: (cost.employee_id, cost.currency_id)).items()]
         return parts + [
             {"order": 130, "name": _("Expenses to approve"), "icon": "receipt_long", "lines": [{
                 "name": cost.employee_id.name, "text": f"{cost.name}, {format_date(self.env, cost.date, date_format='MMM d')}", "side": money(cost), "action": action, "id": cost.id,

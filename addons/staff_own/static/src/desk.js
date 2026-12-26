@@ -49,7 +49,7 @@ export class StaffDesk extends Component {
         }
         this.state.busy = true;
         try {
-            const next = await this.orm.call(line.model, line.method, [line.ids]);
+            const next = await this.orm.call(line.model, line.method, [line.ids], line.seen ? { context: line.seen } : {});
             if (next?.type) {
                 await this.action.doAction(next);
             }

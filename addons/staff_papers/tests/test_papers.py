@@ -145,6 +145,56 @@ class TestPapers(StaffCase):
         self.assertEqual((own.status_code, own.content), (200, self.paper.file.content))
         self.assertEqual(self.file("Lena", f"/web/content/staff.paper.sign/{sign.id}/file").status_code, 404)
 
+    def test_typing_does_not_open_other_papers(self):
+        """The form may send any number of a paper along. The answer is still only about the one they were asked to sign."""
+        self.by("Dana", self.paper).action_ask()
+        warning = self.by("Dana", self.env["staff.paper"]).create({"name": "SECRET title", "body": "<p>SECRET text</p>", "file": pdf("SECRET file")})
+        warning.write({"who": "some", "employee_ids": [(6, 0, self.people["Lena"].ids)]})
+        warning.action_ask()
+        sign, shown = self.sign_of("Owen"), ("name", "body", "file", "version", "paper_fingerprint", "display_name")
+        for values in ({"paper_id": warning.id}, {"paper_id": {"id": warning.id}}, {"paper_id": warning.id, "signed_name": "x"}, {"employee_id": self.people["Lena"].id}):
+            answer = self.typed("Owen", sign, values, *shown)
+            self.assertNotIn("SECRET", answer)
+            self.assertNotIn(warning.fingerprint, answer)
+        self.assertIn("Owen Test", self.typed("Owen", sign, {"signed_name": "Owen Test"}, "signed_name"))  # what they may type still arrives
+
+    def test_no_other_file_takes_the_place_of_a_signed_one(self):
+        theirs = self.by("Dana", self.env["ir.attachment"]).create({"name": "old.pdf", "raw": pdf("SWAPPED")["content"]})  # older than the one of the paper
+        paper = self.by("Dana", self.env["staff.paper"]).create({"name": "Alarm", "file": pdf("the real one")})
+        paper.action_ask()
+        self.sign("Owen", paper=paper)
+        near = self.by("Dana", self.env["ir.attachment"]).create({"name": "near.pdf", "raw": pdf("SWAPPED")["content"], "res_model": "staff.paper", "res_id": paper.id})
+        for who in ("Dana", "Alex", "Owen"):
+            for file, values in ((theirs, {"res_model": "staff.paper", "res_id": paper.id, "res_field": "file"}), (near, {"res_field": "file"})):
+                with self.assertRaises(NO):
+                    self.by(who, file).write(values)
+        with self.assertRaises(JsonRpcException):
+            self.rpc("Dana", theirs, "write", {"res_model": "staff.paper", "res_id": paper.id, "res_field": "file"})
+        self.assertIn(b"the real one", self.file("Owen", f"/web/content/staff.paper.sign/{self.sign_of('Owen', paper).id}/file").content)
+        self.by("Dana", theirs).write({"res_model": "staff.paper", "res_id": paper.id})  # next to it, not in its place
+
+    def test_who_signed_sees_that_it_was_changed(self):
+        self.by("Dana", self.paper).action_ask()
+        self.sign("Owen")
+        self.assertFalse(self.by("Owen", self.sign_of("Owen")).changed)
+        self.env.cr.execute("UPDATE staff_paper SET body = '<p>Something else</p>' WHERE id = %s", [self.paper.id])
+        self.assertTrue(self.by("Owen", self.sign_of("Owen")).changed)
+        self.assertFalse(self.by("Lena", self.sign_of("Lena")).changed)  # nothing signed yet
+
+    def test_pictures_are_a_part_of_the_text_or_not_there(self):
+        """One from another address could be another one tomorrow, with the same fingerprint."""
+        elsewhere = ("<p><img src='https://example.com/a.png'></p>", "<p><img src='/web/image/1'></p>", "<p style='background-image: url(https://example.com/a.png)'>x</p>")
+        inside = "<p>Look <img src='data:image/png;base64,iVBORw0KGgo='></p>"
+        for body in elsewhere:
+            paper = self.by("Dana", self.env["staff.paper"]).create({"name": "Map", "body": body})  # a draft keeps it, nothing is lost
+            if "http" in str(paper.body) or "/web" in str(paper.body):
+                with self.assertRaises(NO):
+                    paper.action_ask()
+            paper.body = inside
+            paper.action_ask()
+            with self.assertRaises(NO):  # nor after they were asked
+                paper.body = elsewhere[0]
+
     def test_messages_are_for_their_reader_only(self):
         self.by("Dana", self.paper).action_ask()
         message = self.env["mail.message"].search([("model", "=", "staff.paper.sign"), ("res_id", "=", self.sign_of("Owen").id)])

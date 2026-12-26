@@ -1,3 +1,6 @@
+import base64
+import re
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import HttpCase, JsonRpcException, new_test_user
 from odoo.tools import mute_logger
@@ -42,6 +45,18 @@ class StaffCase(HttpCase):
         self.env.flush_all()
         self.authenticate(self.users[who].login, self.users[who].login)
         return self.url_open(url)
+
+    def typed(self, who, record, values, *shown, **more):
+        """What the form gets back when somebody sends these values along, whether they may change them or not. As one text, files as well."""
+        self.env.flush_all()
+        asked = [self.rpc(who, record, "onchange", *([] if record else [[]]), dict(values), names, {name: {} for name in shown} | more) for names in (list(values), [])]
+        found = str(asked)
+        for piece in re.findall(r"[A-Za-z0-9+/=]{16,}", found):
+            try:
+                found += base64.b64decode(piece).decode("latin1")
+            except ValueError:
+                pass
+        return found
 
     def assertHidden(self, who, records, field):
         """Nothing about these records gets out to somebody who knows their numbers."""

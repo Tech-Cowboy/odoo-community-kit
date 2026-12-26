@@ -57,6 +57,60 @@ class TestReviews(StaffCase):
         self.by("Owen", self.review).action_send()
         self.assertEqual([self.by("Dana", self.review).answer_1, self.review.answer_2], ["The tomatoes", "More plants"])
 
+    def test_answers_that_are_not_sent_stay_theirs(self):
+        """Also when the manager goes on without them, and when the review is done."""
+        self.by("Dana", self.review).action_ask()
+        self.by("Owen", self.review).write({"answer_1": "Not sure I want to stay"})
+        self.by("Dana", self.review).action_skip()
+        for step in ("ready", "done"):
+            for who in ("Dana", "Alex"):
+                self.assertEqual((self.by(who, self.review).state, self.by(who, self.review).answer_1), (step, False))
+                self.assertFalse(self.rpc(who, self.review, "web_read", specification={"answer_1": {}})[0]["answer_1"])
+            self.assertEqual(self.by("Owen", self.review).answer_1, "Not sure I want to stay")
+            if step == "ready":
+                self.by("Dana", self.review).action_done()
+        with self.assertRaises(NO):  # it is over
+            self.by("Owen", self.review).action_send()
+
+    def test_answers_can_come_late(self):
+        """The manager went on while they were still writing. Nothing they type is lost, and they can send it."""
+        self.by("Dana", self.review).action_ask()
+        self.by("Dana", self.review).action_skip()
+        self.by("Owen", self.review).write({"answer_1": "The tomatoes"})
+        self.by("Owen", self.review).action_send()
+        self.assertEqual((self.by("Dana", self.review).state, self.by("Dana", self.review).answer_1), ("ready", "The tomatoes"))
+        self.assertEqual(self.written_to(self.review), ["Owen Test", "Dana Test"])
+        for act in (lambda mine: mine.write({"answer_1": "Something else"}), lambda mine: mine.action_send()):
+            with self.assertRaises(NO):  # what is sent is sent
+                act(self.by("Owen", self.review))
+
+    def test_typing_does_not_show_what_is_not_theirs(self):
+        """The form may say that it is done, sent, or about somebody else. What counts is what is saved."""
+        part, words = ("goes_well", "work_on", "private_note"), ("answer_1", "answer_2")
+        self.by("Dana", self.review).action_ask()
+        self.by("Owen", self.review).write({"answer_1": "The tomatoes"})
+        own = self.by("Alex", self.env["staff.review"]).create({"employee_id": self.people["Dana"].id, "goes_well": "A lot", "private_note": "Raise in May"})
+        self.by("Alex", own).action_ask()
+        lena = self.people["Lena"].id
+        for values in ({"state": "done"}, {"mine": False}, {"employee_id": lena}, {"state": "done", "answer_1": "x"}):
+            answer = self.typed("Owen", self.review, values, *part)
+            self.assertFalse([word for word in ("Careful", "earlier", "lead the team") if word in answer], values)
+        for values in ({"employee_id": lena}, {"mine": False}, {"state": "done"}, {"employee_id": lena, "answer_1": "x"}):
+            answer = self.typed("Dana", own, values, *part)
+            self.assertFalse([word for word in ("A lot", "Raise") if word in answer], values)
+        for values in ({"state": "ready"}, {"sent": True}, {"mine": True}, {"employee_id": self.people["Dana"].id}, {"state": "done", "sent": True, "goes_well": "x"}):
+            self.assertNotIn("tomatoes", self.typed("Dana", self.review, values, *words), values)
+        goals = self.env["staff.review.goal"]  # a new goal brings the whole review along
+        for review, values, hidden in ((own, {"employee_id": lena, "mine": False}, "Raise"), (self.review, {"state": "ready", "sent": True}, "tomatoes")):
+            answer = self.typed("Dana", goals, {"review_id": {"id": review.id, **values}}, review_id={"fields": {name: {} for name in (*part, *words)}})
+            self.assertNotIn(hidden, answer)
+        self.assertIn("2030-01-01", self.typed("Dana", self.review, {"date": "2030-01-01"}, "date"))  # what they may type still arrives
+
+    def test_what_is_typed_stays_when_another_person_is_chosen(self):
+        answer = self.rpc("Dana", self.review, "onchange", {"goes_well": "Typed just now", "employee_id": self.people["Lena"].id}, ["employee_id"], {"goes_well": {}, "display_name": {}})
+        self.assertIn("Lena", answer["value"]["display_name"])
+        self.assertNotIn("goes_well", answer["value"])  # the page keeps what is there
+
     def test_writing_one_thing_leaves_the_others(self):
         self.by("Dana", self.review).write({"work_on": "Ask much earlier"})
         dana = self.by("Dana", self.review)
@@ -138,6 +192,39 @@ class TestReviews(StaffCase):
             self.assertEqual(self.by(who, own).goes_well, "A lot")
             self.assertFalse(self.by(who, own).private_note)
 
+    def test_nobody_gets_into_their_own_review_from_the_side(self):
+        own = self.by("Alex", self.env["staff.review"]).create({"employee_id": self.people["Dana"].id, "goes_well": "A lot"})
+        self.by("Alex", own).action_ask()
+        for values in ({"review_id": own.id}, {"review_id": own.id, "name": "Dana gets a raise"}):
+            with self.assertRaises(NO):  # a goal of somebody else becomes one of hers
+                self.by("Dana", self.review.goal_ids).write(values)
+        with self.assertRaises(JsonRpcException):
+            self.rpc("Dana", self.review.goal_ids, "write", {"review_id": own.id})
+        with self.assertRaises(NO):  # praise that was written about Owen
+            self.by("Dana", self.review).write({"employee_id": self.people["Dana"].id, "reviewer_id": self.users["Alex"].id})
+        self.assertEqual((self.review.employee_id, self.review.goal_ids.review_id), (self.people["Owen"], self.review))
+        away = self.env["hr.employee"].create({"name": "Nick Test", "company_id": self.env["res.company"].create({"name": "Somewhere else"}).id})
+        with self.assertRaises(NO):  # nor to somebody they couldn't plan one for
+            self.by("Dana", self.review).write({"employee_id": away.id})
+        self.by("Dana", self.review).write({"employee_id": self.people["Lena"].id})  # while it is planned, it can still be somebody else's
+
+    def test_what_they_have_read_does_not_change_or_go_away(self):
+        self.answer()
+        self.by("Dana", self.review).action_done()
+        goal = self.by("Dana", self.review.goal_ids)
+        for act in (lambda: goal.write({"name": "Work every Sunday"}), lambda: goal.write({"due": "2030-01-01"}), lambda: goal.unlink(),
+                    lambda: self.by("Dana", self.env["staff.review.goal"]).create({"review_id": self.review.id, "name": "Work every Sunday"}),
+                    lambda: self.by("Dana", self.review).write({"goal_ids": [(1, goal.id, {"name": "Work every Sunday"})]}), lambda: self.by("Dana", self.review).unlink()):
+            with self.assertRaises(NO):
+                act()
+        self.by("Dana", self.review).write({"goal_ids": [(1, goal.id, {"reached": True})]})
+        before = self.written_to(self.review)
+        self.by("Dana", self.review).action_open_again()
+        self.assertEqual(self.written_to(self.review)[len(before):], ["Owen Test"])  # who could read it hears that it is open again
+        self.by("Dana", self.review.goal_ids).write({"name": "Learn ordering"})
+        self.by("Dana", self.review).action_done()
+        self.assertEqual(self.by("Owen", self.review).goal_ids.name, "Learn ordering")
+
     def test_everybody_writes_only_their_part(self):
         self.by("Dana", self.review).action_ask()
         for values in ({"state": "done"}, {"goes_well": "Everything"}, {"date": "2030-01-01"}, {"question_1": "?"}, {"goal_ids": [(0, 0, {"name": "x"})]}):
@@ -201,9 +288,24 @@ class TestReviews(StaffCase):
         self.by("Dana", self.review).action_ask()
         self.assertIn("Montag", self.env["mail.message"].search([("model", "=", "staff.review"), ("res_id", "=", self.review.id)]).subject)
 
+    def test_when_the_manager_has_left_the_others_take_over(self):
+        def talks(who):
+            return [line["id"] for part in self.by(who, self.env["staff.desk"]).load()["parts"] if part["order"] == 110 for line in part["lines"]]
+
+        self.by("Dana", self.review).action_ask()
+        self.by("Owen", self.review).write({"answer_1": "The tomatoes"})
+        self.assertNotIn(self.review.id, talks("Alex"))
+        self.users["Dana"].active = False
+        self.assertIn(self.review.id, talks("Alex"))
+        before = self.written_to(self.review)
+        self.by("Owen", self.review).action_send()
+        self.assertIn("Alex Test", "".join(self.written_to(self.review)[len(before):]))
+        self.assertNotIn("Dana Test", "".join(self.written_to(self.review)[len(before):]))
+
     def test_somebody_without_a_login_can_be_talked_to_as_well(self):
         review = self.by("Dana", self.env["staff.review"]).create({"employee_id": self.people["Theo"].id, "goes_well": "Fast"})
         self.by("Dana", review).action_ask()
+        self.assertEqual(self.by("Dana", review).status, "Has no login")  # and not "Waiting for answers"
         self.by("Dana", review).action_remind()
         self.by("Dana", review).action_skip()
         self.by("Dana", review).action_done()

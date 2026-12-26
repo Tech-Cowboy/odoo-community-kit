@@ -16,7 +16,8 @@ class StaffDesk(models.AbstractModel):
         """A list of {"order": place on the page (from 100 on: for managers), "name", "icon", "lines": [{
             "name", "text", "side": in bold on the right, "late": True for the ones to look at first,
             "action" and "id" (or "context", for a list): what a press on the line opens,
-            "button", "model", "method", "ids": a button that does something right here, after the question in "confirm" if there is one}]}"""
+            "button", "model", "method", "ids": a button that does something right here, after the question in "confirm" if there is one,
+            "seen": what goes along with it, so that the method can tell whether something was changed since}]}"""
         return []
 
     @api.model

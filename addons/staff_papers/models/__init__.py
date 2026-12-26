@@ -1,1 +1,1 @@
-from . import paper, sign, desk
+from . import paper, pictures, sign, desk

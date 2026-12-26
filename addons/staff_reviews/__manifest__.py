@@ -1,6 +1,6 @@
 {
     "name": "Staff Reviews",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "Talks with your people: prepared by both sides, written down, with goals and dates",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

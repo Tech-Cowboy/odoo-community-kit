@@ -13,6 +13,7 @@ from odoo.addons.staff_own.models.own import MANAGERS
 
 QUESTIONS = ("question_1", "question_2", "question_3")
 ANSWERS = ("answer_1", "answer_2", "answer_3")
+WRITTEN = (*ANSWERS, "goes_well", "work_on", "private_note")
 
 
 def keep(name):
@@ -34,6 +35,7 @@ class StaffReview(models.Model):
     state = fields.Selection([("planned", "Planned"), ("asked", "Asked to prepare"), ("ready", "Ready to talk"), ("done", "Done")],
                              default="planned", required=True, readonly=True, copy=False)
     status = fields.Char(compute="_compute_status", help="The state in plain words, as it looks from the reader's side.")
+    sent = fields.Boolean("Answers sent", readonly=True, copy=False, help="Only then managers can read them, whatever the state is.")
 
     # Copied from the settings when somebody is asked, so that old answers keep the questions they belong to.
     question_1 = fields.Char(readonly=True, copy=False)
@@ -61,18 +63,21 @@ class StaffReview(models.Model):
         for review in self:
             review.display_name = ", ".join(filter(None, [review.employee_id.name, format_date(self.env, review.date, date_format="MMM d, y")]))
 
-    @api.depends("state", "mine")
+    @api.depends("state", "mine", "has_login")
     @api.depends_context("uid")
     def _compute_status(self):
         words = {"planned": _("Planned"), "asked": _("Waiting for answers"), "ready": _("Ready to talk"), "done": _("Done")}
         for review in self:
-            review.status = _("Your turn") if review.mine and review.state == "asked" else words[review.state]
+            asked = _("Your turn") if review.mine else words["asked"] if review.has_login else _("Has no login")
+            review.status = asked if review.state == "asked" else words[review.state]
 
-    @api.depends("state", "mine", "stored_answer_1", "stored_answer_2", "stored_answer_3")
+    # Who may see it, and what there is to see, both come from what is saved: see staff.own.
+    @api.depends("sent", "mine", "stored_answer_1", "stored_answer_2", "stored_answer_3")
     @api.depends_context("uid")
     def _compute_answers(self):
         for review in self:
-            may, stored = self.env.su or review.mine or review.state in ("ready", "done"), review.sudo()
+            stored = review._stored()
+            may = self.env.su or stored.mine or stored.sent
             for answer in ANSWERS:
                 review[answer] = may and stored[f"stored_{answer}"]
 
@@ -80,8 +85,9 @@ class StaffReview(models.Model):
     @api.depends_context("uid")
     def _compute_manager_part(self):
         for review in self:
-            manager, stored = self.env.su or self._is_manager() and not review.mine, review.sudo()
-            done = manager or review.state == "done"
+            stored = review._stored()
+            manager = self.env.su or self._is_manager() and not stored.mine
+            done = manager or stored.state == "done"
             review.goes_well, review.work_on = done and stored.stored_goes_well, done and stored.stored_work_on
             review.private_note = manager and stored.stored_private_note
 
@@ -98,15 +104,27 @@ class StaffReview(models.Model):
     def create(self, vals_list):
         if not self.env.su and {vals.get("employee_id") for vals in vals_list} & set(self.env.user.sudo().employee_ids.ids):
             raise AccessError(_("Somebody else has to plan your own review."))
-        new = {"state": "planned", **dict.fromkeys((*QUESTIONS, *ANSWERS), False)}  # nobody answers for somebody else, whatever was sent along
+        new = {"state": "planned", **dict.fromkeys(("sent", *QUESTIONS, *ANSWERS), False)}  # nobody answers for somebody else, whatever was sent along
         return super().create([{**vals, **new} for vals in vals_list])
+
+    def _may_change(self):
+        if self.mine:
+            return set(ANSWERS)
+        return super()._may_change() - {"state", "sent", *QUESTIONS, *ANSWERS} - ({"employee_id"} if self.state != "planned" else set())
+
+    def onchange(self, values, field_names, fields_spec):
+        """What somebody has typed and not saved yet stays, also when they choose another person or day after it."""
+        answer = super().onchange(values, field_names, fields_spec)
+        if self and field_names:
+            answer["value"] = {name: value for name, value in answer.get("value", {}).items() if name not in WRITTEN}
+        return answer
 
     def write(self, vals):
         """ir.access.csv says which reviews somebody may change, this says which part of them."""
         names = set(vals)
         if self.env.su:
             return super().write(vals)
-        if names & {"state", *QUESTIONS}:
+        if names & {"state", "sent", *QUESTIONS}:
             raise AccessError(_("Use the buttons for that."))
         for review in self:
             if review.mine and names - set(ANSWERS):
@@ -117,7 +135,17 @@ class StaffReview(models.Model):
                 raise UserError(_("Plan a new review instead of giving this one to somebody else."))
             if review.state == "done" and names - {"goal_ids", "private_note"}:
                 raise UserError(_("This review is done. Open it again to change it."))
-        return super().write(vals)
+        done = super().write(vals)
+        if "employee_id" in names:  # Odoo looks before the change who may make it. Here it matters whose it is afterwards.
+            if any(review.mine for review in self):
+                raise AccessError(_("Somebody else has to plan your own review."))
+            self.check_access("write")
+        return done
+
+    @api.ondelete(at_uninstall=False)
+    def _keep_done(self):
+        if any(review.state == "done" for review in self):
+            raise UserError(_("This review is done, and the person it is about can read it. So it is kept."))
 
     # ------------------------------------------------------------ the buttons
     def action_ask(self):
@@ -129,17 +157,18 @@ class StaffReview(models.Model):
             review._tell(person.user_id, "_say_asked")
 
     def action_send(self):
-        """The person is done with the answers."""
+        """The person is done with the answers. Better late than never: also after the manager went on without them."""
         for review in self:
-            if not review.mine or review.state != "asked":
+            if not review.mine or review.sent or review.state not in ("asked", "ready"):
                 raise UserError(_("These answers can't be sent any more."))
             if not any(review[answer] for answer in ANSWERS):
                 raise UserError(_("Please answer at least one of the questions first."))
-            review.sudo().state = "ready"
-            review._tell(review.reviewer_id, "_say_answered")
+            review.sudo().write({"state": "ready", "sent": True})
+            lead, managers = review.sudo().reviewer_id, review._managers()
+            review._tell(lead if lead in managers else managers, "_say_answered")  # somebody has to take over from a manager who left
 
     def action_skip(self):
-        """Some people would rather talk than write."""
+        """Some people would rather talk than write. What they have written and not sent stays theirs."""
         self._only_managers()
         self.filtered(lambda one: one.state in ("planned", "asked")).sudo().state = "ready"
 
@@ -153,7 +182,9 @@ class StaffReview(models.Model):
 
     def action_open_again(self):
         self._only_managers()
-        self.filtered(lambda one: one.state == "done").sudo().state = "ready"
+        for review in self.filtered(lambda one: one.state == "done"):
+            review.sudo().state = "ready"
+            review._tell(review.sudo().employee_id.user_id, "_say_opened")
 
     def action_remind(self):
         self._only_managers()
@@ -171,6 +202,10 @@ class StaffReview(models.Model):
     def _say_answered(self):
         return (_("%s is ready to talk", self.employee_id.name),
                 _("%(who)s has answered the questions for your talk on %(day)s.", who=self.employee_id.name, day=self._day()), _("Read the answers"))
+
+    def _say_opened(self):
+        return (_("Your review is being changed"),
+                _("%s has opened your review again. Until it is done, you can't read what was written down. You get a message then.", self.env.user.name), _("Open it"))
 
     def _say_done(self):
         return _("Your review is done"), _("You can now read what was written down after your talk, and the goals for the time ahead."), _("Read it")

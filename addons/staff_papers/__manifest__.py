@@ -1,6 +1,6 @@
 {
     "name": "Staff Papers",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "Papers that everybody reads and signs with their name, and who is still missing",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

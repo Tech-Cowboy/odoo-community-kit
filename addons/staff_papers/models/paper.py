@@ -38,7 +38,7 @@ class StaffPaper(models.Model):
     @api.depends("sign_ids.state", "sign_ids.employee_id.active")
     def _compute_counts(self):
         for paper in self:
-            signs = paper.sudo().sign_ids
+            signs = paper._origin.sudo().sign_ids
             paper.signed = len(signs.filtered(lambda sign: sign.state == "signed"))
             paper.missing = len(signs._missing())
             paper.asked = paper.signed + paper.missing
@@ -46,7 +46,7 @@ class StaffPaper(models.Model):
     @api.depends("who", "employee_ids", "sign_ids.employee_id")
     def _compute_not_asked(self):
         for paper in self:
-            paper.not_asked = len(paper._people() - paper.sudo().sign_ids.employee_id) if paper.active else 0
+            paper.not_asked = len(paper._people() - paper._origin.sudo().sign_ids.employee_id) if paper.active else 0
 
     @api.depends("name", "version", "body", "file")
     def _compute_fingerprint(self):
@@ -57,7 +57,7 @@ class StaffPaper(models.Model):
     @api.depends("fingerprint", "sign_ids.fingerprint")
     def _compute_changed(self):
         for paper in self:
-            paper.changed = any(sign.fingerprint != paper.fingerprint for sign in paper.sudo().sign_ids if sign.state == "signed")
+            paper.changed = any(sign.fingerprint != paper.fingerprint for sign in paper._origin.sudo().sign_ids if sign.state == "signed")
 
     @api.depends("name", "version")
     def _compute_display_name(self):

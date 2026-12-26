@@ -3,6 +3,8 @@ from datetime import timedelta
 from odoo import _, api, fields, models
 from odoo.tools import format_date
 
+from odoo.addons.staff_own.models.own import MANAGERS
+
 
 class StaffDesk(models.AbstractModel):
     _inherit = "staff.desk"
@@ -36,8 +38,9 @@ class StaffDesk(models.AbstractModel):
             button = {"button": remind, "model": "staff.review", "method": "action_remind", "ids": review.ids}
             return {**line, **(button if review.state == "asked" and review.has_login else {})}
 
-        mine = [("reviewer_id", "=", me), ("employee_id.user_id", "!=", me)]
-        soon = goals.search([("review_id.reviewer_id", "=", me), ("review_id.state", "=", "done"), ("reached", "=", False), ("due", "<=", today + timedelta(days=7))])
+        others = [user for user in self.env.ref(MANAGERS).sudo().all_user_ids.filtered("active").ids if user != me]
+        mine = [("reviewer_id", "not in", others), ("employee_id.user_id", "!=", me)]  # also those of a manager who left: somebody has to take over
+        soon = goals.search([("review_id.reviewer_id", "not in", others), ("review_id.state", "=", "done"), ("reached", "=", False), ("due", "<=", today + timedelta(days=7))])
         return parts + [
             {"order": 110, "name": _("Talks with your team"), "icon": "forum", "lines": [talk(review) for review in reviews.search([*mine, ("state", "!=", "done")], order="date, id")]},
             {"order": 115, "name": _("Goals to look at"), "icon": "flag", "lines": [{

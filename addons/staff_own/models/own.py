@@ -8,7 +8,11 @@ class StaffOwn(models.AbstractModel):
     """A record that belongs to one person. That person and the managers may see it, nobody else.
 
     Who may read and change what is in security/ir.access.csv of each package, so that it holds everywhere: on the screen, in exports,
-    for attachments and over the API. The code only adds what a line in that file can't say, like "only these fields"."""
+    for attachments and over the API. The code only adds what a line in that file can't say, like "only these fields".
+
+    While somebody types, the browser sends the whole form, and Odoo computes with it. Nobody has checked these values: whoever knows how can
+    send any number and any state along. So two things hold for everything that is looked up with all rights here. It is looked up from
+    _stored() and never from the form, and onchange() only lets through what this person could save as well."""
     _name = "staff.own"
     _description = "About one person"
 
@@ -21,12 +25,30 @@ class StaffOwn(models.AbstractModel):
     @api.depends_context("uid")
     def _compute_mine(self):
         for one in self:
-            one.mine = one.sudo().employee_id.user_id == self.env.user
+            one.mine = (one._stored() or one.sudo()).employee_id.user_id == self.env.user
 
     @api.depends("employee_id")
     def _compute_has_login(self):
         for one in self:
-            one.has_login = bool(one.sudo().employee_id.user_id.active)
+            one.has_login = bool((one._stored() or one.sudo()).employee_id.user_id.active)
+
+    # ------------------------------------------------------------ what is typed is not a fact yet
+    def _stored(self):
+        """This record as it is saved, with all rights, whatever the form says about it. Something new has nothing saved yet, and is empty."""
+        return self._origin.sudo()
+
+    def _may_change(self):
+        """The names of the fields that whoever asks may change in this record. Each package says that, for write() and for the form."""
+        return set(self._fields)
+
+    def onchange(self, values, field_names, fields_spec):
+        if self and not self.env.su:
+            may = self._may_change()
+            typed = [name for name in field_names if name in may]
+            if field_names and not typed:
+                return {"value": {}}
+            values, field_names = {name: value for name, value in values.items() if name in may}, typed
+        return super().onchange(values, field_names, fields_spec)
 
     # ------------------------------------------------------------ who does it
     @api.model
@@ -41,10 +63,15 @@ class StaffOwn(models.AbstractModel):
         if any(one.mine for one in self):
             raise AccessError(_("This one is about you. Somebody else has to do that."))
 
-    @api.model
     def _managers(self):
-        """Everybody who is told that something waits, except whoever is doing it."""
-        return self.env.ref(MANAGERS).sudo().all_user_ids.filtered(lambda user: user.active and self.env.company in user.company_ids) - self.env.user
+        """Everybody who is told that something waits, except whoever is doing it. The managers of the company that the person works for:
+        whoever presses the button may have another one on the screen."""
+        company = self.sudo().employee_id.company_id or self.env.company
+        return self.env.ref(MANAGERS).sudo().all_user_ids.filtered(lambda user: user.active and company <= user.company_ids) - self.env.user
+
+    def _get_redirect_suggested_company(self):
+        """So that the button in a message opens it, also for a manager who has another company on the screen."""
+        return self.sudo().employee_id.company_id
 
     # ------------------------------------------------------------ messages
     def _tell(self, users, say):
@@ -52,7 +79,7 @@ class StaffOwn(models.AbstractModel):
         `say` is the name of the method that writes it: it returns subject, text and button, in the language of whoever reads it."""
         self.ensure_one()
         for user in users.sudo().filtered("active") - self.env.user:
-            mine = self.with_context(lang=user.lang)
+            mine = self.with_company(self.sudo().employee_id.company_id).with_context(lang=user.lang)
             subject, text, button = getattr(mine, say)()
             url = f"{self.get_base_url()}/mail/view?model={self._name}&res_id={self.id}"
             mine.env["mail.thread"].sudo().message_notify(

@@ -71,7 +71,7 @@ You get six people, seven reviews, three papers and nine expenses. To look at it
 **Settings > Employees**, at the bottom:
 
 1. **Questions before a talk:** change them to what fits you. Leave one empty to ask fewer. Whoever has been asked already keeps the old ones.
-2. **Driving one's own car:** what you pay for each mile or kilometer. It is empty at first, because the official number changes. For the United States, the IRS has [the standard mileage rates](https://www.irs.gov/tax-professionals/standard-mileage-rates). Elsewhere, ask your tax office. An expense keeps the rate that was set when it was written down.
+2. **Driving one's own car:** what you pay for each mile or kilometer. It is empty at first, because the official number changes. For the United States, the IRS has [the standard mileage rates](https://www.irs.gov/tax-professionals/standard-mileage-rates). Elsewhere, ask your tax office. An expense keeps the rate that was set when it was written down. If there was none yet, it gets the one that is set when it is sent, and miles are turned into kilometers if you chose those in the meantime.
 
 **A manager is** everybody who may manage employees. **Settings > Users & Companies > Users**, open the person, and under **Employees** choose **Officer: Manage all employees** or **Administrator**.
 
@@ -87,7 +87,7 @@ For everybody:
 
 | To do this | Do that |
 |---|---|
-| Prepare a talk | Open it under **Questions before a talk**, answer what you like, and press **Send my answers** |
+| Prepare a talk | Open it under **Questions before a talk**, answer what you like, and press **Send my answers**. Until then, only you can read them. |
 | Sign a paper | Open it, read it, type your full name below it, and press **Sign** |
 | Get money back | **I spent money**: what for, how much, **Photo of the receipt**, **Send it** |
 | Get miles paid | **I spent money**, then **I drove my own car**, and how far |
@@ -98,13 +98,15 @@ For managers:
 | To do this | Do that |
 |---|---|
 | Plan a talk | **Plan a talk**, choose who and when, then **Ask them to prepare** |
+| Go on if nobody answers | **Go on without answers**. What they wrote and didn't send stays theirs. They can still send it until you are done. |
 | Finish it | Write your part and the goals, then **Done, let them read it** |
+| Change what they have read | **Open again**. They get a message, and can't read it until it is done again. |
 | Have something signed | **New paper**: write the text or add a PDF, then **Ask them to sign** |
 | See who is missing | Open the paper, or look at the desk. **Remind** writes to those who are missing. |
 | Change a paper that is signed | **New version**. Everybody signs again, and the old one is kept with its signatures. |
 | Ask somebody who is new | Open the paper and press **Ask who is new** |
 | Answer an expense | Open it, then **Approve**, or write why not and **Decline** |
-| Say that it was paid | **Paid back** on the desk, one line per person with the total |
+| Say that it was paid | **Paid back** on the desk, one line per person with the total. The list of all expenses has a column **To pay back** with the total of everybody. |
 
 ![A paper, and who has signed](hr-tools-paper.png)
 
@@ -123,18 +125,25 @@ Everybody gets a message when something waits for them, by email or inside Odoo,
 
 **A manager is like anybody else in what is about themselves.** They don't see the private note about them, can't finish their own review, and can't approve their own expense or say that it was paid, the administrator neither. So you need a second manager for what is about the first one.
 
+A finished review is kept, and its goals stay as they were read. Only **Reached** can still be ticked. If the manager who leads a talk has left, it is on the desk of all the others.
+
 This holds on the screen, in exports and over the API. It doesn't hold against somebody who runs the server and can read the database, and somebody who manages employees can link a login to another employee.
 
 ## The fingerprint
 
-It is a long number, made from the title, the version, the text and the file of a paper (SHA-256). Change one letter, and it is another number. Each signature keeps the one of the text that was signed. If they don't fit together any more, because somebody changed the text past all the rules, the paper says so. It shows a change. It can't stop somebody who has the whole server and changes both.
+It is a long number, made from the title, the version, the text and the file of a paper (SHA-256). Change one letter, and it is another number. Each signature keeps the one of the text that was signed. If they don't fit together any more, because somebody changed the text past all the rules, the paper says so, to the managers and to whoever signed it. It shows a change. It can't stop somebody who has the whole server and changes both.
 
 ## If it doesn't work
 
 - **"Your login isn't linked to an employee yet":** see the last line of step 4.
+- **"You work for …. Please choose that company":** you have more than one company, and the wrong one is on the screen. Choose the other one at the top right.
+- **"… was changed and sent again while you had this page open", or a paper was:** reload the page and look once more. The button only counts for what you have seen.
+- **"There is a picture in the text that is kept somewhere else":** take it out, or add the paper as a PDF. A picture from another address could be another one tomorrow.
+- **"Has no login" next to a review:** they can't answer here. Ask them in your talk, and press **Go on without answers**.
 - **"Has no login yet" next to a signature:** give them a login and link it. The paper is on their desk from then on, and **Remind** writes to them.
 - **No emails:** Odoo needs an outgoing mail server, see **Settings > General Settings**. Whoever chose **In Odoo** in their preferences gets the messages inside Odoo instead.
 - **"There is no rate for each mile or kilometer yet":** set one, see step 4. The expense waits until then, and can be sent afterwards.
+- **A review can't be deleted:** it is done, and the person can read it.
 - **An employee can't be deleted:** there is a review, a signature or an expense of theirs. Archive them instead. That is how these things are kept.
 
 ## Tests
@@ -152,6 +161,35 @@ Tested on a new Odoo 20 Community in Docker, with the commands on this page: eve
 Not tested: real phones and their cameras, a real mail server, other browsers, other languages, and other Odoo versions. Several companies only in the automatic tests.
 
 What it doesn't have: approval in several steps, repeating reviews, ratings, bookings, and a printed page with the signatures.
+
+## What is new
+
+**December 26, 2026, version 20.0.1.0.1. Please update if you use reviews or papers.**
+
+What it closes:
+
+- Before this version, somebody with a login and technical knowledge could read more than they should. An employee with a paper to sign could read every other paper, also of another company. They could read the manager's part of their own review before it was done, and a manager could read the private note about themselves. None of this was on the screen, and Odoo keeps no list of who read what. So nobody can tell you afterwards whether it happened.
+- **Go on without answers** showed managers what somebody had written and not sent. Now only answers that were sent can be read, also in old reviews. If one of those is missing now, open the review again and ask the person to send it.
+- If a paper was changed while somebody had it open, they could sign the new text without having seen it. Now they get to read it first.
+- A manager could put another file in the place of a signed PDF.
+- An expense that was changed and sent again while a manager had it open could be approved unseen.
+- A manager could write goals into their own review.
+
+What was wrong or missing:
+
+- A rate for kilometers was paid for each mile, if it was set after the expense was written down. If you pay for kilometers, look at older expenses that say miles.
+- With several companies, the managers of the right company get the message.
+- Finished reviews can't be deleted, and answers can come late. More about that above.
+- The list of expenses added up what was declined and what was paid already.
+
+To update, make a backup, get the new files, and copy the four modules as you did the first time. Then:
+
+```bash
+docker compose exec odoo sh -c 'odoo --db_host=$HOST -r $USER -w $PASSWORD -d nursery -u staff_own --stop-after-init --http-port 8099'
+docker compose restart odoo
+```
+
+`staff_own` stands for all of them: Odoo updates what builds on it as well.
 
 ## Take it off again
 

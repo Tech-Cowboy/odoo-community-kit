@@ -4,23 +4,23 @@
         <field name="name">staff.cost.form</field>
         <field name="model">staff.cost</field>
         <field name="arch" type="xml">
-            <form string="Expense" class="o_staff_form" disable_autofocus="1">
+            <form string="Expense" class="o_staff_form" js_class="staff_seen_form" disable_autofocus="1">
                 <header invisible="mine or not id" groups="hr.group_hr_user">
-                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'asked'"/>
-                    <button name="action_decline" type="object" string="Decline" class="btn-secondary" invisible="state != 'asked'"/>
-                    <button name="action_paid" type="object" string="Paid back" class="btn-primary" invisible="state != 'approved'"/>
+                    <button name="action_approve" type="object" context="{'seen_times_sent': times_sent}" string="Approve" class="btn-primary" invisible="state != 'asked'"/>
+                    <button name="action_decline" type="object" context="{'seen_times_sent': times_sent}" string="Decline" class="btn-secondary" invisible="state != 'asked'"/>
+                    <button name="action_paid" type="object" context="{'seen_times_sent': times_sent}" string="Paid back" class="btn-primary" invisible="state != 'approved'"/>
                     <button name="action_undo" type="object" string="Undo" class="btn-secondary" invisible="state not in ('approved', 'paid', 'declined')"/>
                     <field name="state" widget="statusbar" statusbar_visible="asked,approved,paid"/>
                 </header>
                 <sheet>
-                    <field name="mine" invisible="1"/><field name="can_edit" invisible="1"/><field name="currency_id" invisible="1"/><field name="employee_id" id="who" invisible="1"/><field name="rate" invisible="1"/>
+                    <field name="mine" invisible="1"/><field name="can_edit" invisible="1"/><field name="currency_id" invisible="1"/><field name="employee_id" id="who" invisible="1"/><field name="rate" invisible="1"/><field name="times_sent" invisible="1"/>
                     <div class="o_staff_head">
                         <h1><field name="name" class="w-100" placeholder="What did you spend it on?" readonly="not can_edit"/></h1>
                         <div class="o_staff_amount" invisible="not amount"><field name="amount"/></div>
                     </div>
                     <div class="o_staff_facts mt-2" invisible="not id or not mine"><span invisible="state != 'draft'"><field name="status" id="status_draft"/></span><span class="o_part" invisible="state not in ('asked', 'declined')"><field name="status" id="status_open"/></span><span class="o_full" invisible="state not in ('approved', 'paid')"><field name="status" id="status_good"/></span></div>
 
-                    <p class="o_staff_hint" invisible="employee_id">Your login isn't linked to an employee yet. Please ask a manager to do that first.</p>
+                    <p class="o_staff_hint" invisible="not not_linked"><field name="not_linked"/></p>
                     <div class="alert alert-warning mt-3 mb-0" role="status" invisible="state != 'declined' or not mine"><field name="answered_by_id" class="d-block mb-1 fw-bold" options="{'no_open': true}"/><field name="answer" id="their_answer" class="d-block m-0" readonly="1"/></div>
 
                     <field name="kind" widget="radio" class="o_staff_pick" options="{'horizontal': true}" invisible="not can_edit"/>
@@ -59,7 +59,7 @@
         <field name="name">staff.cost.list</field>
         <field name="model">staff.cost</field>
         <field name="arch" type="xml">
-            <list string="Expenses">
+            <list string="Expenses" js_class="staff_cost_list">
                 <header>
                     <button name="action_approve" type="object" string="Approve" groups="hr.group_hr_user"/>
                     <button name="action_paid" type="object" string="Paid back" groups="hr.group_hr_user"/>
@@ -67,8 +67,9 @@
                 <field name="date"/>
                 <field name="employee_id" widget="many2one_avatar_employee" options="{'no_open': true}" groups="hr.group_hr_user"/>
                 <field name="name"/>
-                <field name="currency_id" column_invisible="1"/><field name="state" column_invisible="1"/>
-                <field name="amount" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/><field name="state" column_invisible="1"/><field name="times_sent" column_invisible="1"/>
+                <field name="amount"/>
+                <field name="to_pay" sum="To pay back" decoration-muted="not to_pay"/>
                 <field name="status" widget="badge" decoration-warning="state == 'asked'" decoration-info="state == 'approved'" decoration-success="state == 'paid'" decoration-danger="state == 'declined'"/>
             </list>
         </field>

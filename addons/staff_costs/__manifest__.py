@@ -1,6 +1,6 @@
 {
     "name": "Staff Expenses",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "Money people spent for work, with a photo of the receipt, approved and paid back. Without the accounting app",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

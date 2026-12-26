@@ -14,7 +14,7 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <field name="mine" invisible="1"/>
+                    <field name="mine" invisible="1"/><field name="sent" invisible="1"/><field name="has_login" invisible="1"/>
                     <div class="o_staff_head" invisible="not mine">
                         <h1>Talk with <field name="reviewer_id" id="talk_with" readonly="1" options="{'no_open': true}"/></h1>
                         <field name="status" widget="badge" decoration-warning="state == 'asked'" decoration-info="state == 'ready'" decoration-success="state == 'done'"/>
@@ -26,11 +26,14 @@
 
                     <p class="o_staff_hint" invisible="id">Choose who and when, then press Ask them to prepare. They get a message, and a few questions to think about.</p>
                     <p class="o_staff_hint" invisible="mine or not id or state != 'planned'">Only managers know about this talk so far. Press Ask them to prepare when you want to tell them.</p>
-                    <p class="o_staff_hint" invisible="mine or state != 'asked'">No answers yet. Meanwhile, you can start with the manager's part.</p>
+                    <p class="o_staff_hint" invisible="mine or state != 'asked' or not has_login">No answers yet. Meanwhile, you can start with the manager's part.</p>
+                    <p class="o_staff_hint" invisible="mine or state != 'asked' or has_login">They have no login, so they can't answer here. Ask them in your talk, and press Go on without answers.</p>
+                    <p class="o_staff_hint" invisible="mine or state != 'ready' or sent or not has_login">They have not sent any answers. If they still do, you find them here.</p>
                     <p class="o_staff_hint" invisible="mine or state != 'ready'">After your talk, finish the manager's part and the goals. They can read it once you press Done.</p>
                     <p class="o_staff_hint" invisible="mine or state != 'done'">They can read this now, except for the private note.</p>
                     <p class="o_staff_hint" invisible="not mine or state != 'asked'">Take your time with these questions. Nobody but you and the managers reads your answers.</p>
-                    <p class="o_staff_hint" invisible="not mine or state != 'ready'">Your answers are sent. What comes out of the talk will be here for you to read.</p>
+                    <p class="o_staff_hint" invisible="not mine or state != 'ready' or not sent">Your answers are sent. What comes out of the talk will be here for you to read.</p>
+                    <p class="o_staff_hint" invisible="not mine or state != 'ready' or sent">You can talk without your answers too. Only you can read them, unless you still send them.</p>
 
                     <group>
                         <group><field name="date" readonly="mine or state == 'done'"/></group>
@@ -38,12 +41,13 @@
                     </group>
 
                     <div class="o_staff_two">
-                        <section invisible="state == 'planned' or (not mine and state == 'asked')">
+                        <section invisible="state == 'planned' or (not mine and not sent)">
                             <h2><span invisible="mine">In their own words</span><span invisible="not mine">Your answers</span></h2>
-                            <div invisible="not question_1"><field name="question_1" class="o_question"/><field name="answer_1" readonly="not mine or state != 'asked'" placeholder="Write as much or as little as you like"/></div>
-                            <div invisible="not question_2"><field name="question_2" class="o_question"/><field name="answer_2" readonly="not mine or state != 'asked'"/></div>
-                            <div invisible="not question_3"><field name="question_3" class="o_question"/><field name="answer_3" readonly="not mine or state != 'asked'"/></div>
-                            <button name="action_send" type="object" string="Send my answers" class="btn-primary o_staff_main" invisible="not mine or state != 'asked'"/>
+                            <div invisible="not question_1"><field name="question_1" class="o_question"/><field name="answer_1" readonly="not mine or sent or state == 'done'" placeholder="Write as much or as little as you like"/></div>
+                            <div invisible="not question_2"><field name="question_2" class="o_question"/><field name="answer_2" readonly="not mine or sent or state == 'done'"/></div>
+                            <div invisible="not question_3"><field name="question_3" class="o_question"/><field name="answer_3" readonly="not mine or sent or state == 'done'"/></div>
+                            <button name="action_send" type="object" string="Send my answers" class="btn-primary o_staff_main" invisible="not mine or sent or state == 'done'"/>
+                            <p class="o_staff_small" invisible="not mine or sent or state != 'done'">You have not sent these. Only you can read them.</p>
                         </section>
                         <section invisible="not id or (mine and state != 'done')">
                             <h2><span invisible="mine">The manager's part</span><span invisible="not mine">What was written down</span></h2>
@@ -56,8 +60,12 @@
                     </div>
                     <section class="o_staff_goals" invisible="not id or (mine and state != 'done')">
                         <h2>Goals</h2>
-                        <field name="goal_ids" readonly="mine">
-                            <list editable="bottom" decoration-muted="reached"><field name="name" placeholder="What should be different by then?"/><field name="due" width="140px"/><field name="reached" width="90px"/></list>
+                        <field name="goal_ids" readonly="mine" options="{'create': [('state', '!=', 'done')], 'delete': [('state', '!=', 'done')]}">
+                            <list editable="bottom" decoration-muted="reached">
+                                <field name="name" placeholder="What should be different by then?" readonly="parent.state == 'done'"/>
+                                <field name="due" width="140px" readonly="parent.state == 'done'"/>
+                                <field name="reached" width="90px"/>
+                            </list>
                             <kanban>
                                 <templates><t t-name="card">
                                     <field name="name" class="fw-bold"/>
@@ -65,7 +73,7 @@
                                     <field name="reached" invisible="1"/>
                                 </t></templates>
                             </kanban>
-                            <form><group><field name="name" placeholder="What should be different by then?"/><field name="due"/><field name="reached"/></group></form>
+                            <form><group><field name="name" placeholder="What should be different by then?" readonly="parent.state == 'done'"/><field name="due" readonly="parent.state == 'done'"/><field name="reached"/></group></form>
                         </field>
                     </section>
                 </sheet>
