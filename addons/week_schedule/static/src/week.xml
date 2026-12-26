@@ -2,6 +2,7 @@
 <templates xml:space="preserve">
     <t t-name="week_schedule.WeekController" t-inherit="web_timebar.TimebarController" t-inherit-mode="primary">
         <xpath expr="//div[hasclass('o_timebar')]" position="attributes"><attribute name="t-if">!this.ui.isSmall</attribute></xpath>
+        <xpath expr="//div[hasclass('o_timebar')]" position="before"><p t-if="this.clockNote" class="o_week_clock" t-out="this.clockNote"/></xpath>
         <xpath expr="//div[hasclass('o_timebar')]" position="after"><PhoneWeek t-else="" t-props="this.phoneProps"/></xpath>
         <xpath expr="//button[hasclass('o_timebar_new')]" position="attributes"><attribute name="t-if">this.canCreate and !this.ui.isSmall</attribute></xpath>
     </t>

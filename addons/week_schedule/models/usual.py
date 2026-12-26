@@ -15,6 +15,7 @@ class WeekUsual(models.Model):
     _order = "employee_id, weekday, hour_from"
 
     employee_id = fields.Many2one("hr.employee", "Who", required=True, index=True, ondelete="cascade")
+    company_id = fields.Many2one(related="employee_id.company_id", store=True, index=True)
     weekday = fields.Selection(WEEKDAYS, "Day", required=True)
     hour_from = fields.Float("From", required=True, default=9)
     hour_to = fields.Float("To", required=True, default=17)
@@ -44,47 +45,81 @@ class WeekUsual(models.Model):
 
     def write(self, vals):
         result = super().write(vals)
+        if "employee_id" in vals:
+            self.check_access("write")  # nobody puts something into the week of a company that isn't theirs
         if set(vals) - {"left_out"}:
-            self._clear()
             self._fill()
         return result
 
     def unlink(self):
-        self._clear()
+        """The coming shifts made from this go too, but not what a manager has changed since."""
+        self.env["week.schedule"]._shifts().search([("usual_id", "in", self.ids), ("by_hand", "=", False), ("start", ">", fields.Datetime.now())]).unlink()
         return super().unlink()
 
-    def _clear(self):
-        """Take the coming shifts made from this off the schedule, but not what a manager has changed since."""
-        self.env["week.schedule"]._shifts().search([("usual_id", "in", self.ids), ("by_hand", "=", False), ("start", ">", fields.Datetime.now())]).unlink()
-
     def _moments(self, day):
-        """When it is on that day by the company's clock, as the database keeps it."""
-        zone = self.env.company.tz if self.env.company.tz not in (False, "UTC") else self.tz  # see _zone
+        """When it is on that day by the clock of the company it is for, as the database keeps it."""
+        zone = self.company_id.tz if self.company_id.tz not in (False, "UTC") else self.tz  # see _zone
         midnight = datetime.combine(day, time(), ZoneInfo(zone or "UTC"))
         return tuple((midnight + timedelta(hours=hour)).astimezone(UTC).replace(tzinfo=None) for hour in (self.hour_from, self.hour_to))
 
+    def _days(self, today):
+        """{day: when} for the coming weeks, without the days on which a manager deleted it."""
+        found, now = {}, fields.Datetime.now()
+        for day in (today + timedelta(days=number) for number in range(AHEAD)):
+            if str(day.weekday()) == self.weekday and str(day) not in (self.left_out or []) and (not self.since or day >= self.since) and (not self.until or day <= self.until):
+                start, stop = self._moments(day)
+                if now < start < stop:  # two to three at night is no time at all on the day the clocks go forward
+                    found[day] = start, stop
+        return found
+
     def _fill(self):
-        """Put it on the schedule of the coming weeks, but not on days on which somebody is off or has another shift, and not where a
-        manager deleted it."""
-        schedule, now = self.env["week.schedule"], fields.Datetime.now()
-        shifts, today, usual = schedule._shifts(), schedule._today(), self.sudo().filtered("employee_id.active")
-        there = {(shift.usual_id.id, shift.usual_day) for shift in shifts.search([("usual_id", "in", usual.ids), ("usual_day", ">=", today)])}
+        """Every company has its own clock, and its own today."""
+        for company, usual in self.sudo().grouped("company_id").items():
+            usual.with_company(company)._fill_company()
+
+    def _fill_company(self):
+        """Make the coming weeks as this says. What nobody touched is changed where it differs, not deleted and made again: with texts or with
+        Enterprise, every new shift is a message to somebody and a record over there. What is missing is added, but not on days on which
+        somebody is off or has another shift. Time off that was approved later leaves the shift there with nobody on it, for all to see."""
+        schedule = self.env["week.schedule"]
+        shifts, today, usual = schedule._shifts(), schedule._today(), self.filtered("employee_id.active")
+        there = shifts.search([("usual_id", "in", usual.ids), ("usual_day", ">=", today)]).grouped("usual_id")
         taken = schedule._taken(usual.employee_id, *schedule._range(today, AHEAD + 1))
-        rows = []
+        gone, rows = shifts, []
         for one in usual:
-            for day in (today + timedelta(days=number) for number in range(AHEAD)):
-                if str(day.weekday()) != one.weekday or (one.id, day) in there or str(day) in (one.left_out or []):
+            who, days, mine = one.employee_id, one._days(today), there.get(one, shifts)
+            touched = mine.filtered(lambda shift: shift.by_hand or shift.start <= fields.Datetime.now())
+            for shift in touched:
+                days.pop(shift.usual_day, None)
+            for shift in mine - touched:
+                for person in who | shift.employee_ids:
+                    taken[person.id] = [row for row in taken[person.id] if (row["kind"], row["id"]) != ("shift", shift.id)]
+                week = schedule._week_of(shift.usual_day)
+                day = shift.usual_day if shift.usual_day in days else next((day for day in days if schedule._week_of(day) == week), None)
+                start, stop = days.pop(day, (None, None))
+                clash = {row["kind"] for row in taken[who.id] if day and row["start"] < stop and row["stop"] > start}
+                if not day or "shift" in clash and ((shift.start, shift.stop) != (start, stop) or shift.employee_ids - who):
+                    gone |= shift
                     continue
-                if one.since and day < one.since or one.until and day > one.until:
+                people = who.browse() if "off" in clash or "shift" in clash and not shift.employee_ids else who
+                vals = {"name": one.name, "note": one.note, "start": start, "stop": stop, "usual_day": day}
+                vals = {name: value for name, value in vals.items() if (shift[name] or False) != (value or False)}
+                if shift.employee_ids != people:
+                    vals["employee_ids"] = [(6, 0, people.ids)]
+                if vals:
+                    shift.write(vals)
+                if people:
+                    taken[who.id].append({"start": start, "stop": stop, "kind": "shift", "what": one.name, "id": shift.id})
+            for day, (start, stop) in days.items():
+                if any(row["start"] < stop and row["stop"] > start and row["kind"] != "asked" for row in taken[who.id]):
                     continue
-                start, stop = one._moments(day)
-                if start <= now or any(row["start"] < stop and row["stop"] > start and row["kind"] != "asked" for row in taken[one.employee_id.id]):
-                    continue
-                taken[one.employee_id.id].append({"start": start, "stop": stop, "kind": "shift", "what": one.name, "id": 0})
-                rows.append({"name": one.name, "note": one.note, "start": start, "stop": stop, "employee_ids": [(6, 0, one.employee_id.ids)], "usual_id": one.id, "usual_day": day})
-        return shifts.create(rows)
+                taken[who.id].append({"start": start, "stop": stop, "kind": "shift", "what": one.name, "id": 0})
+                rows.append({"name": one.name, "note": one.note, "start": start, "stop": stop, "employee_ids": [(6, 0, who.ids)], "usual_id": one.id, "usual_day": day})
+        gone.unlink()
+        shifts.create(rows)
 
     @api.model
     def _cron_fill(self):
-        """Every night one more day."""
+        """Every night one more day. Whoever has left or is off by now is taken off what is ahead."""
+        self.env["hr.employee"].sudo().search([("active", "=", False)])._off_the_schedule()
         self.search([])._fill()

@@ -2,16 +2,16 @@
 import { Component, onWillStart, proxy, status, t, useProps } from "@odoo/owl";
 import { ConfirmationDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { Dialog } from "@web/core/dialog/dialog";
-import { deserializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { FormViewDialog } from "@web/views/view_dialogs/form_view_dialog";
 import { timeRange, useSend } from "@web_timebar/timebar_utils";
+import { askAnyway, elsewhere, momentAt } from "./clock";
 
 export class ShiftDialog extends Component {
     static template = "week_schedule.ShiftDialog";
     static components = { Dialog };
-    props = useProps({ close: t.function(), model: t.string(), shift: t.number(), changed: t.function(), formView: t.any().optional() });
+    props = useProps({ close: t.function(), model: t.string(), shift: t.number(), zone: t.string(), changed: t.function(), formView: t.any().optional() });
 
     setup() {
         this.orm = useService("orm");
@@ -39,9 +39,10 @@ export class ShiftDialog extends Component {
     }
 
     get when() {
-        const { start, stop } = this.state.shift;
-        const from = deserializeDateTime(start);
-        return `${from.toFormat("cccc, LLLL d")}, ${timeRange(from, deserializeDateTime(stop))}`;
+        const [from, to] = [this.state.shift.start, this.state.shift.stop].map((moment) => momentAt(this.props.zone, moment));
+        const there = elsewhere(this.props.zone, from);
+        const when = `${from.toFormat("cccc, LLLL d")}, ${timeRange(from, to)}`;
+        return there ? _t("%(when)s (%(there)s time)", { when, there }) : when;
     }
     get shown() {
         const find = this.state.find.trim().toLowerCase();
@@ -58,14 +59,21 @@ export class ShiftDialog extends Component {
         return `${words[0].toUpperCase()}${words.slice(1)}${one.hours ? _t(", %s h this week", one.hours) : ""}`;
     }
 
-    /** The tick shows at once, and goes back when nothing got through. */
+    /** The tick shows at once, and goes back when nothing got through, or when the manager would rather not. */
     async toggle(one) {
         const was = this.on;
         one.on = !one.on;
         const now = this.on;
-        if (!(await this.send("put", () => this.orm.call("week.schedule", "put", [this.props.shift, now, was])))) {
+        const put = async () => (!one.on || (await this.isFine(one))) && this.orm.call("week.schedule", "put", [this.props.shift, now, was]);
+        if (!(await this.send("put", put))) {
             one.on = !one.on;
         }
+    }
+    /** Somebody who is off, busy, or beyond 40 hours: asked first, as when a shift is dragged. */
+    async isFine(one) {
+        const { start, stop, id } = this.state.shift;
+        const words = await this.orm.call("week.schedule", "check", [one.id, start, stop, id]);
+        return !words.length || askAnyway((...args) => this.dialog.add(...args), words);
     }
     write(vals) {
         return this.send("write", () => this.orm.write(this.props.model, [this.props.shift], vals));

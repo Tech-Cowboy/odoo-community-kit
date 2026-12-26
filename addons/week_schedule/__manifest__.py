@@ -1,6 +1,6 @@
 {
     "name": "Week Schedule",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "summary": "Who works when: a week you can drag, everybody's usual week, copy last week, and a view made for phones",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

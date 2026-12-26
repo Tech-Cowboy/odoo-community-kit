@@ -6,16 +6,17 @@
                 <t t-set-slot="control-panel-buttons"><button type="button" class="btn btn-primary o_usual_new" t-on-click="() => this.edit()">New</button></t>
                 <t t-set-slot="control-panel-navigation-additional"><button type="button" class="btn btn-secondary o_usual_back" t-on-click="() => this.openSchedule()"><i class="oi me-1" data-icon="calendar_today" aria-hidden="true"/>Schedule</button></t>
                 <p class="o_usual_hint">What people do every week. Press a day to add something. The next <t t-out="this.page.data.weeks"/> weeks of the schedule are filled in from it, without whoever is off. What you change on the schedule itself stays as you left it.</p>
+                <p t-if="this.clockNote(this.page.data.clock)" class="o_week_clock" t-out="this.clockNote(this.page.data.clock)"/>
                 <div class="o_usual_table" role="table" aria-label="Usual week">
                     <div class="o_usual_head" role="row">
                         <span role="columnheader">Who</span>
-                        <span t-foreach="this.days" t-as="day" t-key="day.id" role="columnheader" t-att-class="{ o_now: day.id === this.today }" t-out="day.short"/>
+                        <span t-foreach="this.days" t-as="day" t-key="day.id" role="columnheader" t-att-class="{ o_now: day.id === this.page.data.today }" t-out="day.short"/>
                         <span role="columnheader">Hours</span>
                     </div>
                     <div t-foreach="this.page.data.people" t-as="person" t-key="person.id" class="o_usual_line" role="row" t-att-data-person="person.name">
                         <div class="o_usual_who" role="rowheader">
                             <img t-attf-src="/web/image/hr.employee.public/{{ person.id }}/avatar_128" width="32" height="32" loading="lazy" alt=""/>
-                            <span><b t-out="person.name"/><small t-out="person.job"/></span>
+                            <span><b t-out="person.name"/><small t-out="person.job"/><small t-if="person.clock" t-out="this.clockOf(person)"/></span>
                         </div>
                         <div t-foreach="this.days" t-as="day" t-key="day.id" role="cell" class="o_usual_cell" t-att-class="{ o_none: !this.on(person, day).length }" t-att-data-day="day.short">
                             <button t-foreach="this.on(person, day)" t-as="line" t-key="line.id" type="button" class="o_usual_block" t-attf-class="o_timebar_color_{{ line.color }}" t-on-click="() => this.edit(person, day, line)"><b t-out="this.when(line)"/><span t-out="line.name"/></button>

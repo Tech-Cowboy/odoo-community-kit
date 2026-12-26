@@ -7,6 +7,7 @@ import { useService } from "@web/core/utils/hooks";
 import { Layout } from "@web/search/layout";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 import { useSend } from "@web_timebar/timebar_utils";
+import { clockNote, place } from "./clock";
 
 const { DateTime, Info } = luxon;
 const DAYS = Info.weekdays("long").map((name, index) => ({ id: String(index), name, short: Info.weekdays("short")[index] }));
@@ -66,7 +67,7 @@ export class UsualWeek extends Component {
         this.action = useService("action");
         this.dialog = useService("dialog");
         this.days = DAYS;
-        this.today = String(DateTime.now().weekday - 1);
+        this.clockNote = clockNote;
         this.page = proxy({ data: null });
         this.load = async () => {
             this.page.data = await this.orm.call("week.schedule", "usual", []);
@@ -81,6 +82,10 @@ export class UsualWeek extends Component {
     }
     edit(person, day, usual) {
         this.dialog.add(UsualDialog, { people: this.page.data.people, person: person?.id, day: day?.id, usual, saved: this.load });
+    }
+    /** Somebody of another company, where the clock is another one. */
+    clockOf(person) {
+        return _t("%s time", place(person.clock));
     }
     openSchedule() {
         this.action.doAction("week_schedule.action_schedule", { clearBreadcrumbs: true });

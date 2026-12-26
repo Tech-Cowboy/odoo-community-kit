@@ -5,6 +5,9 @@ $week-warm: #f7e8c8;
 .o_timebar_bar.o_week_over { border-color: $o-gray-400; background: rgba($o-white, .6); box-shadow: none; color: $o-gray-700; }
 .o_part { padding: .05rem .55rem; border-radius: 99px; background: $week-warm; color: map-get($o-theme-text-colors, "warning"); font-size: .85rem; font-style: normal; font-weight: 600; }
 
+// In which clock the hours are, for whoever sits somewhere else.
+.o_week_clock { margin: 0; padding: .5rem 1rem; border-bottom: 1px solid $o-gray-300; background: $week-warm; color: map-get($o-theme-text-colors, "warning"); }
+
 // ---- dialogs ----
 .o_week_ask {
     display: flex; flex-direction: column; gap: .9rem;

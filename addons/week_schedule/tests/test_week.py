@@ -2,34 +2,13 @@ from datetime import timedelta
 
 from odoo import fields
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tests import TransactionCase, new_test_user, tagged
+from odoo.tests import tagged
+
+from .common import WeekCase
 
 
 @tagged("post_install", "-at_install")
-class TestWeek(TransactionCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls.env.company.tz = "America/Chicago"
-        cls.week = cls.env["week.schedule"]
-        cls.shifts = cls.env[cls.week._shift_model()]
-        cls.shifts.search([]).unlink()
-        cls.env["week.usual"].search([]).unlink()
-        cls.user = new_test_user(cls.env, "week_staff", groups="base.group_user")
-        cls.owen, cls.lena = cls.env["hr.employee"].create([{"name": "Owen", "user_id": cls.user.id}, {"name": "Lena"}])
-        today = cls.week._today()
-        cls.monday = today - timedelta(days=today.weekday()) + timedelta(days=7)
-
-    def shift(self, day=0, start=9, stop=17, people=None, **more):
-        date = self.monday + timedelta(days=day)
-        return self.shifts.create({"name": "Desk", "start": self.week._at(date, start), "stop": self.week._at(date, stop), "employee_ids": [(6, 0, people.ids if people else [])], **more})
-
-    def usual(self, **more):
-        return self.env["week.usual"].create({"employee_id": self.owen.id, "weekday": "1", "hour_from": 8, "hour_to": 12, "name": "Desk", **more})
-
-    def made(self, usual):
-        return self.shifts.search([("usual_id", "=", usual.id)], order="start")
-
+class TestWeek(WeekCase):
     def test_usual_week_fills_four_weeks(self):
         usual = self.usual()
         made = self.made(usual)
@@ -77,8 +56,22 @@ class TestWeek(TransactionCase):
         self.assertFalse(copied.filtered(lambda one: one.start.date() == busy.start.date() + timedelta(days=7)).employee_ids)
         self.assertEqual(len(answer["left"]), 1)
         self.assertFalse(self.week.copy_week(str(first))["ids"], "a second press adds nothing")
+        copied[1].write({"start": copied[1].start + timedelta(days=2), "stop": copied[1].stop + timedelta(days=2)})
+        self.assertFalse(self.week.copy_week(str(first))["ids"], "one that was moved is not copied again")
+        again = copied[1].copy()
+        self.assertFalse(again.copied_from)
         self.week.take_back(answer["ids"])
         self.assertFalse(copied.exists())
+        self.assertEqual(len(self.week.copy_week(str(first))["ids"]), 3, "after Undo it starts from the beginning")
+
+    def test_nothing_is_copied_into_a_week_that_is_over(self):
+        self.shift(-21, people=self.owen)
+        self.assertEqual(self.week.copy_week(str(self.monday - timedelta(days=14))), {"ids": [], "left": [], "why": "over"})
+        self.assertEqual(self.week.copy_week(str(self.monday + timedelta(days=70)))["why"], "empty")
+        self.shift(70, people=self.owen)
+        later = str(self.monday + timedelta(days=77))
+        self.assertEqual(len(self.week.copy_week(later)["ids"]), 1)
+        self.assertEqual(self.week.copy_week(later)["why"], "there")
 
     def test_copy_keeps_the_hour_when_the_clocks_change(self):
         year = self.week._today().year + 1
@@ -124,9 +117,31 @@ class TestWeek(TransactionCase):
         days = [str(self.monday), str(self.monday + timedelta(days=2))]
         ids = self.week.add({"name": "Desk", "days": days, "hour_from": 9.5, "hour_to": 12, "needed": 2})
         self.assertEqual([self.week._local(shift.start).strftime("%H:%M") for shift in self.shifts.browse(ids)], ["09:30", "09:30"])
-        self.assertFalse(self.week.add({"name": "Desk", "days": days, "hour_from": 13, "hour_to": 15, "person": self.lena.id, "weekly": True}))
+        weekly = {"name": "Desk", "hour_from": 13, "hour_to": 15, "person": self.lena.id, "weekly": True}
+        self.assertEqual(self.week.add({**weekly, "days": days}), {"first": False})
         self.assertEqual(self.env["week.usual"].search_count([("employee_id", "=", self.lena.id)]), 2)
         self.assertEqual(self.week.kinds()[0]["name"], "Desk")
+        later = str(self.monday + timedelta(days=50))
+        self.assertEqual(self.week.add({**weekly, "days": [later]}), {"first": later}, "not on the schedule yet")
+
+    def test_a_night_shift_ends_the_next_day(self):
+        night = {"name": "Night", "days": [str(self.monday)], "hour_from": 22, "hour_to": 6}
+        shift = self.shifts.browse(self.week.add(night))
+        self.assertEqual([self.week._local(moment).strftime("%a %H:%M") for moment in (shift.start, shift.stop)], ["Mon 22:00", "Tue 06:00"])
+        for wrong in ({"hour_to": 22}, {"hour_to": 30}, {"person": self.lena.id, "weekly": True}):
+            with self.assertRaises(UserError):
+                self.week.add({**night, **wrong})
+
+    def test_a_manager_somewhere_else_works_by_the_clock_of_the_company(self):
+        """What they type, what is checked and what they are shown is one and the same time."""
+        self.user.write({"tz": "Asia/Tokyo", "group_ids": [(4, self.env.ref("hr.group_hr_user").id)]})
+        week = self.week.with_user(self.user).with_context(tz="Asia/Tokyo")
+        self.assertEqual(week.clock(), "America/Chicago")
+        shift = week.env[self.shifts._name].browse(week.add({"name": "Desk", "days": [str(self.monday)], "hour_from": 9, "hour_to": 17, "person": self.lena.id}))
+        self.assertEqual((self.week._local(shift.start).strftime("%a %H:%M"), shift.clock), ("Mon 09:00", "America/Chicago"))
+        self.assertIn("9:00", week.check(self.lena.id, str(shift.start), str(shift.stop))[0])
+        self.assertEqual([(row["from"], row["to"]) for row in week.kinds()], [("09:00", "17:00")])
+        self.assertEqual(len(week.page(str(self.monday), 1)["shifts"]), 1)
 
     def test_a_company_that_never_set_its_clock(self):
         """A new Odoo has the company on UTC. Eight o'clock is still the planner's eight o'clock, at night too."""

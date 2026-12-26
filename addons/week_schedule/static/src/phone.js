@@ -1,15 +1,16 @@
 // The schedule on a phone: one day at a time, with cards to tap. Staff sign up here, managers also plan.
 import { Component, onWillStart, proxy, status, t, useProps } from "@odoo/owl";
-import { deserializeDateTime, getStartOfLocalWeek } from "@web/core/l10n/dates";
+import { getStartOfLocalWeek } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { timeRange, useSend } from "@web_timebar/timebar_utils";
+import { momentAt, nowAt } from "./clock";
 
 const { DateTime } = luxon;
 
 export class PhoneWeek extends Component {
     static template = "week_schedule.PhoneWeek";
-    props = useProps({ model: t.string(), isBoss: t.boolean(), add: t.function(), open: t.function(), copy: t.function(), usual: t.function() });
+    props = useProps({ model: t.string(), zone: t.string(), isBoss: t.boolean(), add: t.function(), open: t.function(), copy: t.function(), usual: t.function() });
 
     setup() {
         this.orm = useService("orm");
@@ -23,18 +24,18 @@ export class PhoneWeek extends Component {
             const asked = (this.asked = Symbol());
             const { shifts } = await this.orm.call("week.schedule", "page", [first]);
             if (asked === this.asked) {
-                Object.assign(this.page, { first, day, shifts: shifts.map((one) => ({ ...one, from: deserializeDateTime(one.start), to: deserializeDateTime(one.stop) })) });
+                Object.assign(this.page, { first, day, shifts: shifts.map((one) => ({ ...one, from: momentAt(this.props.zone, one.start), to: momentAt(this.props.zone, one.stop) })) });
             }
         };
         this.send = useSend(this.page, () => this.load());
-        onWillStart(() => this.load(DateTime.now().toISODate()));
+        onWillStart(() => this.load(nowAt(this.props.zone).toISODate()));
     }
 
     get days() {
         return Array.from({ length: 7 }, (_, index) => {
-            const date = DateTime.fromISO(this.page.first).plus({ days: index });
+            const date = DateTime.fromISO(this.page.first, { zone: this.props.zone }).plus({ days: index });
             const shifts = this.page.shifts.filter((one) => one.from.hasSame(date, "day"));
-            return { iso: date.toISODate(), date, isToday: date.hasSame(DateTime.now(), "day"), shifts, missing: shifts.reduce((sum, one) => sum + one.open_spots, 0) };
+            return { iso: date.toISODate(), date, isToday: date.hasSame(nowAt(this.props.zone), "day"), shifts, missing: shifts.reduce((sum, one) => sum + one.open_spots, 0) };
         });
     }
     get day() {

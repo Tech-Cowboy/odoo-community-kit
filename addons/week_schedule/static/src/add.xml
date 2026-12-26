@@ -15,6 +15,7 @@
                     <label>From<input type="time" class="form-control" name="from" step="900" t-att-value="this.state.from" t-on-change="(ev) => this.change({ from: ev.target.value })"/></label>
                     <label>To<input type="time" class="form-control" name="to" step="900" t-att-value="this.state.to" t-on-change="(ev) => this.change({ to: ev.target.value })"/></label>
                 </div>
+                <small t-if="this.hint" class="o_week_hint" t-out="this.hint"/>
                 <fieldset>
                     <legend>On these days</legend>
                     <div class="o_week_days">

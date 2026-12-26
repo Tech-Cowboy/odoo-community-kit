@@ -5,6 +5,7 @@ import { serializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { useService } from "@web/core/utils/hooks";
 import { useSend } from "@web_timebar/timebar_utils";
+import { elsewhere } from "./clock";
 
 const { DateTime } = luxon;
 const hour = (clock) => Number(clock.split(":")[0]) + Number(clock.split(":")[1]) / 60;
@@ -12,7 +13,7 @@ const hour = (clock) => Number(clock.split(":")[0]) + Number(clock.split(":")[1]
 export class AddDialog extends Component {
     static template = "week_schedule.AddDialog";
     static components = { Dialog };
-    props = useProps({ close: t.function(), saved: t.function(), days: t.array(), week: t.string(), person: t.number().optional(), from: t.string().optional(), to: t.string().optional() });
+    props = useProps({ close: t.function(), saved: t.function(), days: t.array(), week: t.string(), zone: t.string(), person: t.number().optional(), from: t.string().optional(), to: t.string().optional() });
     first = signal.ref();
 
     setup() {
@@ -34,9 +35,27 @@ export class AddDialog extends Component {
         const day = days.length === 1 ? DateTime.fromISO(days[0]).toFormat("cccc, LLLL d") : _t("New shifts");
         return who ? _t("%(day)s: %(who)s", { day, who }) : day;
     }
+    /** From ten in the evening to six: until the next day. */
+    get isNight() {
+        const { from, to } = this.state;
+        return Boolean(from && to && to < from);
+    }
     get times() {
         const { days, from, to } = this.state;
-        return from && to && from < to ? days.map((day) => [from, to].map((clock) => serializeDateTime(DateTime.fromISO(`${day}T${clock}`)))) : [];
+        const at = (day, clock) => DateTime.fromISO(`${day}T${clock}`, { zone: this.props.zone });
+        return from && to && from !== to ? days.map((day) => [at(day, from), at(day, to).plus({ days: this.isNight ? 1 : 0 })].map((moment) => serializeDateTime(moment))) : [];
+    }
+    get isWeekly() {
+        return this.state.weekly && Boolean(this.state.person);
+    }
+    /** What is special about the times that were typed. */
+    get hint() {
+        const { from, to } = this.state;
+        const there = elsewhere(this.props.zone);
+        return [
+            there && _t("%s time.", there),
+            from && from === to ? _t("A shift has to end after it starts.") : this.isNight && (this.isWeekly ? _t("In the usual week, a shift has to end on the day it starts.") : _t("It ends on the next day.")),
+        ].filter(Boolean).join(" ");
     }
 
     /** Who is free then, and what speaks against whoever was chosen. */
@@ -68,19 +87,24 @@ export class AddDialog extends Component {
         return [[_t("Free"), people.filter((one) => !one.why)], [_t("Not free"), people.filter((one) => one.why)]].filter(([, some]) => some.length);
     }
     get ready() {
-        return !this.state.busy && this.state.name.trim() && this.times.length;
+        return !this.state.busy && this.state.name.trim() && this.times.length && !(this.isNight && this.isWeekly);
     }
     get does() {
-        const { days, weekly, person } = this.state;
-        return weekly && person ? _t("Add to the usual week") : days.length > 1 ? _t("Add %s shifts", days.length) : _t("Add the shift");
+        const { days } = this.state;
+        return this.isWeekly ? _t("Add to the usual week") : days.length > 1 ? _t("Add %s shifts", days.length) : _t("Add the shift");
     }
 
     /** Without a connection it stays open, with everything that was typed. */
     async save() {
-        const { name, note, person, days, from, to, needed, open, weekly } = this.state;
-        const ids = await this.send("save", () => this.orm.call("week.schedule", "add", [{ name, note, person, days, hour_from: hour(from), hour_to: hour(to), needed, is_open: open && !person, weekly: weekly && Boolean(person) }]));
-        if (ids) {
-            this.props.saved(!ids.length ? _t("It is in the usual week now, and on the schedule of the next four weeks.") : ids.length === 1 ? _t("%s is on the schedule.", name) : _t("%(name)s is on the schedule, %(count)s times.", { name, count: ids.length }), ids);
+        const { name, note, person, days, from, to, needed, open } = this.state;
+        const { isWeekly } = this;
+        const answer = await this.send("save", () => this.orm.call("week.schedule", "add", [{ name, note, person, days, hour_from: hour(from), hour_to: hour(to), needed, is_open: open && !person, weekly: isWeekly }]));
+        if (answer) {
+            const ids = isWeekly ? [] : answer;
+            const usual = answer.first
+                ? _t("It is in the usual week now, from %s on. The schedule is filled in four weeks ahead.", DateTime.fromISO(answer.first).toFormat("LLLL d"))
+                : _t("It is in the usual week now, and on the schedule of the next four weeks.");
+            this.props.saved(isWeekly ? usual : ids.length === 1 ? _t("%s is on the schedule.", name) : _t("%(name)s is on the schedule, %(count)s times.", { name, count: ids.length }), ids);
             this.props.close();
         }
     }
