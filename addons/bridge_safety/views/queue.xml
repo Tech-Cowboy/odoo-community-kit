@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="job_list" model="ir.ui.view">
+        <field name="name">staff.bridge.job.list.safety</field>
+        <field name="model">staff.bridge.job</field>
+        <field name="inherit_id" ref="staff_bridge.job_list"/>
+        <field name="arch" type="xml">
+            <field name="tries" position="after">
+                <field name="found" optional="hide"/>
+            </field>
+            <field name="state" position="attributes">
+                <attribute name="decoration-danger">state in ('failed', 'held')</attribute>
+            </field>
+            <button name="action_try_again" position="attributes">
+                <attribute name="invisible">state in ('done', 'held')</attribute>
+            </button>
+            <button name="action_try_again" position="after">
+                <button name="action_yes" type="object" string="Remove" invisible="state != 'held'" confirm="Remove this one?"/>
+                <button name="action_leave" type="object" string="Leave it there" invisible="state != 'held' or direction != 'out'"/>
+            </button>
+        </field>
+    </record>
+</odoo>

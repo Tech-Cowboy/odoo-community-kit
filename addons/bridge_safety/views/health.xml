@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="health_form" model="ir.ui.view">
+        <field name="name">staff.bridge.health.form</field>
+        <field name="model">staff.bridge.health</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_compare" type="object" string="Compare both sides" class="btn-primary"/>
+                    <button name="action_check" type="object" string="Check the connection"/>
+                    <button name="action_refresh" type="object" string="Refresh"/>
+                </header>
+                <sheet>
+                    <field name="state" invisible="1"/>
+                    <div class="alert alert-success" role="status" invisible="state != 'good'">
+                        <h2 class="mb-0"><field name="headline" class="d-inline"/></h2>
+                    </div>
+                    <div class="alert alert-info" role="status" invisible="state != 'busy'">
+                        <h2><field name="headline" class="d-inline"/></h2>
+                        <field name="advice"/>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'bad'">
+                        <h2><field name="headline" class="d-inline"/></h2>
+                        <field name="advice"/>
+                    </div>
+                    <div invisible="not held_ids" class="mt-4 mb-4">
+                        <h3>Held back</h3>
+                        <field name="held_ids" nolabel="1">
+                            <list create="0" delete="0" edit="0" no_open="1">
+                                <field name="direction" optional="show"/>
+                                <field name="result" string="What would be removed"/>
+                                <field name="create_date" string="Since" optional="hide"/>
+                            </list>
+                        </field>
+                        <button name="action_yes" type="object" string="It's right, remove them" class="btn-danger" confirm="Remove everything on this list?"/>
+                    </div>
+                    <div invisible="not failed_ids" class="mt-4 mb-4">
+                        <h3>Could not be sent</h3>
+                        <field name="failed_ids" nolabel="1">
+                            <list create="0" delete="0" edit="0" no_open="1">
+                                <field name="direction" optional="show"/>
+                                <field name="kind"/>
+                                <field name="result"/>
+                            </list>
+                        </field>
+                        <button name="action_try_again" type="object" string="Try again" class="btn-secondary"/>
+                    </div>
+                    <group>
+                        <group string="Contact">
+                            <field name="came"/>
+                            <field name="went"/>
+                            <field name="reached"/>
+                            <field name="key_until" invisible="not key_until"/>
+                        </group>
+                        <group string="In step">
+                            <field name="compared"/>
+                            <field name="different"/>
+                            <field name="waiting"/>
+                        </group>
+                    </group>
+                    <div invisible="not found_ids" class="mt-4">
+                        <h3>Found by the last comparison</h3>
+                        <field name="found_ids" nolabel="1">
+                            <list create="0" delete="0" edit="0" no_open="1">
+                                <field name="direction" optional="show"/>
+                                <field name="result"/>
+                                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'waiting'" decoration-danger="state in ('failed', 'held')"/>
+                            </list>
+                        </field>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_health" model="ir.actions.act_window">
+        <field name="name">Health</field>
+        <field name="res_model">staff.bridge.health</field>
+        <field name="view_mode">form</field>
+    </record>
+
+    <menuitem id="menu_health" name="Health" parent="staff_bridge.menu_bridge" action="action_health" sequence="0"/>
+</odoo>

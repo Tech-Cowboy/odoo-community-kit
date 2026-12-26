@@ -10,6 +10,7 @@ Small, free add-ons for Odoo 20 Community. Each one comes with a video that buil
 | Bookings both ways | Appointments booked in Odoo Enterprise, checked in by the staff in Community: arrived or no-show goes back. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/bookings.md](docs/bookings.md) |
 | Texts to staff | Short messages written in Community, sent by the SMS service of Odoo Enterprise, only to people who said yes. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/texts.md](docs/texts.md) |
 | Points and booking | Staff see their points from Odoo Enterprise and book a workshop with them, through one safe server action. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/points.md](docs/points.md) |
+| Safety net | One page that shows if the bridge works, one message when it doesn't, and a stop before mass deletions. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/safety.md](docs/safety.md) |
 
 LGPL-3, no warranty. Try it with made-up data before you use it for real. Not approved or endorsed by Odoo.
 

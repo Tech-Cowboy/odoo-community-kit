@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A comparison that can't reach Enterprise fails, and Odoo switches off a job that has been failing for a week. This one doesn't fail. -->
+    <record id="staff_bridge.cron_compare" model="ir.cron">
+        <field name="code">model._compare_safely() if env['ir.config_parameter'].sudo().get_str('staff_bridge.key') else None</field>
+    </record>
+</odoo>
