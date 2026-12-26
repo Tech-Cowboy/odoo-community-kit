@@ -1,0 +1,256 @@
+from datetime import date, timedelta
+
+from odoo import fields
+from odoo.exceptions import AccessError
+from odoo.tests import JsonRpcException, freeze_time, tagged
+
+from odoo.addons.staff_own.tests.common import NO, StaffCase
+
+SECRET = ("stored_goes_well", "stored_work_on", "stored_private_note", "stored_answer_1")
+
+
+@tagged("post_install", "-at_install")
+class TestReviews(StaffCase):
+
+    def setUp(self):
+        super().setUp()
+        self.review = self.by("Dana", self.env["staff.review"]).create({
+            "employee_id": self.people["Owen"].id, "goes_well": "Careful with plants", "work_on": "Ask earlier", "private_note": "May lead the team soon",
+            "goal_ids": [(0, 0, {"name": "Learn the irrigation computer", "due": fields.Date.today() + timedelta(days=3)})]})
+
+    def answer(self, who="Owen"):
+        self.by("Dana", self.review).action_ask()
+        self.by(who, self.review).write({"answer_1": "The tomatoes"})
+        self.by(who, self.review).action_send()
+
+    # ------------------------------------------------------------ who sees what, and when
+    def test_nothing_is_seen_before_they_are_asked(self):
+        self.assertHidden("Owen", self.review, "date")
+        self.assertHidden("Owen", self.review.goal_ids, "name")
+
+    def test_the_managers_part_is_seen_when_it_is_done_and_not_before(self):
+        self.by("Dana", self.review).action_ask()
+        for step in ("asked", "ready", "done"):
+            mine = self.by("Owen", self.review)
+            self.assertEqual(mine.state, step)
+            seen = step == "done"
+            self.assertEqual([mine.goes_well, mine.work_on], ["Careful with plants", "Ask earlier"] if seen else [False, False])
+            self.assertEqual(mine.goal_ids.mapped("name"), ["Learn the irrigation computer"] if seen else [])
+            self.assertFalse(mine.private_note)
+            if not seen:  # guessing doesn't help either
+                self.assertFalse(mine.search([("goal_ids.name", "like", "Learn%")]))
+            if step == "asked":
+                self.by("Owen", self.review).write({"answer_1": "The tomatoes"})
+                self.by("Owen", self.review).action_send()
+            elif step == "ready":
+                self.by("Dana", self.review).action_done()
+
+    def test_answers_are_seen_when_they_are_sent_and_not_before(self):
+        self.by("Dana", self.review).action_ask()
+        self.by("Owen", self.review).write({"answer_1": "The tomatoes"})
+        self.by("Dana", self.review).write({"goes_well": "Careful", "date": "2030-01-01"})  # saving their part doesn't touch the answers
+        for who in ("Dana", "Alex"):
+            self.assertFalse(self.by(who, self.review).answer_1)
+            self.assertFalse(self.rpc(who, self.review, "web_read", specification={"answer_1": {}})[0]["answer_1"])
+        self.assertEqual(self.by("Owen", self.review).answer_1, "The tomatoes")
+        self.by("Owen", self.review).write({"answer_2": "More plants"})
+        self.by("Owen", self.review).action_send()
+        self.assertEqual([self.by("Dana", self.review).answer_1, self.review.answer_2], ["The tomatoes", "More plants"])
+
+    def test_writing_one_thing_leaves_the_others(self):
+        self.by("Dana", self.review).write({"work_on": "Ask much earlier"})
+        dana = self.by("Dana", self.review)
+        self.assertEqual([dana.goes_well, dana.work_on, dana.private_note], ["Careful with plants", "Ask much earlier", "May lead the team soon"])
+
+    def test_nobody_answers_for_somebody_else(self):
+        self.answer()
+        words = {"answer_1": "Words he never said", "question_1": "?"}
+        for review in (self.by("Dana", self.review).copy(), self.by("Dana", self.review).with_context(default_answer_1="x").create({"employee_id": self.people["Owen"].id, **words})):
+            self.assertFalse(review.sudo().answer_1 or review.sudo().stored_answer_1 or review.question_1)
+
+    def test_the_private_note_never_gets_out(self):
+        self.answer()
+        self.by("Dana", self.review).action_done()
+        self.assertEqual(self.by("Alex", self.review).private_note, "May lead the team soon")
+        mine, web = self.by("Owen", self.review), {"private_note": {}, "goes_well": {}}
+        self.assertFalse(mine.export_data(["private_note"])["datas"][0][0])
+        self.assertEqual(self.rpc("Owen", self.review, "web_read", specification=web)[0], {"id": self.review.id, "private_note": False, "goes_well": "Careful with plants"})
+        for who in ("Owen", "Dana", "Alex"):  # the stored fields are for the code only
+            for name in SECRET:
+                with self.assertRaises(NO):
+                    self.by(who, self.review).read([name])
+                with self.assertRaises(NO):
+                    self.by(who, self.review).export_data([name])
+                with self.assertRaises(NO):  # guessing it letter by letter
+                    self.by(who, self.review).search([(name, "like", "May%")])
+                with self.assertRaises(NO):
+                    self.by(who, self.review)._read_group([], [name], ["__count"])
+                with self.assertRaises(NO):
+                    self.by(who, self.review).search([], order=name)
+        with self.assertRaises(ValueError):
+            mine.search([("private_note", "like", "May%")])
+
+    def test_nobody_reads_the_review_of_somebody_else(self):
+        self.answer()
+        self.by("Dana", self.review).action_done()
+        self.assertHidden("Lena", self.review, "question_1")
+        self.assertHidden("Lena", self.review.goal_ids, "name")
+        for values in ({"answer_1": "x"}, {"date": "2030-01-01"}):
+            with self.assertRaises(NO):
+                self.by("Lena", self.review).write(values)
+        with self.assertRaises(NO):
+            self.by("Lena", self.review.goal_ids).write({"reached": True})
+        with self.assertRaises(NO):
+            self.by("Lena", self.review).unlink()
+
+    def test_attachments_and_messages_follow_the_review(self):
+        self.by("Dana", self.review).action_ask()
+        file = self.by("Dana", self.env["ir.attachment"]).create({"name": "notes.txt", "raw": "aGk=", "res_model": "staff.review", "res_id": self.review.id})
+        self.assertEqual(self.file("Dana", f"/web/content/{file.id}").status_code, 200)
+        self.assertEqual(self.file("Lena", f"/web/content/{file.id}").status_code, 404)
+        message = self.env["mail.message"].search([("model", "=", "staff.review"), ("res_id", "=", self.review.id)])
+        self.assertTrue(self.by("Owen", message).body)
+        with self.assertRaises(AccessError):
+            self.by("Lena", message).read(["body"])
+        self.assertNotIn("Careful", message.body)
+
+    # ------------------------------------------------------------ who does what
+    def test_a_manager_is_like_anybody_else_in_their_own_review(self):
+        for who, manager in (("Dana", "Alex"), ("Alex", "Dana")):
+            with self.assertRaises(NO):
+                self.by(who, self.env["staff.review"]).create({"employee_id": self.people[who].id, "reviewer_id": self.users[manager].id})
+            own = self.by(manager, self.env["staff.review"]).create({"employee_id": self.people[who].id, "goes_well": "A lot", "private_note": "Raise in May"})
+            self.assertHidden(who, own, "date")
+            self.by(manager, own).action_ask()
+            mine = self.by(who, own)
+            self.assertFalse(mine.goes_well or mine.private_note)
+            for values in ({"goes_well": "Everything"}, {"private_note": "x"}, {"reviewer_id": self.users[who].id}, {"goal_ids": [(0, 0, {"name": "x"})]}, {"employee_id": self.people["Lena"].id}):
+                with self.assertRaises(NO):
+                    self.by(who, own).write(values)
+            for button in ("action_skip", "action_done", "action_open_again", "action_remind", "action_ask"):
+                with self.assertRaises(NO):
+                    getattr(self.by(who, own), button)()
+            with self.assertRaises(NO):
+                self.by(who, own).unlink()
+            self.by(who, own).write({"answer_2": "More plants"})
+            self.by(who, own).action_send()
+            self.by(manager, own).action_done()
+            self.assertEqual(self.by(who, own).goes_well, "A lot")
+            self.assertFalse(self.by(who, own).private_note)
+
+    def test_everybody_writes_only_their_part(self):
+        self.by("Dana", self.review).action_ask()
+        for values in ({"state": "done"}, {"goes_well": "Everything"}, {"date": "2030-01-01"}, {"question_1": "?"}, {"goal_ids": [(0, 0, {"name": "x"})]}):
+            with self.assertRaises(NO):
+                self.by("Owen", self.review).write(values)
+        for values in ({"answer_1": "Words he never said"}, {"state": "done"}, {"employee_id": self.people["Lena"].id}, {"reviewer_id": self.users["Owen"].id}):
+            with self.assertRaises(NO):
+                self.by("Dana", self.review).write(values)
+        for button in ("action_skip", "action_done", "action_open_again", "action_remind"):
+            with self.assertRaises(NO):
+                getattr(self.by("Owen", self.review), button)()
+        with self.assertRaises(NO):  # nothing answered yet
+            self.by("Owen", self.review).action_send()
+        self.by("Owen", self.review).write({"answer_1": "The tomatoes"})
+        self.by("Owen", self.review).action_send()
+        with self.assertRaises(NO):  # what is sent is sent
+            self.by("Owen", self.review).write({"answer_1": "Something else"})
+
+    def test_what_is_done_stays_until_it_is_opened_again(self):
+        self.answer()
+        with self.assertRaises(NO):  # nothing to read for them
+            self.by("Dana", self.review).write({"goes_well": False, "work_on": False})
+            self.by("Dana", self.review).action_done()
+        self.by("Dana", self.review).action_done()
+        with self.assertRaises(NO):
+            self.by("Dana", self.review).write({"goes_well": "Something else"})
+        self.by("Dana", self.review).write({"private_note": "Raise in May"})
+        self.by("Dana", self.review.goal_ids).write({"reached": True})
+        self.by("Dana", self.review).action_open_again()
+        self.assertFalse(self.by("Owen", self.review).goes_well)
+
+    def test_a_new_one_starts_at_the_start(self):
+        new = self.by("Dana", self.env["staff.review"]).with_context(default_state="done").create({"employee_id": self.people["Lena"].id, "state": "done"})
+        self.assertEqual(new.state, "planned")
+        with self.assertRaises(NO):
+            self.by("Owen", self.env["staff.review"]).create({"employee_id": self.people["Owen"].id})
+        with self.assertRaises(NO):  # somebody has to lead it who can open it
+            self.by("Dana", self.env["staff.review"]).create({"employee_id": self.people["Lena"].id, "reviewer_id": self.users["Owen"].id})
+        with self.assertRaises(NO):
+            self.by("Dana", self.env["staff.review"]).create({"employee_id": self.people["Alex"].id, "reviewer_id": self.users["Alex"].id})
+
+    # ------------------------------------------------------------ messages
+    def test_everybody_gets_each_message_once(self):
+        self.by("Dana", self.review).action_ask()
+        self.by("Dana", self.review).action_ask()
+        self.by("Dana", self.review).action_remind()  # asked today already
+        self.assertEqual(self.written_to(self.review), ["Owen Test"])
+        self.review.sudo().reminded_on = fields.Date.today() - timedelta(days=2)
+        self.by("Dana", self.review).action_remind()
+        self.by("Dana", self.review).action_remind()
+        self.assertEqual(self.written_to(self.review), ["Owen Test"] * 2)
+        self.by("Owen", self.review).write({"answer_1": "The tomatoes"})
+        self.by("Owen", self.review).action_send()
+        self.by("Dana", self.review).action_done()
+        self.assertEqual(self.written_to(self.review), ["Owen Test"] * 2 + ["Dana Test", "Owen Test"])
+
+    def test_a_message_is_in_the_language_of_its_reader(self):
+        self.env["res.lang"]._activate_lang("de_DE")
+        self.users["Owen"].lang = "de_DE"
+        self.by("Dana", self.review).write({"date": "2030-03-11"})
+        self.by("Dana", self.review).action_ask()
+        self.assertIn("Montag", self.env["mail.message"].search([("model", "=", "staff.review"), ("res_id", "=", self.review.id)]).subject)
+
+    def test_somebody_without_a_login_can_be_talked_to_as_well(self):
+        review = self.by("Dana", self.env["staff.review"]).create({"employee_id": self.people["Theo"].id, "goes_well": "Fast"})
+        self.by("Dana", review).action_ask()
+        self.by("Dana", review).action_remind()
+        self.by("Dana", review).action_skip()
+        self.by("Dana", review).action_done()
+        self.assertEqual((review.state, self.written_to(review)), ("done", []))
+
+    # ------------------------------------------------------------ settings, days and the start page
+    def test_questions_come_from_the_settings_and_stay(self):
+        settings = self.env["res.config.settings"].create({"review_question_1": "What was fun?", "review_question_3": False})
+        settings.execute()
+        self.by("Dana", self.review).action_ask()
+        self.assertEqual((self.review.question_1, self.review.question_3), ("What was fun?", False))
+        self.env.company.review_question_1 = "What else?"
+        self.assertEqual(self.review.question_1, "What was fun?")
+
+    @freeze_time("2026-03-10 03:00:00")  # still March 9 in Los Angeles
+    def test_days_are_those_of_the_reader_also_when_the_company_is_on_utc(self):
+        self.env.company.tz = "UTC"
+        self.users["Dana"].tz = "America/Los_Angeles"
+        dana = self.by("Dana", self.env["staff.review"])
+        self.assertEqual(dana.create({"employee_id": self.people["Lena"].id}).date, date(2026, 3, 23))
+        self.by("Dana", self.review).write({"date": "2026-03-09"})
+        line = next(line for part in self.by("Dana", self.env["staff.desk"]).load()["parts"] if part["order"] == 110 for line in part["lines"] if line["id"] == self.review.id)
+        self.assertFalse(line["late"])
+
+    def test_the_start_page_says_what_waits(self):
+        def lines(who, order):
+            return [(line["name"], line["id"]) for part in self.by(who, self.env["staff.desk"]).load()["parts"] if part["order"] == order for line in part["lines"]]
+
+        self.assertEqual(lines("Dana", 110), [("Owen Test", self.review.id)])
+        self.assertFalse(lines("Owen", 20))
+        self.by("Dana", self.review).action_ask()
+        self.assertEqual(lines("Owen", 20), [("Talk with Dana Test", self.review.id)])
+        self.assertFalse(lines("Lena", 20))
+        self.by("Owen", self.review).write({"answer_1": "The tomatoes"})
+        self.by("Owen", self.review).action_send()
+        self.assertFalse(lines("Owen", 80))
+        self.by("Dana", self.review).action_done()
+        self.assertEqual(lines("Owen", 80), [("Learn the irrigation computer", self.review.id)])
+        self.assertEqual(lines("Dana", 115), [("Owen Test", self.review.id)])
+        self.assertFalse(lines("Dana", 110) + lines("Lena", 80) + lines("Alex", 115))
+
+    def test_another_company_sees_nothing(self):
+        other = self.env["res.company"].create({"name": "Somewhere else"})
+        self.users["Dana"].write({"company_ids": [(4, other.id)]})
+        self.assertFalse(self.by("Dana", self.env["staff.review"]).with_context(allowed_company_ids=other.ids).search([]))
+        with self.assertRaises(JsonRpcException):
+            self.rpc("Dana", self.review, "read", fields=["date"], context={"allowed_company_ids": other.ids})
+        for button in ("action_ask", "action_skip", "action_done", "action_open_again", "action_remind"):
+            with self.assertRaises(NO):
+                getattr(self.by("Dana", self.review).with_context(allowed_company_ids=other.ids), button)()

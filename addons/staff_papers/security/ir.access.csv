@@ -1,0 +1,8 @@
+id,name,model_id,group_id/id,operation,domain
+paper_manager,Managers write papers and see who signed,staff.paper,hr.group_hr_user,crud,
+paper_company,Only in the chosen companies,staff.paper,,crud,"[('company_id', 'in', company_ids)]"
+paper_file,"The file is only changed on the paper itself, which looks whether somebody has signed",ir.attachment,,cud,"['|', ('res_model', '!=', 'staff.paper'), ('res_field', '=', False)]"
+sign_mine,Everybody reads the papers they were asked to sign,staff.paper.sign,base.group_user,r,"[('employee_id.user_id', '=', user.id)]"
+sign_name,They type their name until they have signed,staff.paper.sign,base.group_user,u,"[('employee_id.user_id', '=', user.id), ('state', '=', 'open')]"
+sign_manager,"Managers see every signature, and change none",staff.paper.sign,hr.group_hr_user,r,
+sign_company,Only in the chosen companies,staff.paper.sign,,crud,"[('employee_id.company_id', 'in', company_ids)]"

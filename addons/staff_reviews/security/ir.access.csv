@@ -1,0 +1,8 @@
+id,name,model_id,group_id/id,operation,domain
+review_mine,"Everybody reads their own, once they are asked to prepare it",staff.review,base.group_user,r,"[('employee_id.user_id', '=', user.id), ('state', '!=', 'planned')]"
+review_answer,They answer until they send it,staff.review,base.group_user,u,"[('employee_id.user_id', '=', user.id), ('state', '=', 'asked')]"
+review_manager,Managers plan and write those of others,staff.review,hr.group_hr_user,crud,"[('employee_id.user_id', '!=', user.id)]"
+review_company,Only in the chosen companies,staff.review,,crud,"[('employee_id.company_id', 'in', company_ids)]"
+goal_mine,Everybody reads their own goals once the review is done,staff.review.goal,base.group_user,r,"[('review_id.employee_id.user_id', '=', user.id), ('review_id.state', '=', 'done')]"
+goal_manager,Managers write the goals of others,staff.review.goal,hr.group_hr_user,crud,"[('review_id.employee_id.user_id', '!=', user.id)]"
+goal_company,Only in the chosen companies,staff.review.goal,,crud,"[('review_id.employee_id.company_id', 'in', company_ids)]"

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="settings_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.staff.costs</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr.res_config_settings_view_form"/>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='hr']" position="inside">
+                <block title="Expenses" name="staff_costs">
+                    <setting string="Driving one's own car" help="What people get back for each mile or kilometer. Expenses keep the rate they were written down with." company_dependent="1">
+                        <field name="cost_rate" class="w-25"/><span class="mx-2">for each</span><field name="cost_unit" class="w-25"/>
+                        <div class="text-muted mt-2">Look up the official rate and change it here when it changes. In the United States the IRS publishes it: <a href="https://www.irs.gov/tax-professionals/standard-mileage-rates" target="_blank">irs.gov, standard mileage rates</a>.</div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

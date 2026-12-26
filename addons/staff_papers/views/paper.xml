@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- What managers see: the paper on the left, who has signed on the right. -->
+    <record id="paper_form" model="ir.ui.view">
+        <field name="name">staff.paper.form</field>
+        <field name="model">staff.paper</field>
+        <field name="arch" type="xml">
+            <form string="Paper" class="o_staff_form" disable_autofocus="1">
+                <header invisible="not active">
+                    <button name="action_ask" type="object" string="Ask them to sign" class="btn-primary" invisible="asked" confirm="Everybody this is for gets a message now. Go on?"/>
+                    <button name="action_ask" type="object" string="Ask who is new" class="btn-primary" invisible="not asked or not not_asked"/>
+                    <button name="action_remind" type="object" string="Remind who is missing" class="btn-secondary" invisible="not missing"/>
+                    <button name="action_new_version" type="object" string="New version" class="btn-secondary" invisible="not signed" confirm="The new version has to be signed by everybody again. This one is put away with its signatures. Go on?"/>
+                </header>
+                <sheet>
+                    <field name="active" invisible="1"/><field name="signed" invisible="1"/><field name="missing" invisible="1"/><field name="not_asked" invisible="1"/>
+                    <widget name="web_ribbon" title="Old version" bg_color="text-bg-secondary" invisible="active"/>
+                    <div class="o_staff_head">
+                        <h1><field name="name" placeholder="Title of the paper" readonly="signed"/></h1>
+                        <div class="o_staff_facts" invisible="not id">
+                            <span>Version <field name="version"/></span>
+                            <span class="o_part" invisible="not missing"><field name="signed" id="signed_part"/> of <field name="asked"/> signed</span>
+                            <span class="o_full" invisible="missing or not signed">All <field name="asked" id="asked_all"/> signed</span>
+                        </div>
+                    </div>
+                    <div class="alert alert-danger mt-3 mb-0" role="alert" invisible="not changed">This is not the text that was signed. Somebody has changed it in the database, past this screen.</div>
+                    <p class="o_staff_hint" invisible="id">Write the paper here or add a PDF, and choose whom it is for. Nobody gets a message before you ask them to sign.</p>
+                    <p class="o_staff_hint" invisible="not id or asked or not active">Nobody was asked yet. Read it once more, then press Ask them to sign.</p>
+                    <p class="o_staff_hint" invisible="not asked or not not_asked or not active"><field name="not_asked" id="new_people" class="d-inline"/> not asked yet, because they are new here or were added later.</p>
+                    <p class="o_staff_hint" invisible="not signed or not active">This paper has been signed, so its text can't change any more. For a change, make a new version.</p>
+                    <group>
+                        <group>
+                            <field name="who" widget="radio" options="{'horizontal': true}"/>
+                            <field name="employee_ids" widget="many2many_avatar_employee" invisible="who != 'some'" required="who == 'some'" options="{'no_create': true}"/>
+                        </group>
+                        <group>
+                            <field name="file" widget="binary" options="{'accepted_file_extensions': '.pdf'}" readonly="signed" invisible="signed and not file"/>
+                            <field name="previous_id" invisible="not previous_id"/>
+                        </group>
+                    </group>
+                    <div class="o_staff_two o_wide_first">
+                        <section>
+                            <h2>What they read</h2>
+                            <div class="o_staff_file" invisible="not asked or not file"><field name="file" id="file_shown" widget="pdf_viewer" readonly="1"/></div>
+                            <field name="body" class="o_staff_text" readonly="signed" invisible="signed and not body" placeholder="Write it here, or add a PDF above" options="{'allowAttachmentCreation': false, 'allowMediaDocuments': false, 'allowVideo': false}"/>
+                        </section>
+                        <section invisible="not asked">
+                            <h2>Signatures</h2>
+                            <field name="sign_ids" nolabel="1">
+                                <list create="0" delete="0" edit="0" no_open="1" limit="80">
+                                    <field name="state" column_invisible="1"/>
+                                    <field name="employee_id" widget="many2one_avatar_employee" options="{'no_open': true}"/>
+                                    <field name="status" width="120px" decoration-success="state == 'signed'" decoration-warning="state == 'open'"/>
+                                    <field name="signed_on" string="When" width="135px"/>
+                                </list>
+                                <kanban create="0" delete="0" edit="0" can_open="0">
+                                    <field name="state"/>
+                                    <templates><t t-name="card">
+                                        <div class="d-flex justify-content-between align-items-center gap-2">
+                                            <field name="employee_id" widget="many2one_avatar_employee" options="{'display_avatar_name': True, 'no_open': True}"/>
+                                            <span class="text-end"><field name="status" widget="badge" decoration-success="state == 'signed'" decoration-warning="state == 'open'"/><field name="signed_on" class="d-block text-muted"/></span>
+                                        </div>
+                                    </t></templates>
+                                </kanban>
+                            </field>
+                            <p class="o_staff_small" invisible="not signed">Fingerprint of this text, kept with every signature:<br/><field name="fingerprint" class="o_staff_fingerprint"/></p>
+                        </section>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="paper_list" model="ir.ui.view">
+        <field name="name">staff.paper.list</field>
+        <field name="model">staff.paper</field>
+        <field name="arch" type="xml">
+            <list string="All papers">
+                <field name="name"/>
+                <field name="version"/>
+                <field name="who"/>
+                <field name="signed"/>
+                <field name="missing" string="Missing" decoration-warning="missing &gt; 0" decoration-muted="not missing"/>
+                <field name="not_asked" string="Not asked" optional="show" decoration-muted="not not_asked"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="paper_cards" model="ir.ui.view">
+        <field name="name">staff.paper.kanban</field>
+        <field name="model">staff.paper</field>
+        <field name="arch" type="xml">
+            <kanban class="o_staff_cards">
+                <field name="asked"/><field name="signed"/>
+                <templates><t t-name="card">
+                    <field name="display_name" class="fw-bold fs-5"/>
+                    <span class="text-muted">For: <field name="who"/></span>
+                    <span t-if="record.asked.raw_value"><t t-out="record.signed.raw_value"/> of <t t-out="record.asked.raw_value"/> signed</span>
+                    <span t-else="" class="text-muted">Nobody was asked yet</span>
+                </t></templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="paper_search" model="ir.ui.view">
+        <field name="name">staff.paper.search</field>
+        <field name="model">staff.paper</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="old" string="Old versions" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_papers" model="ir.actions.act_window">
+        <field name="name">All papers</field>
+        <field name="res_model">staff.paper</field>
+        <field name="path">staff-papers</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No papers yet</p>
+            <p>House rules, what to do in a storm, who has a key: write it down or add a PDF, and have everybody sign it.</p>
+        </field>
+    </record>
+    <menuitem id="menu_papers" name="All papers" parent="staff_own.menu_root" action="action_papers" sequence="30" groups="hr.group_hr_user"/>
+</odoo>

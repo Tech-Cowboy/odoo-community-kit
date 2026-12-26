@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="staff_costs.Receipt">
+        <div class="o_receipt" t-att-class="{ o_filled: this.value }">
+            <t t-if="this.value">
+                <a class="o_receipt_shown" t-att-href="this.link" target="_blank" title="Open it in full size">
+                    <span t-if="this.isPdf or this.state.broken" class="o_receipt_file"><i class="oi" data-icon="description" aria-hidden="true"/><span t-if="this.value.filename" t-out="this.value.filename"/><t t-else="">The receipt</t></span>
+                    <img t-else="" t-att-src="this.picture" alt="Receipt" t-on-error="() => { this.state.broken = true; }"/>
+                </a>
+            </t>
+            <p t-elif="this.props.readonly" class="o_receipt_none">No receipt</p>
+            <t t-if="!this.props.readonly">
+                <input type="file" class="d-none" accept="image/*,application/pdf" t-ref="this.picker" t-on-change="this.onPicked"/>
+                <div class="o_receipt_buttons">
+                    <button type="button" class="btn o_receipt_pick" t-att-class="this.value ? 'btn-secondary' : 'btn-primary'" t-att-disabled="this.state.busy" t-on-click="() => this.picker().click()">
+                        <i class="oi" data-icon="photo_camera" aria-hidden="true"/><t t-if="this.value">Take another one</t><t t-else="">Photo of the receipt</t>
+                    </button>
+                    <button t-if="this.value" type="button" class="btn btn-secondary" t-on-click="() => this.remove()">Remove</button>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

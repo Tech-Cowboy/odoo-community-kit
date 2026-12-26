@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="staff_own.Desk">
+        <Layout className="'o_staff_desk'">
+            <div class="o_staff_page">
+                <div class="o_staff_start">
+                    <h1>Waiting for you</h1>
+                    <div t-if="this.state.buttons.length" class="o_staff_buttons">
+                        <button t-foreach="this.state.buttons" t-as="button" t-key="button.name" class="btn" t-att-class="button_first ? 'btn-primary' : 'btn-secondary'" t-on-click="() => this.open(button)">
+                            <i class="oi" t-att-data-icon="button.icon" aria-hidden="true"/><span t-out="button.name"/>
+                        </button>
+                    </div>
+                </div>
+                <div t-if="!this.sides.length" class="o_staff_nothing">
+                    <i class="oi" data-icon="check_circle" aria-hidden="true"/>
+                    <b>Nothing waits for you</b>
+                    <span>New papers, questions and answers show up here. You get a message as well.</span>
+                </div>
+                <div class="o_staff_sides" t-att-class="{ o_two: this.sides.length === 2 }">
+                    <div t-foreach="this.sides" t-as="parts" t-key="parts_index">
+                        <section t-foreach="parts" t-as="part" t-key="part.name" t-att-data-part="part.order">
+                            <h2><i class="oi" t-att-data-icon="part.icon" aria-hidden="true"/><span t-out="part.name"/></h2>
+                            <div t-foreach="this.shown(part)" t-as="line" t-key="line_index" class="o_staff_line" t-att-class="{ o_late: line.late }">
+                                <button class="o_open" t-on-click="() => this.open(line)">
+                                    <span class="o_what"><b t-out="line.name"/><span t-if="line.text" t-out="line.text"/></span>
+                                    <span t-if="line.side" class="o_side" t-out="line.side"/>
+                                    <i t-if="!line.button" class="oi" data-icon="chevron_right" aria-hidden="true"/>
+                                </button>
+                                <button t-if="line.button" class="btn btn-secondary o_do" t-att-disabled="this.state.busy" t-on-click="() => this.press(line)" t-out="line.button"/>
+                            </div>
+                            <button t-if="part.lines.length &gt; this.shown(part).length" class="btn btn-link o_more" t-on-click="() => this.state.all.push(part.order)">Show all <t t-out="part.lines.length"/></button>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </Layout>
+    </t>
+</templates>

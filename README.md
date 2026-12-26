@@ -14,6 +14,7 @@ Small, free add-ons for Odoo 20 Community. Each one comes with a video that buil
 | Home screen and phone bar | Every app as a tile, one search for apps, pages and records, a number where something waits, and four places at the bottom of the phone | [docs/home-screen.md](docs/home-screen.md) |
 | Tidy | Boards, lists and forms that are easier to read, on a phone too, with a switch for every user | [docs/tidy.md](docs/tidy.md) |
 | White label | Your own name, logo and colors, set on one page: login page, browser tab, phone app, emails and menus | [docs/white-label.md](docs/white-label.md) |
+| Reviews, papers and expenses | Talks that both sides prepare, papers that everybody reads and signs, and money back for receipts and miles. Staff see only their own | [docs/hr-tools.md](docs/hr-tools.md) |
 
 LGPL-3, no warranty. Try it with made-up data before you use it for real. Not approved or endorsed by Odoo.
 

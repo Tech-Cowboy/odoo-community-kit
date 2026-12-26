@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cost_form" model="ir.ui.view">
+        <field name="name">staff.cost.form</field>
+        <field name="model">staff.cost</field>
+        <field name="arch" type="xml">
+            <form string="Expense" class="o_staff_form" disable_autofocus="1">
+                <header invisible="mine or not id" groups="hr.group_hr_user">
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'asked'"/>
+                    <button name="action_decline" type="object" string="Decline" class="btn-secondary" invisible="state != 'asked'"/>
+                    <button name="action_paid" type="object" string="Paid back" class="btn-primary" invisible="state != 'approved'"/>
+                    <button name="action_undo" type="object" string="Undo" class="btn-secondary" invisible="state not in ('approved', 'paid', 'declined')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="asked,approved,paid"/>
+                </header>
+                <sheet>
+                    <field name="mine" invisible="1"/><field name="can_edit" invisible="1"/><field name="currency_id" invisible="1"/><field name="employee_id" id="who" invisible="1"/><field name="rate" invisible="1"/>
+                    <div class="o_staff_head">
+                        <h1><field name="name" class="w-100" placeholder="What did you spend it on?" readonly="not can_edit"/></h1>
+                        <div class="o_staff_amount" invisible="not amount"><field name="amount"/></div>
+                    </div>
+                    <div class="o_staff_facts mt-2" invisible="not id or not mine"><span invisible="state != 'draft'"><field name="status" id="status_draft"/></span><span class="o_part" invisible="state not in ('asked', 'declined')"><field name="status" id="status_open"/></span><span class="o_full" invisible="state not in ('approved', 'paid')"><field name="status" id="status_good"/></span></div>
+
+                    <p class="o_staff_hint" invisible="employee_id">Your login isn't linked to an employee yet. Please ask a manager to do that first.</p>
+                    <div class="alert alert-warning mt-3 mb-0" role="status" invisible="state != 'declined' or not mine"><field name="answered_by_id" class="d-block mb-1 fw-bold" options="{'no_open': true}"/><field name="answer" id="their_answer" class="d-block m-0" readonly="1"/></div>
+
+                    <field name="kind" widget="radio" class="o_staff_pick" options="{'horizontal': true}" invisible="not can_edit"/>
+                    <div class="o_staff_two" invisible="not employee_id">
+                        <section>
+                            <group>
+                                <field name="employee_id" widget="many2one_avatar_employee" invisible="mine" options="{'no_open': true}"/>
+                                <field name="price" invisible="kind != 'bought' or not can_edit"/>
+                                <label for="distance" invisible="kind != 'drove'"/>
+                                <div class="o_staff_distance" invisible="kind != 'drove'">
+                                    <field name="distance" readonly="not can_edit" options="{'hide_trailing_zeros': true}"/><field name="unit" readonly="1"/>
+                                    <field name="rate_text" invisible="not rate"/>
+                                </div>
+                                <field name="date" readonly="not can_edit"/>
+                                <field name="note" readonly="not can_edit" invisible="not note and not can_edit" placeholder="Where you drove, or why there is no receipt"/>
+                                <field name="answered_by_id" string="Approved by" invisible="state not in ('approved', 'paid')" options="{'no_open': true}"/>
+                                <field name="paid_on" invisible="not paid_on"/>
+                            </group>
+                            <div groups="hr.group_hr_user" invisible="mine or state not in ('asked', 'declined')">
+                                <label for="answer" string="Your answer"/>
+                                <field name="answer" readonly="state != 'asked'" placeholder="They read this. Needed when you decline"/>
+                            </div>
+                        </section>
+                        <section invisible="kind != 'bought'">
+                            <field name="receipt" widget="staff_receipt" readonly="not can_edit"/>
+                        </section>
+                    </div>
+                    <button name="action_send" type="object" string="Send it" class="btn-primary o_staff_main" invisible="not can_edit"/>
+                    <button name="action_take_back" type="object" string="Take it back" class="btn-secondary o_staff_main" invisible="not mine or state != 'asked'"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cost_list" model="ir.ui.view">
+        <field name="name">staff.cost.list</field>
+        <field name="model">staff.cost</field>
+        <field name="arch" type="xml">
+            <list string="Expenses">
+                <header>
+                    <button name="action_approve" type="object" string="Approve" groups="hr.group_hr_user"/>
+                    <button name="action_paid" type="object" string="Paid back" groups="hr.group_hr_user"/>
+                </header>
+                <field name="date"/>
+                <field name="employee_id" widget="many2one_avatar_employee" options="{'no_open': true}" groups="hr.group_hr_user"/>
+                <field name="name"/>
+                <field name="currency_id" column_invisible="1"/><field name="state" column_invisible="1"/>
+                <field name="amount" sum="Total"/>
+                <field name="status" widget="badge" decoration-warning="state == 'asked'" decoration-info="state == 'approved'" decoration-success="state == 'paid'" decoration-danger="state == 'declined'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cost_cards" model="ir.ui.view">
+        <field name="name">staff.cost.kanban</field>
+        <field name="model">staff.cost</field>
+        <field name="arch" type="xml">
+            <kanban class="o_staff_cards">
+                <field name="currency_id"/><field name="state"/>
+                <templates><t t-name="card">
+                    <div class="d-flex justify-content-between align-items-baseline gap-2"><field name="name" class="fw-bold fs-5"/><field name="amount" class="fw-bold text-nowrap"/></div>
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <span class="text-muted"><field name="date"/><span groups="hr.group_hr_user"> · <field name="employee_id" options="{'no_open': True}"/></span></span>
+                        <field name="status" widget="badge" decoration-warning="state == 'asked'" decoration-info="state == 'approved'" decoration-success="state == 'paid'" decoration-danger="state == 'declined'"/>
+                    </div>
+                </t></templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="cost_search" model="ir.ui.view">
+        <field name="name">staff.cost.search</field>
+        <field name="model">staff.cost</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="employee_id"/>
+                <filter name="mine" string="Mine" domain="[('employee_id.user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="asked" string="To approve" domain="[('state', '=', 'asked')]"/>
+                <filter name="approved" string="To pay back" domain="[('state', '=', 'approved')]"/>
+                <filter name="paid" string="Paid back" domain="[('state', '=', 'paid')]"/>
+                <group>
+                    <filter name="by_person" string="Name" context="{'group_by': 'employee_id'}"/>
+                    <filter name="by_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_costs" model="ir.actions.act_window">
+        <field name="name">Expenses</field>
+        <field name="res_model">staff.cost</field>
+        <field name="path">staff-expenses</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No expenses yet</p>
+            <p>Paid for something at work, or used your own car? Put it in here. Once a manager has said yes, you get the money back.</p>
+        </field>
+    </record>
+    <menuitem id="menu_costs" name="Expenses" parent="staff_own.menu_root" action="action_costs" sequence="40"/>
+</odoo>

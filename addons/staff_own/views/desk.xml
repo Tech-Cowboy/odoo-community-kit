@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_desk" model="ir.actions.client">
+        <field name="name">Staff Desk</field>
+        <field name="tag">staff_own.desk</field>
+        <field name="path">staff-desk</field>
+    </record>
+
+    <menuitem id="menu_root" name="Staff Desk" sequence="80" web_icon="staff_own,static/description/icon.png"/>
+    <menuitem id="menu_desk" name="Waiting" parent="menu_root" action="action_desk" sequence="1"/>
+</odoo>

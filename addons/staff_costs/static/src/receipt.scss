@@ -1,0 +1,66 @@
+// The receipt: a big place to press while it is missing, the photo itself afterwards.
+.o_field_staff_receipt {
+    display: block;
+    width: 100%;
+    margin: 0;
+}
+
+.o_receipt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem;
+    min-height: 11rem;
+    padding: 1rem;
+    border: 1px solid $o-gray-300;
+    border-radius: $o-border-radius-lg;
+    background: $o-gray-100;
+
+    .o_receipt_shown {
+        display: block;
+        max-width: 100%;
+    }
+
+    img {
+        max-width: 100%;
+        max-height: 26rem;
+        border-radius: $o-border-radius;
+        background: $o-white;
+    }
+
+    .o_receipt_file {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        overflow-wrap: anywhere;
+
+        .oi {
+            font-size: 1.75rem;
+        }
+    }
+
+    .o_receipt_none {
+        margin: 0;
+        color: $o-gray-700;
+    }
+
+    .o_receipt_buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .5rem;
+    }
+
+    .o_receipt_pick {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    @include media-breakpoint-down(md) {
+        .btn {
+            min-height: 2.9rem;
+        }
+    }
+}

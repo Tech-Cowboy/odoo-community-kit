@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- What is in every message: one or two sentences and a button. What was written about somebody stays in Odoo, because emails travel. -->
+    <template id="message">
+        <p style="margin: 0 0 16px 0; font-size: 15px;" t-out="text"/>
+        <p style="margin: 0;"><a t-att-href="url" style="display: inline-block; padding: 10px 18px; border-radius: 4px; background: #155e6b; color: #ffffff; font-weight: bold; text-decoration: none;" t-out="button"/></p>
+    </template>
+</odoo>

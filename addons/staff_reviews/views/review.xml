@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One form for both sides. "mine" is whether it is about whoever reads it: then the questions can be answered, and the rest only be read. -->
+    <record id="review_form" model="ir.ui.view">
+        <field name="name">staff.review.form</field>
+        <field name="model">staff.review</field>
+        <field name="arch" type="xml">
+            <form string="Review" class="o_staff_form" disable_autofocus="1">
+                <header invisible="mine">
+                    <button name="action_ask" type="object" string="Ask them to prepare" class="btn-primary" invisible="state != 'planned'"/>
+                    <button name="action_done" type="object" string="Done, let them read it" class="btn-primary" invisible="state != 'ready'"/>
+                    <button name="action_skip" type="object" string="Go on without answers" class="btn-secondary" invisible="not id or state not in ('planned', 'asked')"/>
+                    <button name="action_open_again" type="object" string="Open again" class="btn-secondary" invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="mine" invisible="1"/>
+                    <div class="o_staff_head" invisible="not mine">
+                        <h1>Talk with <field name="reviewer_id" id="talk_with" readonly="1" options="{'no_open': true}"/></h1>
+                        <field name="status" widget="badge" decoration-warning="state == 'asked'" decoration-info="state == 'ready'" decoration-success="state == 'done'"/>
+                    </div>
+                    <div class="o_staff_head" invisible="mine">
+                        <h1><field name="employee_id" widget="many2one_avatar_employee" placeholder="Who is it about?" readonly="state != 'planned'"
+                                   options="{'no_create': true, 'no_open': true}" domain="[('user_id', '!=', uid)]"/></h1>
+                    </div>
+
+                    <p class="o_staff_hint" invisible="id">Choose who and when, then press Ask them to prepare. They get a message, and a few questions to think about.</p>
+                    <p class="o_staff_hint" invisible="mine or not id or state != 'planned'">Only managers know about this talk so far. Press Ask them to prepare when you want to tell them.</p>
+                    <p class="o_staff_hint" invisible="mine or state != 'asked'">No answers yet. Meanwhile, you can start with the manager's part.</p>
+                    <p class="o_staff_hint" invisible="mine or state != 'ready'">After your talk, finish the manager's part and the goals. They can read it once you press Done.</p>
+                    <p class="o_staff_hint" invisible="mine or state != 'done'">They can read this now, except for the private note.</p>
+                    <p class="o_staff_hint" invisible="not mine or state != 'asked'">Take your time with these questions. Nobody but you and the managers reads your answers.</p>
+                    <p class="o_staff_hint" invisible="not mine or state != 'ready'">Your answers are sent. What comes out of the talk will be here for you to read.</p>
+
+                    <group>
+                        <group><field name="date" readonly="mine or state == 'done'"/></group>
+                        <group invisible="mine"><field name="reviewer_id" readonly="state == 'done'" options="{'no_create': true, 'no_open': true}" domain="[('all_group_ids', 'in', %(hr.group_hr_user)d)]"/></group>
+                    </group>
+
+                    <div class="o_staff_two">
+                        <section invisible="state == 'planned' or (not mine and state == 'asked')">
+                            <h2><span invisible="mine">In their own words</span><span invisible="not mine">Your answers</span></h2>
+                            <div invisible="not question_1"><field name="question_1" class="o_question"/><field name="answer_1" readonly="not mine or state != 'asked'" placeholder="Write as much or as little as you like"/></div>
+                            <div invisible="not question_2"><field name="question_2" class="o_question"/><field name="answer_2" readonly="not mine or state != 'asked'"/></div>
+                            <div invisible="not question_3"><field name="question_3" class="o_question"/><field name="answer_3" readonly="not mine or state != 'asked'"/></div>
+                            <button name="action_send" type="object" string="Send my answers" class="btn-primary o_staff_main" invisible="not mine or state != 'asked'"/>
+                        </section>
+                        <section invisible="not id or (mine and state != 'done')">
+                            <h2><span invisible="mine">The manager's part</span><span invisible="not mine">What was written down</span></h2>
+                            <label for="goes_well"/><field name="goes_well" readonly="mine or state == 'done'"/>
+                            <label for="work_on"/><field name="work_on" readonly="mine or state == 'done'"/>
+                            <div class="o_staff_private" invisible="mine" groups="hr.group_hr_user">
+                                <label for="private_note"/><field name="private_note" placeholder="Only managers see this, never the person it is about"/>
+                            </div>
+                        </section>
+                    </div>
+                    <section class="o_staff_goals" invisible="not id or (mine and state != 'done')">
+                        <h2>Goals</h2>
+                        <field name="goal_ids" readonly="mine">
+                            <list editable="bottom" decoration-muted="reached"><field name="name" placeholder="What should be different by then?"/><field name="due" width="140px"/><field name="reached" width="90px"/></list>
+                            <kanban>
+                                <templates><t t-name="card">
+                                    <field name="name" class="fw-bold"/>
+                                    <span class="text-muted">By <field name="due"/><span class="text-success fw-bold" invisible="not reached"> · Reached</span></span>
+                                    <field name="reached" invisible="1"/>
+                                </t></templates>
+                            </kanban>
+                            <form><group><field name="name" placeholder="What should be different by then?"/><field name="due"/><field name="reached"/></group></form>
+                        </field>
+                    </section>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="review_list" model="ir.ui.view">
+        <field name="name">staff.review.list</field>
+        <field name="model">staff.review</field>
+        <field name="arch" type="xml">
+            <list string="Reviews">
+                <field name="employee_id" widget="many2one_avatar_employee" options="{'no_open': true}"/>
+                <field name="date"/>
+                <field name="reviewer_id" options="{'no_open': true}"/>
+                <field name="state" column_invisible="1"/>
+                <field name="status" widget="badge" decoration-warning="state == 'asked'" decoration-info="state == 'ready'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="review_cards" model="ir.ui.view">
+        <field name="name">staff.review.kanban</field>
+        <field name="model">staff.review</field>
+        <field name="arch" type="xml">
+            <kanban class="o_staff_cards">
+                <templates><t t-name="card">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <field name="employee_id" widget="many2one_avatar_employee" options="{'display_avatar_name': True, 'no_open': True}" class="fw-bold fs-5"/>
+                        <field name="status" widget="badge" decoration-warning="state == 'asked'" decoration-info="state == 'ready'" decoration-success="state == 'done'"/>
+                    </div>
+                    <span class="text-muted"><field name="date"/> with <field name="reviewer_id" options="{'no_open': True}"/></span>
+                    <field name="state" invisible="1"/>
+                </t></templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="review_search" model="ir.ui.view">
+        <field name="name">staff.review.search</field>
+        <field name="model">staff.review</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="reviewer_id"/>
+                <filter name="coming" string="Not done yet" domain="[('state', '!=', 'done')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <group><filter name="by_person" string="Name" context="{'group_by': 'employee_id'}"/></group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_reviews" model="ir.actions.act_window">
+        <field name="name">Reviews</field>
+        <field name="res_model">staff.review</field>
+        <field name="path">staff-reviews</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No reviews yet</p>
+            <p>A manager plans a talk, both sides prepare it, and what comes out of it is written down here.</p>
+        </field>
+    </record>
+    <menuitem id="menu_reviews" name="Reviews" parent="staff_own.menu_root" action="action_reviews" sequence="10"/>
+</odoo>

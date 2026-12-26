@@ -1,0 +1,192 @@
+// The start page: calm rows that are easy to press, with one thing to do in each.
+.o_staff_desk {
+    background: $o-gray-100;
+
+    .o_staff_page {
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 1.75rem 1.5rem 3rem;
+    }
+
+    .o_staff_start {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem 1.5rem;
+        margin-bottom: 1.25rem;
+
+        h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+    }
+
+    .o_staff_buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .45rem;
+        }
+    }
+
+    .o_staff_sides {
+        display: grid;
+        gap: 0 2rem;
+
+        &:not(.o_two) {
+            max-width: 46rem;
+        }
+
+        &.o_two {
+            grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        }
+    }
+
+    section {
+        margin-bottom: 1.5rem;
+
+        h2 {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            margin: 0 0 .5rem;
+            color: $o-gray-700;
+            font-size: .95rem;
+            font-weight: 600;
+        }
+    }
+
+    .o_staff_line {
+        display: flex;
+        align-items: center;
+        border: 1px solid $o-gray-300;
+        background: $o-white;
+
+        &:first-of-type {
+            border-radius: $o-border-radius-lg $o-border-radius-lg 0 0;
+        }
+
+        &:last-of-type {
+            border-radius: 0 0 $o-border-radius-lg $o-border-radius-lg;
+        }
+
+        &:first-of-type:last-of-type {
+            border-radius: $o-border-radius-lg;
+        }
+
+        & + & {
+            border-top: 0;
+        }
+
+        // Something is over its day.
+        &.o_late .o_what span {
+            color: map-get($o-theme-text-colors, "danger");
+        }
+
+        .o_do {
+            flex: 0 0 auto;
+            margin-right: .75rem;
+        }
+    }
+
+    .o_open {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: .75rem;
+        min-width: 0;
+        min-height: 3.5rem;
+        padding: .6rem .75rem .6rem 1rem;
+        border: 0;
+        border-radius: inherit;
+        background: none;
+        color: inherit;
+        text-align: start;
+
+        &:hover, &:focus-visible {
+            background: $o-gray-100;
+        }
+
+        > .oi {
+            color: $o-gray-600;
+        }
+    }
+
+    .o_what {
+        flex: 1;
+        min-width: 0;
+
+        b, span {
+            display: block;
+            overflow-wrap: anywhere;
+        }
+
+        b {
+            font-weight: 600;
+        }
+
+        span {
+            color: $o-gray-700;
+        }
+    }
+
+    .o_side {
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .o_staff_nothing {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .25rem;
+        padding: 3rem 1.5rem;
+        border: 1px solid $o-gray-300;
+        border-radius: $o-border-radius-lg;
+        background: $o-white;
+        color: $o-gray-700;
+        text-align: center;
+
+        .oi {
+            color: map-get($o-theme-text-colors, "success");
+            font-size: 2.5rem;
+        }
+
+        b {
+            color: $o-gray-900;
+            font-size: 1.1rem;
+        }
+    }
+
+    @include media-breakpoint-down(lg) {
+        .o_staff_sides.o_two {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    @include media-breakpoint-down(md) {
+        .o_staff_page {
+            padding: 1rem .75rem 2.5rem;
+        }
+
+        .o_staff_buttons {
+            width: 100%;
+
+            .btn {
+                flex: 1 1 auto;
+                justify-content: center;
+                min-height: 2.9rem;
+            }
+        }
+
+        .o_do, .o_more {
+            min-height: 2.75rem;
+        }
+    }
+}

@@ -1,0 +1,328 @@
+// The forms of reviews, papers and expenses: a title, one sentence that says what comes next, and room to read and write.
+.o_form_view .o_staff_form, .o_form_view.o_staff_form {
+    .o_staff_head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem 1.5rem;
+        margin-bottom: .75rem;
+
+        h1 {
+            flex: 1 1 18rem;
+            margin: 0;
+
+            .o_field_widget {
+                margin: 0;
+            }
+        }
+
+        > .o_field_widget {
+            width: auto;
+            margin: 0;
+            font-size: 1rem;
+        }
+    }
+
+    // What to do next.
+    .o_staff_hint {
+        max-width: 52rem;
+        margin: 0 0 1rem;
+        padding: .65rem .9rem;
+        border-radius: $o-border-radius-lg;
+        background: $o-gray-200;
+        color: $o-gray-800;
+    }
+
+    h2 {
+        margin: 1.75rem 0 .75rem;
+        padding-bottom: .4rem;
+        border-bottom: 1px solid $o-gray-300;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    // Two sides next to each other, one below the other on a phone.
+    .o_staff_two {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 2.5rem;
+
+        &.o_wide_first {
+            grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        }
+
+        // One side alone gets all the room.
+        > :only-child, > .o_invisible_modifier + :last-child {
+            grid-column: 1 / -1;
+        }
+
+        @include media-breakpoint-down(lg) {
+            &, &.o_wide_first {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    }
+
+    // The sum, next to what it is for.
+    .o_staff_amount .o_field_widget {
+        width: auto;
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 600;
+    }
+
+    // Two choices next to each other, big enough for a thumb.
+    .o_staff_pick {
+        display: block;
+        width: 100%;
+        margin: 1.25rem 0 !important;
+
+        [role=radiogroup] {
+            display: flex;
+            gap: .5rem;
+            padding: 0;
+            border: 0 !important;
+        }
+
+        .o_radio_item {
+            display: flex;
+            flex: 1 1 0;
+            align-items: center;
+            gap: .6rem;
+            max-width: 18rem;
+            margin: 0;
+            padding: 0 .9rem;
+            border: 1px solid $o-gray-400;
+            border-radius: $o-border-radius-lg;
+            background: $o-white;
+
+            &:has(:checked) {
+                border-color: $o-action;
+                box-shadow: inset 0 0 0 1px $o-action;
+            }
+
+            input {
+                flex: 0 0 auto;
+                float: none;
+                margin: 0;
+            }
+
+            label {
+                flex: 1;
+                margin: 0;
+                padding: .7rem 0;
+                font-size: 1rem;
+                font-weight: 600;
+                cursor: pointer;
+            }
+        }
+    }
+
+    // "38 miles at $0.40 each" in one line.
+    .o_staff_distance {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: .4rem;
+
+        // Odoo gives every field on a phone a line of its own.
+        .o_field_widget {
+            width: auto !important;
+            margin: 0;
+
+            &[name=distance]:not(.o_readonly_modifier) {
+                width: 6rem !important;
+            }
+        }
+    }
+
+    // A question or a label, and the text below it. Labels in a group stay next to their field.
+    section {
+        .o_question, .o_form_label:not(.o_inner_group .o_form_label) {
+            display: block;
+            width: 100%;
+            margin: .9rem 0 .25rem;
+            color: $o-gray-800;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .o_field_text {
+            display: block;
+            width: 100%;
+            margin: 0;
+
+            &.o_readonly_modifier {
+                height: auto !important; // Odoo leaves the height of the box behind, in which it was written
+                white-space: pre-line;
+            }
+
+            &.o_readonly_modifier.o_field_empty::after {
+                content: "\2013";
+                color: $o-gray-600;
+            }
+
+            textarea {
+                min-height: 4.5rem;
+                padding: .55rem .7rem;
+                border: 1px solid $o-gray-400;
+                border-radius: $o-border-radius;
+                background: $o-white;
+
+                &:focus {
+                    border-color: $o-action;
+                }
+            }
+        }
+    }
+
+    .o_staff_private {
+        margin-top: 1.25rem;
+        padding: .1rem 1rem 1rem;
+        border-radius: $o-border-radius-lg;
+        background: mix($o-warning, $o-white, 12%);
+    }
+
+    // Short facts next to the title: which version, how many have signed.
+    .o_staff_facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .4rem;
+
+        > span {
+            padding: .2rem .7rem;
+            border-radius: 1rem;
+            background: $o-gray-200;
+            color: $o-gray-900;
+            font-size: .9rem;
+
+            &.o_part {
+                background: mix($o-warning, $o-white, 30%);
+            }
+
+            &.o_full {
+                background: mix($o-success, $o-white, 22%);
+            }
+        }
+    }
+
+    .o_staff_head + .o_staff_facts {
+        margin-bottom: 1rem;
+    }
+
+    // Numbers and names in the middle of a sentence stay in it.
+    .o_staff_facts, .o_staff_hint, .o_staff_small, .o_staff_sign.o_full {
+        .o_field_widget, .o_field_widget :is(div, span) {
+            display: inline !important;
+            width: auto;
+            margin: 0;
+        }
+    }
+
+    .o_staff_small {
+        margin: .75rem 0 0;
+        color: $o-gray-700;
+        font-size: .9rem;
+    }
+
+    .o_staff_fingerprint {
+        font-family: $font-family-monospace;
+        font-size: .8rem;
+        overflow-wrap: anywhere;
+    }
+
+    // Something to read: not too wide, with air around it.
+    .o_staff_text {
+        display: block;
+        width: 100%;
+        max-width: 52rem;
+        margin: 0;
+
+        &.o_readonly_modifier, .odoo-editor-editable {
+            padding: 1.25rem 1.5rem;
+            border: 1px solid $o-gray-300;
+            border-radius: $o-border-radius-lg;
+            background: $o-white;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .odoo-editor-editable {
+            min-height: 14rem;
+        }
+
+        @include media-breakpoint-down(md) {
+            &.o_readonly_modifier, .odoo-editor-editable {
+                padding: 1rem;
+            }
+        }
+    }
+
+    .o_staff_file {
+        max-width: 52rem;
+        margin: 1.25rem 0;
+
+        .o_pdfview_iframe {
+            width: 100%;
+            height: 70vh;
+            border: 1px solid $o-gray-300;
+            border-radius: $o-border-radius-lg;
+        }
+    }
+
+    .o_staff_head + .o_staff_text {
+        margin-top: 1.25rem;
+    }
+
+    // Where the name goes.
+    .o_staff_sign {
+        max-width: 52rem;
+        margin-top: 1.25rem;
+        padding: 1.1rem 1.25rem 1.25rem;
+        border-radius: $o-border-radius-lg;
+        background: $o-gray-200;
+
+        .o_form_label {
+            display: block;
+            margin-bottom: .35rem;
+            font-weight: 600;
+        }
+
+        .o_field_widget[name=signed_name] {
+            display: block;
+            width: 100%;
+            margin: 0 0 .75rem;
+
+            input {
+                padding: .65rem .8rem;
+                border: 1px solid $o-gray-500;
+                border-radius: $o-border-radius;
+                background: $o-white;
+                font-size: 1.3rem;
+            }
+        }
+
+        p {
+            margin: 0;
+        }
+
+        &.o_full {
+            background: mix($o-success, $o-white, 14%);
+        }
+    }
+
+    // The one thing to press when everything is filled in.
+    .o_staff_main {
+        display: block;
+        min-width: 14rem;
+        margin-top: 1.5rem;
+        padding: .65rem 1.5rem;
+        font-size: 1.05rem;
+
+        @include media-breakpoint-down(md) {
+            width: 100%;
+            padding-block: .85rem;
+        }
+    }
+}

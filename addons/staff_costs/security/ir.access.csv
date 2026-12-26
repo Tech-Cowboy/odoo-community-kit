@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+cost_mine,Everybody writes down and reads their own,staff.cost,base.group_user,cr,"[('employee_id.user_id', '=', user.id)]"
+cost_change,They change it until it is sent,staff.cost,base.group_user,ud,"[('employee_id.user_id', '=', user.id), ('state', 'in', ('draft', 'declined'))]"
+cost_manager,Managers read them once they are sent,staff.cost,hr.group_hr_user,r,"[('state', '!=', 'draft')]"
+cost_answer,Managers answer those of others,staff.cost,hr.group_hr_user,u,"[('employee_id.user_id', '!=', user.id), ('state', '=', 'asked')]"
+cost_receipt,"The receipt is only changed on the expense itself, which looks who does it and when",ir.attachment,,cud,"['|', ('res_model', '!=', 'staff.cost'), ('res_field', '=', False)]"
+cost_company,Only in the chosen companies,staff.cost,,crud,"[('employee_id.company_id', 'in', company_ids)]"
