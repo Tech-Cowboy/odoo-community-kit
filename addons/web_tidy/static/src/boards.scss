@@ -1,0 +1,266 @@
+// Boards with columns: the head of a column, its bar of colors, and all of it on a phone. The cards are in cards.scss.
+//
+// Only sizes, spaces and what is loud or quiet. The colors and the letters stay the ones of the database.
+
+.o_tidy .o_kanban_renderer.o_kanban_grouped {
+    --Card-padding-v: .4rem;
+    --Card-padding-h: .55rem;
+    --Kanban-padding: 0 .5rem;
+    --KanbanGroup-padding-h: .5rem;
+    --KanbanRecord-width: 270px;
+    --KanbanRecord--small-width: 260px;
+
+    // The number once, in our way: "Proposition 3".
+    .o_column_title:has(> .o_tidy_count) {
+        align-items: baseline;
+        gap: .5rem !important;
+
+        > span:not([class]) {
+            display: none;
+        }
+    }
+}
+
+.o_tidy_count {
+    color: $o-gray-700;
+    font-size: .875rem;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+// ---- the head of a column ----
+
+// Odoo has two rows: name and buttons, then bar and sum. Here both rows are dissolved into one head with three lines:
+// name, sum and buttons; the bar over the whole width; and in words what the bar says.
+.o_tidy .o_kanban_group:not(.o_column_folded) > .o_kanban_header:has(> .o_kanban_counter) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: .25rem;
+
+    > .o_kanban_header_title, > .o_kanban_counter {
+        display: contents !important;
+    }
+    .o_column_title {
+        flex: 1 1 0;
+        line-height: 1.75rem;
+    }
+    // The wheel only shows under the mouse. So it takes no room of its own: it lies left of the sum, over the end of a long name.
+    // Nothing moves when it comes.
+    .o_group_config {
+        order: 1;
+
+        @include media-breakpoint-up(md) {
+            justify-content: flex-end;
+            width: 0;
+
+            .btn {
+                --btn-bg: var(--KanbanGroup-background);
+            }
+        }
+    }
+    .o_kanban_counter > * { order: 2; }
+    .o_kanban_quick_add { order: 3; }
+
+    .o_kanban_counter > .o_column_progress {
+        order: 4;
+        flex: 0 0 100%;
+        gap: 2px;
+        height: .45rem;
+        background: none !important;
+    }
+    .o_kanban_counter > .o_tidy_parts {
+        order: 5;
+        flex: 0 0 100%;
+        min-height: 1.4rem;
+    }
+}
+
+.o_tidy .o_column_progress > .progress-bar {
+    border-radius: $o-border-radius-sm;
+
+    // The loud ones first, in the bar and in the words below it. The same order as in boards.js.
+    order: 2;
+    &.bg-danger { order: 0; }
+    &.bg-warning { order: 1; }
+    &.bg-300 { order: 3; }
+
+    &:not(.o_bar_has_records) {
+        display: none;
+    }
+}
+
+// No column of this board has anything to say, for example because nobody plans activities there: then no room for it either.
+.o_tidy .o_kanban_renderer:has(.o_tidy_nothing):not(:has(.o_tidy_part)) .o_kanban_counter > :is(.o_column_progress, .o_tidy_parts) {
+    display: none;
+}
+
+// While one color is chosen, the others step back.
+.o_tidy .o_kanban_group_show .o_column_progress > .progress-bar:not(.progress-bar-striped) {
+    opacity: .35;
+}
+
+.o_tidy .o_kanban_counter {
+    // Nothing to say: then no gray bar either. Its place stays, so that the cards of all columns start at the same height.
+    > .o_tidy_nothing ~ .o_column_progress {
+        visibility: hidden;
+    }
+    // The number of cards stands behind the name already, and "$ 0" above an empty column says nothing.
+    > .o_tidy_no_worth ~ .o_animated_number {
+        display: none;
+    }
+}
+.o_tidy .o_kanban_no_records .o_kanban_counter > .o_animated_number {
+    display: none;
+}
+
+// ---- the bar in words ----
+
+.o_tidy_parts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 .6rem;
+}
+
+.o_tidy_part {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    border: 0;
+    border-radius: $o-border-radius;
+    padding: 0;
+    background: none;
+    color: $o-gray-700;
+    font-size: .75rem;
+    line-height: 1.25rem;
+    white-space: nowrap;
+
+    &:hover, &.active {
+        color: $o-gray-900;
+        text-decoration: underline;
+        text-underline-offset: .2em;
+    }
+    &:focus-visible {
+        outline: 2px solid $o-action;
+        outline-offset: 1px;
+    }
+}
+
+.o_tidy_dot {
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+}
+
+// ---- phones ----
+
+// The columns stand below each other and the page scrolls, instead of columns that you swipe and that scroll one by one.
+// A tap on a head folds its column. The head stays at the top as long as something of its column is to be seen.
+@include media-breakpoint-down(md) {
+    .o_tidy .o_kanban_renderer.o_kanban_grouped {
+        --Kanban-padding: 0;
+        --KanbanGroup-padding-h: .75rem;
+        --KanbanGroup-padding-bottom: .5rem;
+
+        flex-direction: column;
+        height: auto;
+        overflow: visible !important;
+        scroll-snap-type: none;
+
+        .o_kanban_group, .o_column_quick_create {
+            flex: 0 0 auto;
+            width: 100%;
+            min-width: 0;
+            max-width: none;
+            overflow: visible;
+        }
+        .o_kanban_group + .o_kanban_group {
+            border-top: 1px solid $border-color;
+        }
+
+        .o_kanban_header {
+            top: var(--tidy-search-bar, 0) !important; // see the end of boards.js
+            margin-inline: calc(-1 * var(--KanbanGroup-padding-h));
+            padding: .25rem var(--KanbanGroup-padding-h) .375rem !important;
+        }
+        .o_column_title {
+            opacity: 1 !important;
+            align-items: baseline !important;
+            padding-bottom: 0 !important;
+            line-height: 2.75rem !important;
+        }
+
+        // The place for a new column at the end of the board. Odoo turns "Add Stage" on its side, here it lies flat like the names above it.
+        .o_quick_create_folded {
+            border-top: 1px solid $border-color;
+
+            > div {
+                align-items: center;
+                min-height: 2.75rem;
+                padding: 0 !important;
+                color: $o-gray-700;
+            }
+            .o_quick_create_title {
+                position: static;
+                transform: none;
+                padding: 0 !important;
+            }
+            .o_quick_create_button {
+                order: -1;
+                width: 2.75rem;
+                margin-inline-start: -.75rem;
+                justify-content: center !important;
+                color: inherit;
+            }
+        }
+
+        // Below each other, the cards of two columns don't have to start at the same height.
+        .o_tidy_nothing, .o_tidy_nothing ~ .o_column_progress {
+            display: none;
+        }
+
+        // Bigger, for a thumb. The wheel is for changing the column itself, so not as loud as the rest.
+        .o_kanban_quick_add, .o_group_config .btn {
+            --o-btn-circle-height: 2.25rem;
+        }
+        .o_group_config .btn {
+            color: $o-gray-600;
+        }
+
+        // Folded: the name, the number, the sum and the bar are left, enough to see where something is late.
+        // Odoo would show "Load more" below it.
+        .o_tidy_folded {
+            padding-bottom: 0;
+
+            > .o_kanban_load_more, .o_tidy_parts, .o_group_config, .o_kanban_quick_add {
+                display: none !important;
+            }
+            .o_column_progress {
+                pointer-events: none; // a tap opens the column
+            }
+            // A long name goes on in the next line, instead of off the screen.
+            .o_column_title {
+                padding-block: .65rem !important;
+                line-height: 1.3 !important;
+                white-space: normal !important;
+            }
+        }
+    }
+
+    .o_tidy_fold {
+        flex: 0 0 auto;
+        width: 2.75rem;
+        height: 2.75rem;
+        margin-inline: -.75rem -.25rem;
+        padding: 0;
+        color: $o-gray-700;
+        line-height: 1;
+    }
+
+    // Big enough for a thumb.
+    .o_tidy_part {
+        min-height: 2.25rem;
+        font-size: .8125rem;
+    }
+}

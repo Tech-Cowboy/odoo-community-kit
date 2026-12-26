@@ -1,0 +1,101 @@
+// Forms: the name first, values that all start on the same line, and nothing in the way that is empty.
+
+.o_tidy .o_form_view {
+
+    // ---- the head ----
+
+    // Not the headings that somebody wrote into a text.
+    h1:not(.o_field_html *) {
+        font-size: 1.5rem;
+        line-height: 1.25;
+
+        &, .o_input, span {
+            font-weight: 600;
+        }
+    }
+    // Odoo moves what is typed 4 pixels to the right of everything else.
+    :is(h1, h2) .o_input {
+        padding-inline-start: 0;
+    }
+
+    // ---- sections ----
+
+    .o_horizontal_separator {
+        color: $o-gray-900;
+        font-size: .9375rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0;
+        text-transform: none !important;
+    }
+
+    // ---- empty things ----
+
+    // A field that you can't fill in and that has no value: Odoo hides the value and leaves its label behind. Both can go.
+    .o_inner_group .o_wrap_label:has(+ .o_wrap_input > .o_readonly_modifier.o_field_empty:only-child),
+    .o_inner_group .o_wrap_input:has(> .o_readonly_modifier.o_field_empty:only-child) {
+        display: none;
+    }
+
+    // ---- labels and values ----
+
+    @include media-breakpoint-up(md) {
+        &:not(.o_kanban_quick_create_form) .o_inner_group:not(.oe_subtotal_footer) {
+            --inner-group-row-gap: .2rem;
+            --fieldWidget-margin-bottom: .1rem;
+
+            // The same width for the labels everywhere. Odoo makes the labels of each group as wide as its longest one,
+            // so the values start somewhere else in every group.
+            grid-template-columns: 8.5rem minmax(0, 1fr);
+
+            .o_wrap_label .o_form_label {
+                margin-bottom: 0;
+                padding-top: 2px;
+                color: $o-gray-700;
+                font-weight: 400;
+            }
+            .o_cell .o_input {
+                padding-inline-start: 0;
+            }
+        }
+    }
+
+    // From when to when: as long as there is room, on one line and not cut in the middle of a time.
+    .o_field_daterange > .d-flex:has(> button.o_input) {
+        flex-wrap: wrap;
+        gap: 0 .5rem !important;
+
+        > button.o_input:not(:empty) {
+            flex: 0 1 auto;
+            width: auto !important;
+            white-space: nowrap;
+        }
+    }
+
+    // ---- phones ----
+
+    // Odoo puts every field of a form into a box there, which is good for thumbs. But a name is no field like the others,
+    // and a box around a heading, or around properties that have boxes of their own, is one too many.
+    @include media-breakpoint-down(md) {
+        --o-field-box-spacing: .75rem;
+
+        h1:not(.o_field_html *) {
+            font-size: 1.25rem;
+
+            &.o_outlined {
+                border-color: transparent;
+                padding: 0;
+                background: none;
+            }
+        }
+        .o_inner_group .o_cell:has(> :is(.o_horizontal_separator, .o_field_properties):only-child) {
+            border: 0 !important;
+            padding: 0 !important;
+            background: none !important;
+
+            // Properties, but nobody made one.
+            &:has(> .o_field_properties):not(:has(.o_property_field, .o_field_property_add > *)) {
+                display: none;
+            }
+        }
+    }
+}

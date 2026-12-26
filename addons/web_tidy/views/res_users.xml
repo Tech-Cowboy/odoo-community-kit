@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- "My Preferences": what users change for themselves. -->
+    <record id="preferences_form" model="ir.ui.view">
+        <field name="name">res.users.preferences.form.tidy</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='other_preferences']" position="inside">
+                <field name="tidy_screens" widget="boolean_toggle"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Settings > Users: the same switch, for an administrator who sets it for somebody else. -->
+    <record id="users_form" model="ir.ui.view">
+        <field name="name">res.users.form.tidy</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='other_preferences']" position="inside">
+                <field name="tidy_screens" widget="boolean_toggle"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

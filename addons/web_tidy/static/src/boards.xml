@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!--
+        The head of a column says more: how many cards, and in words what they are made of.
+        This only adds. Nothing of Odoo's own head is moved or taken away here, because other apps look for its parts.
+        What is not needed any more is hidden in boards.scss.
+    -->
+    <t t-name="web_tidy.KanbanHeader" t-inherit="web.KanbanHeader" t-inherit-mode="extension">
+        <!-- Phones: folds and unfolds the column. -->
+        <xpath expr="//div[hasclass('o_kanban_header_title')]/div[1]" position="before">
+            <button t-if="this.tidy and this.uiService.isSmall" type="button" class="o_tidy_fold btn"
+                    t-att-aria-expanded="this.group.isFolded ? 'false' : 'true'" t-att-aria-label="this.group.displayName"
+                    t-on-click.stop="() => this.tidyToggle()">
+                <i class="oi" t-att-data-icon="this.group.isFolded ? 'arrow_right' : 'arrow_drop_down'"/>
+            </button>
+        </xpath>
+
+        <!-- The first name is that of a folded column, the second that of an open one. A folded column on a big screen stands
+             upright and keeps Odoo's own number. -->
+        <xpath expr="//div[hasclass('o_column_title')][1]" position="inside">
+            <span t-if="this.tidyCount and this.uiService.isSmall" class="o_tidy_count" t-out="this.tidyCount"/>
+        </xpath>
+        <xpath expr="//div[hasclass('o_column_title')][2]" position="inside">
+            <span t-if="this.tidyCount" class="o_tidy_count" t-out="this.tidyCount"/>
+        </xpath>
+
+        <xpath expr="//ColumnProgress" position="before">
+            <div t-if="this.tidy" class="o_tidy_parts" t-att-class="{ o_tidy_no_worth: this.tidyNoWorth, o_tidy_nothing: this.progressBar.isReady and !this.tidyParts.length }">
+                <button t-foreach="this.tidyParts" t-as="part" t-key="part.color + part.name" type="button" class="o_tidy_part"
+                        t-att-class="{ active: part.active }" t-att-aria-pressed="part.active ? 'true' : 'false'"
+                        t-on-click.stop="() => this.onBarClicked(part.bar)">
+                    <span t-attf-class="o_tidy_dot bg-{{ part.color }}"/>
+                    <b t-out="part.count"/>
+                    <span t-out="part.name"/>
+                </button>
+            </div>
+        </xpath>
+    </t>
+
+</templates>

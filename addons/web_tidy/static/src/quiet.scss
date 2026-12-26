@@ -1,0 +1,40 @@
+// Quiet until you need it. On every card and in every row Odoo shows the same small things, and most of them say nothing:
+// stars nobody gave, a clock with nothing planned, "assign" without anybody, a state that is simply "in progress". What somebody
+// decided stays: the dot of "approved" has no picture either, but it has a color.
+//
+// With a mouse they come when it is over the card or the row, and with the keyboard when you get there. Nothing moves, because
+// their place stays free. Without a mouse there is no "over", so on a card they are gone (open it to change them) and in a list they stay.
+
+$tidy-quiet:
+    ".o_priority_star:not(.oi-filled),"
+    ".o-mail-ActivityButton:has(> [data-icon='schedule']),"
+    ".o_quick_assign,"
+    ".o_field_widget[class*='state_selection']:has(.o_status:not([class*='o_status_']):is([data-icon=''], :not([data-icon]))):not(:has(.o_status_label))";
+
+.o_tidy .o_kanban_record {
+    @media (hover: hover) {
+        &:not(:hover, :focus, :focus-within) {
+            #{$tidy-quiet} {
+                opacity: 0 !important;
+            }
+        }
+    }
+    @media (hover: none) {
+        #{$tidy-quiet} {
+            display: none !important;
+        }
+    }
+}
+
+@media (hover: hover) {
+    .o_tidy .o_list_table > tbody > .o_data_row:not(:hover, :focus-within, .o_selected_row) > td {
+        #{$tidy-quiet},
+        .o_row_handle {
+            opacity: 0 !important;
+        }
+        &.o_list_record_remove button,
+        &.o_list_record_open_form_view button {
+            opacity: 0;
+        }
+    }
+}

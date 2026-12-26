@@ -1,0 +1,146 @@
+// The cards on a board with columns: the name on top, and below it short facts next to each other as long as they fit.
+//
+// Odoo gives every field of a card a line of its own. Here a line is shared, but only by things we know to be short: an amount,
+// a date, a name, tags, and the foot of the card. Everything else, and so most of a card we have never seen, keeps its own line.
+
+.o_tidy .o_kanban_grouped .o_kanban_record:not(.o_kanban_ghost) {
+    --Tags-margin: 0;
+
+    margin-bottom: .3rem;
+    border-radius: $o-border-radius-lg;
+    line-height: 1.4;
+
+    // The name of the card: first, and strong enough to find.
+    .fs-5 {
+        font-size: .9375rem !important;
+        line-height: 1.3;
+    }
+
+    // Avatar and name in the middle of their line.
+    > .d-flex:has(> .o_field_many2one_avatar) {
+        align-items: center;
+    }
+
+    // Cards with a picture at the side have their text in a part of its own.
+    &:has(> footer), > .o_record_main:has(> footer) {
+        flex-flow: row wrap;
+        align-items: center;
+        gap: .15rem .5rem !important;
+    }
+
+    > footer, > .o_record_main > footer {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        padding: 0 !important;
+
+        // Always in the same order from the right: who, how it stands, what is next, stars. So one look down the column is enough.
+        justify-content: flex-end;
+        &, > .d-flex {
+            gap: .3rem;
+        }
+        > .ms-auto {
+            margin-left: 0 !important;
+        }
+        .o_field_widget:not(.o_kanban_workorder_remaining > *), .o_avatar img {
+            margin-inline: 0 !important;
+        }
+        > .o_field_priority {
+            order: -1;
+        }
+        // So the stars are at the left end. Stars nobody gave take no room there: they only show under the mouse (quiet.scss), and
+        // then lie over what is left of them. Nothing moves, and most cards need one line less.
+        > .o_field_priority:not(:has(.oi-filled)), > .d-flex:first-child > .o_field_priority:first-child:not(:has(.oi-filled)) {
+            display: flex;
+            justify-content: flex-end;
+            width: 0;
+
+            > .o_priority {
+                flex: 0 0 auto;
+            }
+        }
+        > :is(.o_field_many2many_avatar_user, .o_field_many2one_avatar_user) {
+            order: 1;
+        }
+        .o_priority_star {
+            font-size: .9rem;
+        }
+        .o-mail-ActivityButton .oi {
+            font-size: 1.15rem;
+        }
+    }
+    &:is(:hover, :focus, :focus-within) .o_priority:not(:has(.oi-filled)) {
+        background: $o-view-background-color; // the stars are see-through, and there may be the end of a name behind them
+    }
+}
+
+// How wide the parts of a card are. `:where` keeps this weak: a single class is enough to say it differently.
+:where(.o_tidy .o_kanban_grouped) .o_kanban_record:where(:has(> footer)),
+:where(.o_tidy .o_kanban_grouped .o_kanban_record) > .o_record_main:where(:has(> footer)) {
+    > :where(*) {
+        flex: 0 0 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    > :where(
+        .o_field_monetary, .o_field_date, .o_field_datetime, .o_field_relative_date, .o_field_remaining_days,
+        .o_field_many2one, .o_field_many2one_avatar, .o_field_many2many_tags, .o_field_badge,
+        span:not(.fs-5, .fw-bold, .w-100), div.d-flex:has(> .o_field_many2one_avatar)
+    ) {
+        flex: 0 1 auto;
+    }
+
+    // Properties that nobody made, or a line that this record doesn't need.
+    > :is(span:empty, .o_field_properties:has(> div:empty)) {
+        display: none;
+    }
+
+    // The foot stands at the right of the last line, or below it when there is no room.
+    > footer {
+        flex: 0 0 auto;
+        margin-left: auto !important;
+    }
+
+    // ---- cards we know ----
+
+    // CRM: the worth in a box of its own. Project: a box with the project, the customer and the deadline, one below the other.
+    > :is(.o_kanban_card_crm_lead_revenue, .o_kanban_project_header + .d-empty-none) {
+        flex: 0 1 auto;
+    }
+    > .o_kanban_project_header + .d-empty-none {
+        flex-flow: row wrap !important;
+
+        &, > .flex-wrap {
+            column-gap: .5rem;
+        }
+        // As wide as their words. Odoo gives the deadline and the hours half of a line each, and "134h" would break after every letter.
+        > *, > .flex-wrap > * {
+            flex: 0 0 auto !important;
+            max-width: 100%;
+        }
+    }
+
+    // Manufacturing: the product of a work order. Odoo gives it 40% of the height, and here that would be 40% of the width.
+    > .o_kanban_workorder_product_name {
+        flex-basis: 100% !important;
+    }
+}
+
+// The button for the menu of a card only shows under the mouse. It must not reach down to the second line, where the pictures are.
+@media (hover: hover) {
+    .o_tidy .o_kanban_grouped .o_kanban_record > .o_dropdown_kanban {
+        padding-block: .1rem !important;
+
+        > .btn {
+            height: 1.6rem;
+            padding-block: 0;
+        }
+    }
+}
+// Without a mouse it is always there, so keep its corner free. And it is made for thumbs: a card with only a name must be as high.
+@media (hover: none) {
+    .o_tidy .o_kanban_grouped .o_kanban_record:has(> .o_dropdown_kanban) {
+        min-height: 3rem;
+        padding-inline-end: 2.6rem;
+    }
+}
