@@ -7,7 +7,7 @@ import { KanbanArchParser } from "@web/views/kanban/kanban_arch_parser";
 import { KanbanController } from "@web/views/kanban/kanban_controller";
 import { KanbanHeader } from "@web/views/kanban/kanban_header";
 import { KanbanRenderer } from "@web/views/kanban/kanban_renderer";
-import { inSentence, tidy } from "./tidy";
+import { english, inSentence, tidy } from "./tidy";
 
 /**
  * Boards.
@@ -41,9 +41,9 @@ patch(KanbanArchParser.prototype, {
 
 // ---- the head of a column ----
 
-/** One part of the bar in words: "late", "today", "planned", or the name of the state that this board counts. */
+/** One part of the bar in words: "late", "today", "planned", or the name of the state that this board counts. Odoo has a word for each, too. */
 function partName(bar, progressAttributes, fields) {
-    if (progressAttributes.fieldName === "activity_state") {
+    if (english && progressAttributes.fieldName === "activity_state") {
         return { overdue: _t("late"), today: _t("today"), planned: _t("planned") }[bar.value] || _t("no date");
     }
     if (!isRest(bar)) {
@@ -51,7 +51,7 @@ function partName(bar, progressAttributes, fields) {
     }
     // The rest has no name. But when only one state has no color, then that is what the rest is.
     const others = withoutColor(progressAttributes, fields);
-    return others.length === 1 ? inSentence(others[0][1]) : _t("other");
+    return others.length === 1 ? inSentence(others[0][1]) : english ? _t("other") : String(bar.string);
 }
 
 /** Odoo marks the gray rest with a symbol, where the others have the value of the field. */
@@ -93,7 +93,10 @@ patch(KanbanHeader.prototype, {
             return "";
         }
         const active = this.progressBar?.bars.find((bar) => bar.value === this.progressBar.activeBar);
-        return active ? _t("%(shown)s of %(all)s", { shown: active.count, all: count }) : String(count);
+        if (!active) {
+            return String(count);
+        }
+        return english ? _t("%(shown)s of %(all)s", { shown: active.count, all: count }) : `${active.count} / ${count}`;
     },
 
     /** Boards without a sum repeat the number of cards at the right. Behind the name is enough. */

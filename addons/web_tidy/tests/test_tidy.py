@@ -127,5 +127,22 @@ class TestFiles(TransactionCase):
             for piece in pieces:
                 self.assertRegex(piece, r"\btidy\b", f"{name}: patch({piece[:40]}")
 
+    def test_own_words_only_in_english(self):
+        """There are no translations. Whoever works in French gets Odoo's own French words, and not a mix of both."""
+        with file_open(f"{OURS}/names.js") as file:
+            self.assertIn("if (!tidy || !english) {", file.read().split("\npatch(")[1])
+        with file_open(f"{OURS}/boards.js") as file:
+            for line in re.findall(r".*_t\(.*", file.read()):
+                self.assertRegex(line, r"\benglish\b|overdue: _t", line.strip())
+
+    def test_long_lists_stay_quick(self):
+        """Everything transparent gets a layer of its own in the browser. In a list of 1,500 rows, a move of the mouse took twice as long."""
+        with file_open(f"{OURS}/quiet.scss") as file:
+            rows = file.read().split(".o_data_row:not(")[1]
+        self.assertIn("visibility: hidden", rows)
+        self.assertNotIn("opacity", rows)
+        # Nothing hidden can take the focus, and then the arrow keys stop: so it is the picture in the button, never the button.
+        self.assertRegex(rows, r"#\{\$tidy-quiet\} \{\s*&::before, i, \.o_status \{\s*visibility: hidden")
+
     def test_icon(self):
         self.assertTrue(file_path("web_tidy/static/description/icon.png"))

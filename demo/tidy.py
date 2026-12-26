@@ -173,12 +173,12 @@ if has("hr.applicant"):
             plan(applicant, *todo, "Dana")
 
 if has("hr.leave"):
-    mine = env(user=boss.id, context={**env.context, "allowed_company_ids": company.ids})
+    # Entered with its answer, like Odoo does it when it moves days off itself: then it sends no e-mails about them.
+    mine = env(user=boss.id, context={**env.context, "allowed_company_ids": company.ids, "leave_fast_create": True, "leave_skip_state_check": True})
     kinds = mine["hr.work.entry.type"].search([("requires_allocation", "=", False)])
     kind = kinds.filtered(lambda one: "npaid" in one.name or "without pay" in one.name)[:1] or kinds[:1]
     for who, begin, end, answer in (("Owen", 5, 6, "validate"), ("Lena", 9, 11, "confirm"), ("Theo", 3, 3, "confirm"), ("Priya", 14, 18, "validate"), ("Dana", 21, 22, "confirm"), ("Theo", 12, 12, "refuse")):
-        leave = mine["hr.leave"].create({"employee_id": staff[who].id, "work_entry_type_id": kind.id, "request_date_from": day(begin), "request_date_to": day(end)})
-        leave.sudo().write({"state": answer})
+        mine["hr.leave"].create({"employee_id": staff[who].id, "work_entry_type_id": kind.id, "request_date_from": day(begin), "request_date_to": day(end), "state": answer})
 
 if has("calendar.event"):
     for name, number, hour, who in (

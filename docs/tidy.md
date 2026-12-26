@@ -69,6 +69,7 @@ Everybody also finds the switch in **My Preferences**. It only changes your own 
 - **Maintenance counts something else than before.** In Odoo, the bar there only knows "done" and "canceled", and everything else is gray. With Tidy it says what is late, today and planned, like in CRM.
 - **Boards that have no bar in Odoo** get one if their records can have activities. If nothing is planned on the whole board, it stays away.
 - **On a phone**, stars nobody gave and a clock with nothing planned are not on the cards. Open the card to set them.
+- **In other languages than English**, the heads of columns use Odoo's own translated words, for example "1 En retard" and "Aucun" in French. Everything else is the same. Only the name of the switch stays English.
 - **In a form**, a field that you can't fill in and that is empty is hidden together with its label.
 
 ## 6. How it works
@@ -110,10 +111,30 @@ Tested on a new Odoo 20 Community in Docker, in Chrome, on a big screen (1440 pi
 - Dragging cards, adding records, folding columns, choosing rows, the keyboard, and the switch as an ordinary user.
 - Odoo's own browser tests for boards, lists, forms, dialogs and the search bar, with this module loaded. With the switch off, all 3,296 pass. With the switch on, 3,233 pass. We looked at the other 63: they expect words that Tidy changes on purpose, such as "None" or "(2)", and one expects each column to scroll by itself on a phone.
 - Next to the [Timebar](timebar.md) packages of this kit.
+- The words on boards of CRM and Project in French.
+- A list with 1,500 rows: moving the mouse, scrolling and choosing all of them take about as long as without Tidy.
 
-Not tested: other Odoo versions, Odoo Enterprise, other browsers, other languages, languages that are written from right to left, several companies, and boards with thousands of cards.
+Not tested: other Odoo versions, Odoo Enterprise, other browsers, more languages than English and French, languages that are written from right to left, several companies, and boards with thousands of cards.
 
 What it doesn't have: colors, fonts or a logo of your own, and a switch for each part.
+
+## What is new
+
+**December 26, 2026, version 20.0.1.0.1.** Nothing about security. Two repairs:
+
+- Long lists are as quick as without Tidy. In a list of 1,500 rows, moving the mouse took twice as long.
+- Boards in other languages than English no longer mix in English words. They keep the words that Odoo has translated.
+
+The script with the made-up company sends no emails any more.
+
+To update, make a backup, get the new files, and copy `addons/web_tidy` as you did the first time. Then:
+
+```bash
+docker compose exec odoo sh -c 'odoo --db_host=$HOST -r $USER -w $PASSWORD -d nursery -u web_tidy --stop-after-init --http-port 8099'
+docker compose restart odoo
+```
+
+`nursery` is the name of your database. Without a command line: copy the files, restart Odoo, then **Apps**, take away the filter **Apps**, search for **tidy**, and choose **Upgrade** under the three dots.
 
 ## License
 

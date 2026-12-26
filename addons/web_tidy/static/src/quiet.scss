@@ -26,15 +26,22 @@ $tidy-quiet:
     }
 }
 
+// Rows are hidden with "visibility" and not made transparent like cards: the browser gives everything transparent a layer of its own,
+// and with thousands of them in a long list every move of the mouse takes twice as long. And only what is drawn is hidden, never the
+// button around it: nothing hidden can take the focus, so the arrow keys would stop there.
 @media (hover: hover) {
     .o_tidy .o_list_table > tbody > .o_data_row:not(:hover, :focus-within, .o_selected_row) > td {
-        #{$tidy-quiet},
+        #{$tidy-quiet} {
+            &::before, i, .o_status {
+                visibility: hidden !important;
+            }
+        }
         .o_row_handle {
-            opacity: 0 !important;
+            visibility: hidden !important;
         }
         &.o_list_record_remove button,
         &.o_list_record_open_form_view button {
-            opacity: 0;
+            visibility: hidden;
         }
     }
 }

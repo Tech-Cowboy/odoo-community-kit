@@ -1,6 +1,6 @@
 {
     "name": "Tidy Screens",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "Boards, lists and forms that are easier to read, with a switch for every user",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

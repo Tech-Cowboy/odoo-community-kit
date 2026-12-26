@@ -1,13 +1,15 @@
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { Group } from "@web/model/relational_model/group";
-import { inSentence, tidy } from "./tidy";
+import { english, inSentence, tidy } from "./tidy";
 
 /**
  * Better names for groups: the columns of a board and the headings of a list.
  *
  *  - days: "Today", "Tomorrow", "Fri, Jan 8"
  *  - without a value: "Nobody yet" for people, "No project" for a project, instead of "None" everywhere
+ *
+ * Only where Odoo speaks English. In other languages the names stay as Odoo has translated them.
  */
 const { DateTime } = luxon;
 const PEOPLE = ["res.users", "hr.employee", "hr.employee.public"];
@@ -40,7 +42,7 @@ function isOneDay({ from, to }) {
 patch(Group.prototype, {
     setup() {
         super.setup(...arguments);
-        if (!tidy) {
+        if (!tidy || !english) {
             return;
         }
         const field = this.groupByField;
