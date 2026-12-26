@@ -2,26 +2,44 @@
 
 Small, free add-ons for Odoo 20 Community. Each one comes with a video that builds it step by step, and each one installs without the others unless its page says so.
 
+## Free Odoo Community next to Odoo Enterprise
+
+What people do in one database shows up in the other. All of these need the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge), which connects the two and has its own video.
+
 | Package | What you get | Steps |
 |---|---|---|
-| Timebar | A timeline you can drag, for tasks, projects, time off and your own screens | [docs/timebar.md](docs/timebar.md) |
-| Shifts both ways | Shifts planned in Odoo Enterprise, staffed in Community, names back as text. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/shifts.md](docs/shifts.md) |
+| Shifts both ways | Shifts planned in Odoo Enterprise, staffed in Community, names back as text | [docs/shifts.md](docs/shifts.md) |
+| Leads both ways | Leads come in at Odoo Enterprise, people follow up on them in Community, and Enterprise sends the answers | [docs/leads.md](docs/leads.md) |
+| Projects both ways | Projects planned in Odoo Enterprise, tasks ticked off in Community on a phone, names back as tags | [docs/projects.md](docs/projects.md) |
+| Job applicants both ways | People apply in Odoo Enterprise, and you read, refuse and hire in Community, with the resume. Enterprise sends every email | [docs/applicants.md](docs/applicants.md) |
+| Bookings both ways | Appointments booked in Odoo Enterprise, checked in by the staff in Community: arrived or no-show goes back | [docs/bookings.md](docs/bookings.md) |
+| Guests at the door | Tickets sold in Odoo Enterprise, scanned or tapped at the door with a Community login | [docs/door.md](docs/door.md) |
+| Points and booking | Staff see their points from Odoo Enterprise and book a workshop with them, through one safe server action | [docs/points.md](docs/points.md) |
+| Texts to staff | Short messages written in Community, sent by the SMS service of Odoo Enterprise, only to people who said yes | [docs/texts.md](docs/texts.md) |
+| Safety net | One page that shows if the bridge works, one message when it doesn't, and a stop before mass deletions | [docs/safety.md](docs/safety.md) |
+
+## Everyday work of a team
+
+These work in Odoo Community alone, without the bridge.
+
+| Package | What you get | Steps |
+|---|---|---|
 | Week schedule | A week you can drag, copy last week, everybody's usual week, and a phone view where staff sign up | [docs/week.md](docs/week.md) |
-| Bookings both ways | Appointments booked in Odoo Enterprise, checked in by the staff in Community: arrived or no-show goes back. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/bookings.md](docs/bookings.md) |
-| Texts to staff | Short messages written in Community, sent by the SMS service of Odoo Enterprise, only to people who said yes. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/texts.md](docs/texts.md) |
-| Points and booking | Staff see their points from Odoo Enterprise and book a workshop with them, through one safe server action. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/points.md](docs/points.md) |
-| Safety net | One page that shows if the bridge works, one message when it doesn't, and a stop before mass deletions. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/safety.md](docs/safety.md) |
-| Home screen and phone bar | Every app as a tile, one search for apps, pages and records, a number where something waits, and four places at the bottom of the phone | [docs/home-screen.md](docs/home-screen.md) |
-| Tidy | Boards, lists and forms that are easier to read, on a phone too, with a switch for every user | [docs/tidy.md](docs/tidy.md) |
-| White label | Your own name, logo and colors, set on one page: login page, browser tab, phone app, emails and menus | [docs/white-label.md](docs/white-label.md) |
-| Reviews, papers and expenses | Talks that both sides prepare, papers that everybody reads and signs, and money back for receipts and miles. Staff see only their own | [docs/hr-tools.md](docs/hr-tools.md) |
-| Easy Repairs | Scan the label on a machine, take a photo, and whoever repairs it sees it at once. With a board, labels to print, and regular care that comes up again | [docs/repairs.md](docs/repairs.md) |
 | Clock in at work | Staff clock in on their phone, but only at work, and everybody else at a tablet on the wall | [docs/clock-in.md](docs/clock-in.md) |
 | Hours into Gusto | Hours from the time clock, checked and approved per pay period, then put into the draft payroll in Gusto. With a practice mode | [docs/gusto.md](docs/gusto.md) |
-| Leads both ways | Leads come in at Odoo Enterprise, people follow up on them in Community, and Enterprise sends the answers. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/leads.md](docs/leads.md) |
-| Projects both ways | Projects planned in Odoo Enterprise, tasks ticked off in Community on a phone, names back as tags. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/projects.md](docs/projects.md) |
-| Job applicants both ways | People apply in Odoo Enterprise, and you read, refuse and hire in Community, with the resume. Enterprise sends every email. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/applicants.md](docs/applicants.md) |
-| Guests at the door | Tickets sold in Odoo Enterprise, scanned or tapped at the door with a Community login. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/door.md](docs/door.md) |
+| Reviews, papers and expenses | Talks that both sides prepare, papers that everybody reads and signs, and money back for receipts and miles. Staff see only their own | [docs/hr-tools.md](docs/hr-tools.md) |
+| Easy Repairs | Scan the label on a machine, take a photo, and whoever repairs it sees it at once. With a board, labels to print, and regular care that comes up again | [docs/repairs.md](docs/repairs.md) |
+
+## How Odoo looks
+
+For every app, also those you already have.
+
+| Package | What you get | Steps |
+|---|---|---|
+| Home screen and phone bar | Every app as a tile, one search for apps, pages and records, a number where something waits, and four places at the bottom of the phone | [docs/home-screen.md](docs/home-screen.md) |
+| Tidy | Boards, lists and forms that are easier to read, on a phone too, with a switch for every user | [docs/tidy.md](docs/tidy.md) |
+| Timebar | A timeline you can drag, for tasks, projects, time off and your own screens | [docs/timebar.md](docs/timebar.md) |
+| White label | Your own name, logo and colors, set on one page: login page, browser tab, phone app, emails and menus | [docs/white-label.md](docs/white-label.md) |
 
 ## Updating
 
