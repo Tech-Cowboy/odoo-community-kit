@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="workshop_cards" model="ir.ui.view">
+        <field name="name">staff.workshop.kanban</field>
+        <field name="model">staff.workshop</field>
+        <field name="arch" type="xml">
+            <kanban create="0" edit="0" delete="0" can_open="0">
+                <field name="limited"/>
+                <field name="can_book"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold fs-4"/>
+                        <field name="start" options="{'show_seconds': false}"/>
+                        <field name="place" class="text-muted"/>
+                        <footer class="align-items-center pt-2">
+                            <span><field name="price"/> points<t t-if="record.limited.raw_value">, places left: <field name="left"/></t></span>
+                            <button name="action_book" type="object" class="btn btn-primary ms-auto" invisible="not can_book" confirm="Book this place? The points are used right away." confirm-label="Book it">Book it</button>
+                            <field name="why_not" class="ms-auto text-muted" invisible="can_book"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="workshop_list" model="ir.ui.view">
+        <field name="name">staff.workshop.list</field>
+        <field name="model">staff.workshop</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="start"/>
+                <field name="name"/>
+                <field name="place"/>
+                <field name="price"/>
+                <field name="limited" column_invisible="1"/>
+                <field name="left" invisible="not limited"/>
+                <field name="employee_ids" widget="many2many_avatar_employee"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="points_form" model="ir.ui.view">
+        <field name="name">staff.points.form</field>
+        <field name="model">staff.points</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <field name="mine" invisible="1"/>
+                <sheet>
+                    <h2 invisible="mine"><field name="display_name"/></h2>
+                    <div class="display-4 mb-3"><field name="points" class="w-auto"/> points</div>
+                    <h3 class="mt-4" invisible="not going_ids">Booked</h3>
+                    <field name="going_ids" mode="kanban" invisible="not going_ids" context="{'kanban_view_ref': 'bridge_points.workshop_cards'}"/>
+                    <h3 class="mt-4" invisible="not mine">Use them for</h3>
+                    <field name="open_ids" mode="kanban" invisible="not mine" context="{'kanban_view_ref': 'bridge_points.workshop_cards'}"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="points_list" model="ir.ui.view">
+        <field name="name">staff.points.list</field>
+        <field name="model">staff.points</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="points"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- With a group, everybody in it may run a server action. Without one, only who may write its records, and nobody may write points here. -->
+    <record id="action_mine" model="ir.actions.server">
+        <field name="name">My points</field>
+        <field name="model_id" ref="model_staff_points"/>
+        <field name="group_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_mine()</field>
+    </record>
+
+    <record id="action_people" model="ir.actions.act_window">
+        <field name="name">Everybody's points</field>
+        <field name="res_model">staff.points</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_workshops" model="ir.actions.act_window">
+        <field name="name">Workshops</field>
+        <field name="res_model">staff.workshop</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_points" name="Points" sequence="86" web_icon="bridge_points,static/description/icon.png"/>
+    <menuitem id="menu_mine" name="My points" parent="menu_points" action="action_mine" sequence="1"/>
+    <menuitem id="menu_people" name="Everybody" parent="menu_points" action="action_people" groups="hr.group_hr_user" sequence="2"/>
+    <menuitem id="menu_workshops" name="Workshops" parent="menu_points" action="action_workshops" groups="hr.group_hr_user" sequence="3"/>
+</odoo>
