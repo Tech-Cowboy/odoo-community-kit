@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="shift_timebar" model="ir.ui.view">
+        <field name="name">staff.shift.timebar</field>
+        <field name="model">staff.shift</field>
+        <field name="arch" type="xml">
+            <timebar date_start="start" date_stop="stop" rows="employee_ids" default_scale="week" scales="day,week,month" default_hours="9-17"
+                     label="name" color="color" times="1" total="hours" empty_rows="1" display_unavailability="1" resize="day">
+                <field name="note"/>
+                <field name="employee_ids" widget="many2many_avatar_employee"/>
+                <field name="open_spots"/>
+            </timebar>
+        </field>
+    </record>
+
+    <record id="bridge_shifts.action_shifts" model="ir.actions.act_window"><field name="view_mode">timebar,calendar,list,form</field></record>
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+shift_staff,Everybody sees the shifts,staff.shift,base.group_user,r,
+shift_manager,Managers plan them,staff.shift,hr.group_hr_user,crud,

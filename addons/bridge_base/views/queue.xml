@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="job_list" model="ir.ui.view">
+        <field name="name">staff.bridge.job.list.kind</field>
+        <field name="model">staff.bridge.job</field>
+        <field name="inherit_id" ref="staff_bridge.job_list"/>
+        <field name="arch" type="xml">
+            <field name="contact" position="replace">
+                <field name="kind"/>
+            </field>
+        </field>
+    </record>
+</odoo>

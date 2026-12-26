@@ -5,6 +5,7 @@ Small, free add-ons for Odoo 20 Community. Each one comes with a video that buil
 | Package | What you get | Steps |
 |---|---|---|
 | Timebar | A timeline you can drag, for tasks, projects, time off and your own screens | [docs/timebar.md](docs/timebar.md) |
+| Shifts both ways | Shifts planned in Odoo Enterprise, staffed in Community, names back as text. Needs the [Staff Bridge](https://github.com/Tech-Cowboy/odoo-staff-bridge) | [docs/shifts.md](docs/shifts.md) |
 
 LGPL-3, no warranty. Try it with made-up data before you use it for real. Not approved or endorsed by Odoo.
 
