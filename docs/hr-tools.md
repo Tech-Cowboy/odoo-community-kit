@@ -2,8 +2,8 @@
 
 Three small apps for the HR office in free Odoo 20 Community, and one page that says what waits for whom.
 
-- **Reviews:** you plan a talk, they answer three questions before it, and you write down what goes well, what to work on, and goals with dates. They read your part once it is done. A private note stays with the managers.
-- **Papers to sign:** write a text or add a PDF, for everybody or for some. They read it and sign with their full name. You see who is missing, and remind them with one button.
+- **Reviews:** you plan a talk, they answer three questions before it, and you write down what goes well, what to work on, and goals with dates. They read your part once it is done. A private note stays with the managers. If you want, the talk comes again every year.
+- **Papers to sign:** write a text or add a PDF, for everybody or for some. They read it and sign with their full name. You see who is missing, and remind them with one button. Print it with all signatures.
 - **Expenses:** what people spent for work, with a photo of the receipt from their phone, or how far they drove in their own car. You approve it, and see what everybody gets back in total.
 
 ![What waits for a manager](hr-tools-desk.png)
@@ -88,7 +88,7 @@ For everybody:
 | To do this | Do that |
 |---|---|
 | Prepare a talk | Open it under **Questions before a talk**, answer what you like, and press **Send my answers**. Until then, only you can read them. |
-| Sign a paper | Open it, read it, type your full name below it, and press **Sign** |
+| Sign a paper | Open it, read it, type your full name below it, and press **Sign**. Later, **Print my copy** is in the same place. |
 | Get money back | **I spent money**: what for, how much, **Photo of the receipt**, **Send it** |
 | Get miles paid | **I spent money**, then **I drove my own car**, and how far |
 | Correct something you have sent | Open it and press **Take it back**. That works until somebody answers. |
@@ -98,12 +98,14 @@ For managers:
 | To do this | Do that |
 |---|---|
 | Plan a talk | **Plan a talk**, choose who and when, then **Ask them to prepare** |
+| Have a talk every year | Choose **Comes again**: every 3 months, every 6 months or every year. Once this talk is done, the next one is planned for the same day of the week, with nothing in it yet. Three weeks before, whoever leads it gets a message and finds it on the desk. The person hears about it when you press **Ask them to prepare**. |
 | Go on if nobody answers | **Go on without answers**. What they wrote and didn't send stays theirs. They can still send it until you are done. |
 | Finish it | Write your part and the goals, then **Done, let them read it** |
 | Change what they have read | **Open again**. They get a message, and can't read it until it is done again. |
 | Have something signed | **New paper**: write the text or add a PDF, then **Ask them to sign** |
 | See who is missing | Open the paper, or look at the desk. **Remind** writes to those who are missing. |
 | Change a paper that is signed | **New version**. Everybody signs again, and the old one is kept with its signatures. |
+| Have it on paper | Open it and press **Print**: the text, who signed it, when and with which login, who is missing, and the fingerprint. A PDF is named there, print it separately. Old versions can be printed too. |
 | Ask somebody who is new | Open the paper and press **Ask who is new** |
 | Answer an expense | Open it, then **Approve**, or write why not and **Decline** |
 | Say that it was paid | **Paid back** on the desk, one line per person with the total. The list of all expenses has a column **To pay back** with the total of everybody. |
@@ -160,9 +162,11 @@ Tested on a new Odoo 20 Community in Docker, with the commands on this page: eve
 
 Not tested: real phones and their cameras, a real mail server, other browsers, other languages, and other Odoo versions. Several companies only in the automatic tests.
 
-What it doesn't have: approval in several steps, repeating reviews, ratings, bookings, and a printed page with the signatures.
+What it doesn't have: approval in several steps, ratings, and bookings.
 
 ## What is new
+
+**January 2027, version 20.0.1.1.0 of reviews and papers.** Talks can come again by themselves, and papers can be printed with their signatures. Nothing changes for the talks you have: they come again only if you choose it. To update, see below.
 
 **December 27, 2026, version 20.0.1.0.2 of the desk (`staff_own`).** The desk scrolls, on a phone and in a small window too. Before, what was below the edge of the window couldn't be reached.
 

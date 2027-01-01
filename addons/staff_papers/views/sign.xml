@@ -31,6 +31,7 @@
                     <div class="o_staff_sign o_full" invisible="state != 'signed'">
                         <p>Signed as <b><field name="signed_name" id="their_name" readonly="1"/></b> on <field name="signed_on" readonly="1"/></p>
                         <p class="o_staff_small">Fingerprint of the text:<br/><field name="fingerprint" class="o_staff_fingerprint"/></p>
+                        <button name="action_print" type="object" string="Print my copy" class="btn-secondary"/>
                     </div>
                 </sheet>
             </form>

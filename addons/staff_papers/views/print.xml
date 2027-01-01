@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A page for paper. Everything it needs is in here, so that it prints the same with every look of Odoo. -->
+    <template id="print" name="Staff Papers: a paper with its signatures">&lt;!DOCTYPE html&gt;
+        <html t-att-lang="language">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title t-out="paper.display_name"/>
+                <style>
+                    @page { margin: 16mm; }
+                    * { box-sizing: border-box; }
+                    body { margin: 0 auto; padding: 28px 24px; max-width: 820px; color: #16262b; font: 15px/1.5 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; overflow-wrap: break-word; }
+                    header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 18px; }
+                    h1 { margin: 0; font-size: 28px; line-height: 1.2; } header p { margin: 0 0 2px; color: #47565a; } h2 { margin: 28px 0 8px; font-size: 18px; }
+                    button { flex: 0 0 auto; padding: 12px 26px; border: 0; border-radius: 8px; background: #155e6b; color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+                    article { padding: 4px 20px; border-left: 3px solid #c9d2d3; } article img { max-width: 100%; } article table { border-collapse: collapse; } article td { padding: 4px 6px; border: 1px solid #c9d2d3; }
+                    .signs { width: 100%; border-collapse: collapse; } .signs thead { display: table-header-group; } .signs tr { break-inside: avoid; }
+                    .signs th, .signs td { padding: 7px 8px; border-bottom: 1px solid #b9c3c5; text-align: left; vertical-align: top; } .signs thead th { border-bottom: 2px solid #16262b; font-size: 13px; }
+                    .name { font-family: "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive; font-size: 19px; line-height: 1.2; }
+                    .wrong { padding: 10px 14px; border: 2px solid #a3271d; color: #a3271d; font-weight: 600; }
+                    footer { margin-top: 24px; color: #47565a; font-size: 12px; } footer p { margin: 0 0 4px; } footer code { font-size: 11px; overflow-wrap: anywhere; }
+                    a { color: #155e6b; }
+                    @media screen and (max-width: 600px) { body { padding: 18px 16px; } header { flex-wrap: wrap; } header > div { flex: 1 0 100%; } h1 { font-size: 24px; } .signs td { font-size: 14px; } .signs td:last-child { overflow-wrap: anywhere; } .signs th, .signs td { padding: 7px 4px; } }
+                    @media print { body { padding: 0; max-width: none; } button, .screen { display: none; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+                </style>
+            </head>
+            <body>
+                <header>
+                    <div><p><t t-out="company"/> · Version <t t-out="paper.version"/></p><h1 t-out="paper.name"/></div>
+                    <button type="button" onclick="window.print()">Print</button>
+                </header>
+                <p t-if="changed" class="wrong">This is not the text that was signed. Somebody has changed it since, past all the rules.</p>
+                <article t-if="text" t-out="text"/>
+                <p t-if="file">The text is a PDF<t t-if="paper.file.filename">: <b t-out="paper.file.filename"/></t>. Keep it together with this page. <a class="screen" t-att-href="file" target="_blank">Open the PDF</a></p>
+                <h2>Signatures</h2>
+                <table t-if="done" class="signs">
+                    <thead><tr><th>Who</th><th>Signed as</th><th>When</th><th>With the login</th></tr></thead>
+                    <tbody><tr t-foreach="done" t-as="sign"><td t-out="sign['who']"/><td class="name" t-out="sign['name']"/><td t-out="sign['when']"/><td><t t-out="sign['login']"/><b t-if="sign['other']"> (another text)</b></td></tr></tbody>
+                </table>
+                <p t-else="">Nobody has signed yet.</p>
+                <p t-if="missing">Not signed yet: <t t-out="', '.join(missing)"/>.</p>
+                <footer>
+                    <p>Everybody typed their full name below the text and pressed Sign. That means: I have read this, and I agree with it.</p>
+                    <p>Fingerprint of the text, kept with every signature (SHA-256): <code t-out="paper.fingerprint"/></p>
+                    <p>Times are in <t t-out="clock"/>. Printed by <t t-out="printed_by"/>, <t t-out="now"/>.</p>
+                </footer>
+            </body>
+        </html>
+    </template>
+</odoo>

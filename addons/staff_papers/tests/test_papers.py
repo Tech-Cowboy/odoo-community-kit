@@ -4,6 +4,7 @@ from datetime import timedelta
 from odoo import fields
 from odoo.exceptions import AccessError
 from odoo.tests import JsonRpcException, tagged
+from odoo.tools import format_time, mute_logger
 
 from odoo.addons.staff_own.tests.common import NO, StaffCase
 
@@ -262,3 +263,33 @@ class TestPapers(StaffCase):
             self.by("Dana", self.paper).write({"file": {"filename": "rules.pdf", "content": base64.b64encode(b"<html>hello</html>").decode()}})
         with self.assertRaises(NO):
             self.by("Dana", self.env["staff.paper"]).create({"name": "Empty", "body": "<p><br></p>"}).action_ask()
+
+    # ------------------------------------------------------------ on paper
+    def test_printed_with_the_signatures(self):
+        self.by("Dana", self.paper).action_ask()
+        self.sign("Owen", "owen test")
+        page = self.file("Dana", self.by("Dana", self.paper).action_print()["url"])
+        self.assertEqual(page.status_code, 200)
+        for words in ("Roll up the hoses.", "owen test", "owen-test", self.paper.fingerprint, "Not signed yet: ", "Lena Test", "America/Chicago", "rules.pdf"):
+            self.assertIn(words, page.text)
+        self.assertIn(format_time(self.env(user=self.users["Dana"]), self.sign_of("Owen").signed_on, tz="America/Chicago", time_format="short"), page.text)
+        self.assertNotIn("not the text that was signed", page.text)
+        new = self.env["staff.paper"].browse(self.by("Dana", self.paper).action_new_version()["res_id"])
+        self.assertIn("owen test", self.file("Dana", f"/staff_papers/print/{self.paper.id}").text, "An old version can be printed too")
+        self.assertIn("Nobody has signed yet.", self.file("Dana", f"/staff_papers/print/{new.id}").text)
+        self.env.cr.execute("UPDATE staff_paper SET body = '<p>Leave the hoses.</p>' WHERE id = %s", [self.paper.id])
+        self.env.invalidate_all()
+        self.assertIn("not the text that was signed", self.file("Dana", f"/staff_papers/print/{self.paper.id}").text)
+
+    def test_everybody_prints_only_their_own_copy(self):
+        self.by("Dana", self.paper).action_ask()
+        self.sign("Lena")
+        mine = self.sign("Owen")
+        page = self.file("Owen", mine.action_print()["url"])
+        self.assertIn("Owen Test", page.text)
+        self.assertIn("Roll up the hoses.", page.text)
+        self.assertNotIn("Lena", page.text)
+        self.assertEqual(self.file("Owen", f"/web/content/staff.paper.sign/{mine.id}/file").content, self.paper.file.content)
+        for url in (f"/staff_papers/print/{self.paper.id}", f"/staff_papers/copy/{self.sign_of('Lena').id}", "/staff_papers/copy/999999", "/staff_papers/print/999999"):
+            with mute_logger("odoo.http"):
+                self.assertEqual(self.file("Owen", url).status_code, 404, url)

@@ -356,3 +356,65 @@ class TestReviews(StaffCase):
         for button in ("action_ask", "action_skip", "action_done", "action_open_again", "action_remind"):
             with self.assertRaises(NO):
                 getattr(self.by("Dana", self.review).with_context(allowed_company_ids=other.ids), button)()
+
+    # ------------------------------------------------------------ talks that come again
+    def done(self, **values):
+        self.by("Dana", self.review).write(values)
+        self.by("Dana", self.review).action_skip()
+        self.by("Dana", self.review).action_done()
+        return self.review.sudo().next_id
+
+    @freeze_time("2026-03-10 16:00:00")
+    def test_it_comes_again_next_year(self):
+        following = self.done(date="2026-03-03", again="12")  # a Tuesday
+        self.assertEqual((following.date, following.employee_id, following.reviewer_id, following.state, following.again),
+                         (date(2027, 3, 2), self.people["Owen"], self.users["Dana"], "planned", "12"), "The Tuesday next to March 3")
+        self.assertFalse(following.goes_well or following.private_note or following.goal_ids)
+        self.assertEqual(self.by("Dana", self.review).next_on, following.date)
+        self.assertFalse(self.by("Owen", self.review).next_on, "Nobody hears about it before they are asked")
+        self.assertHidden("Owen", following, "date")
+        with self.assertRaises(NO):
+            self.by("Dana", self.review).read(["next_id"])
+
+        def on_the_desk():
+            return [line["id"] for part in self.by("Dana", self.env["staff.desk"]).load()["parts"] if part["order"] == 110 for line in part["lines"]]
+        self.assertNotIn(following.id, on_the_desk())
+        self.env["staff.review"]._cron_comes_again()
+        self.assertFalse(self.written_to(following))
+        with freeze_time("2027-02-10 16:00:00"):
+            self.assertIn(following.id, on_the_desk())
+            for _day in range(2):
+                self.env["staff.review"]._cron_comes_again()
+            self.assertEqual(self.written_to(following), ["Dana Test"], "Once, and only whoever leads it")
+            self.by("Dana", following).action_ask()
+            self.assertEqual(self.written_to(following), ["Dana Test", "Owen Test"])
+
+    @freeze_time("2026-03-10 16:00:00")
+    def test_open_again_takes_the_next_one_away(self):
+        following = self.done(date="2024-01-10", again="6")
+        self.assertEqual(following.date, date(2026, 7, 8), "Never in the past, and a Wednesday again")
+        self.by("Dana", self.review).action_open_again()
+        self.assertFalse(following.exists())
+        self.by("Dana", self.review).again = "3"
+        self.by("Dana", self.review).action_done()
+        following = self.review.sudo().next_id
+        self.assertEqual(following.date, date(2026, 4, 8))
+        self.env.flush_all()
+        self.env.cr.execute("UPDATE staff_review SET create_date = create_date - interval '1 day' WHERE id = %s", [following.id])
+        self.by("Dana", following).date = "2026-04-20"
+        self.by("Dana", self.review).action_open_again()
+        self.by("Dana", self.review).action_done()
+        self.assertEqual(self.review.sudo().next_id, following, "Somebody has changed the next one, so it stays, and there is only one")
+        self.assertEqual(following.date, date(2026, 4, 20))
+
+    def test_who_left_has_no_next_talk(self):
+        self.users["Dana"].active = False
+        self.review.write({"again": "12"})
+        self.by("Alex", self.review).action_skip()
+        self.by("Alex", self.review).action_done()
+        self.assertEqual(self.review.sudo().next_id.reviewer_id, self.users["Alex"], "Dana left, so whoever finishes this one leads the next")
+        self.by("Alex", self.review).action_open_again()
+        self.people["Owen"].active = False
+        self.by("Alex", self.review).action_done()
+        self.assertFalse(self.review.sudo().next_id)
+        self.assertFalse(self.env["staff.review"].search([("by_itself", "=", True)]))

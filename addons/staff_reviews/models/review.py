@@ -5,6 +5,8 @@ and what to work on, a note only for managers, and goals. Once it is done, the p
 review it is has no more rights than anybody else."""
 from datetime import timedelta
 
+from dateutil.relativedelta import relativedelta
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import format_date
@@ -13,6 +15,7 @@ from odoo.addons.staff_own.models.own import MANAGERS
 
 QUESTIONS = ("question_1", "question_2", "question_3")
 ANSWERS = ("answer_1", "answer_2", "answer_3")
+AHEAD = 21  # days before a talk that comes again, when its manager hears about it
 WRITTEN = (*ANSWERS, "goes_well", "work_on", "private_note")
 
 
@@ -36,6 +39,12 @@ class StaffReview(models.Model):
                              default="planned", required=True, readonly=True, copy=False)
     status = fields.Char(compute="_compute_status", help="The state in plain words, as it looks from the reader's side.")
     sent = fields.Boolean("Answers sent", readonly=True, copy=False, help="Only then managers can read them, whatever the state is.")
+
+    # A talk that comes again. The next one is planned when this one is done, and nobody but managers knows about it until somebody asks them to prepare.
+    again = fields.Selection([("no", "Only this once"), ("3", "Every 3 months"), ("6", "Every 6 months"), ("12", "Every year")], "Comes again", required=True, default="no")
+    next_id = fields.Many2one("staff.review", groups=fields.NO_ACCESS, copy=False, ondelete="set null", index="btree_not_null")
+    next_on = fields.Date("Next talk on", compute="_compute_next_on")
+    by_itself = fields.Boolean(readonly=True, copy=False, help="Planned by Odoo, because the talk before comes again.")
 
     # Copied from the settings when somebody is asked, so that old answers keep the questions they belong to.
     question_1 = fields.Char(readonly=True, copy=False)
@@ -70,6 +79,14 @@ class StaffReview(models.Model):
         for review in self:
             asked = _("Your turn") if review.mine else words["asked"] if review.has_login else _("Has no login")
             review.status = asked if review.state == "asked" else words[review.state]
+
+    @api.depends("state", "mine")
+    @api.depends_context("uid")
+    def _compute_next_on(self):
+        manager = self._is_manager()
+        for review in self:
+            stored = review._stored()
+            review.next_on = manager and not stored.mine and stored.next_id.date
 
     # Who may see it, and what there is to see, both come from what is saved: see staff.own.
     @api.depends("sent", "mine", "stored_answer_1", "stored_answer_2", "stored_answer_3")
@@ -178,13 +195,46 @@ class StaffReview(models.Model):
             if not review.goes_well and not review.work_on:
                 raise UserError(_("Write down what goes well or what to work on first. That is what they get to read."))
             review.sudo().state = "done"
+            review._plan_next()
             review._tell(review.sudo().employee_id.user_id, "_say_done")
 
     def action_open_again(self):
         self._only_managers()
         for review in self.filtered(lambda one: one.state == "done"):
             review.sudo().state = "ready"
+            review._forget_next()
             review._tell(review.sudo().employee_id.user_id, "_say_opened")
+
+    # ------------------------------------------------------------ the next one
+    def _plan_next(self):
+        """On the same day of the week, and never in the past, however late this one was finished."""
+        self.ensure_one()
+        stored, months = self.sudo(), int(self.again) if self.again != "no" else 0
+        if not months or stored.next_id or not stored.employee_id.active:
+            return
+        day, today = self.date + relativedelta(months=months), fields.Date.context_today(self)
+        while day <= today:
+            day += relativedelta(months=months)
+        day += timedelta(days=(self.date.weekday() - day.weekday() + 3) % 7 - 3)
+        lead = stored.reviewer_id  # somebody who left, or manages nobody any more, leads no talks. Then it is whoever finishes this one
+        lead = lead if lead.active and self.env.ref(MANAGERS) in lead.all_group_ids else self.env.user
+        stored.next_id = stored.create({"employee_id": stored.employee_id.id, "reviewer_id": lead.id, "date": day, "again": self.again, "by_itself": True})
+
+    def _forget_next(self):
+        """This one wasn't done yet. The next goes again, unless somebody has touched it already."""
+        coming = self.sudo().next_id
+        if coming.state == "planned" and coming.write_date == coming.create_date and not coming.goal_ids:
+            coming.unlink()
+
+    @api.model
+    def _cron_comes_again(self):
+        """Three weeks before, whoever leads it hears that it comes up. Asking the person stays a decision of theirs."""
+        today = fields.Date.context_today(self)
+        for review in self.search([("by_itself", "=", True), ("state", "=", "planned"), ("reminded_on", "=", False), ("employee_id.active", "=", True),
+                                   ("date", "<=", today + timedelta(days=AHEAD))]):
+            managers = review._managers()
+            review._tell(review.reviewer_id & managers or managers, "_say_comes_up")
+            review.reminded_on = today
 
     def action_remind(self):
         self._only_managers()
@@ -198,6 +248,11 @@ class StaffReview(models.Model):
         return (_("Your talk on %s, and a few questions first", self._day()),
                 _("%(who)s has planned a talk with you on %(day)s. Until then, there are a few questions to think about.", who=self.reviewer_id.name, day=self._day()),
                 _("Answer the questions"))
+
+    def _say_comes_up(self):
+        return (_("Your talk with %(who)s on %(day)s", who=self.employee_id.name, day=self._day()),
+                _("The talk with %(who)s comes again, and %(day)s is planned for it. Does the day fit? Then ask them to prepare. They don't know about it yet.",
+                  who=self.employee_id.name, day=self._day()), _("Look at it"))
 
     def _say_answered(self):
         return (_("%s is ready to talk", self.employee_id.name),

@@ -5,6 +5,8 @@ from odoo.tools import format_date
 
 from odoo.addons.staff_own.models.own import MANAGERS
 
+from .review import AHEAD
+
 
 class StaffDesk(models.AbstractModel):
     _inherit = "staff.desk"
@@ -40,9 +42,10 @@ class StaffDesk(models.AbstractModel):
 
         others = [user for user in self.env.ref(MANAGERS).sudo().all_user_ids.filtered("active").ids if user != me]
         mine = [("reviewer_id", "not in", others), ("employee_id.user_id", "!=", me)]  # also those of a manager who left: somebody has to take over
+        near = ["|", "|", ("state", "!=", "planned"), ("by_itself", "=", False), ("date", "<=", today + timedelta(days=AHEAD))]  # next year's talk isn't for today
         soon = goals.search([("review_id.reviewer_id", "not in", others), ("review_id.state", "=", "done"), ("reached", "=", False), ("due", "<=", today + timedelta(days=7))])
         return parts + [
-            {"order": 110, "name": _("Talks with your team"), "icon": "forum", "lines": [talk(review) for review in reviews.search([*mine, ("state", "!=", "done")], order="date, id")]},
+            {"order": 110, "name": _("Talks with your team"), "icon": "forum", "lines": [talk(review) for review in reviews.search([*mine, ("state", "!=", "done"), *near], order="date, id")]},
             {"order": 115, "name": _("Goals to look at"), "icon": "flag", "lines": [{
                 "name": goal.employee_id.name, "text": goal.name, "side": day(goal.due), "late": goal.due < today, "action": action, "id": goal.review_id.id,
             } for goal in soon if not goal.review_id.mine]},

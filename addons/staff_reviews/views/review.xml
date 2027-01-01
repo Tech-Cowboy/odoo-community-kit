@@ -14,7 +14,7 @@
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <field name="mine" invisible="1"/><field name="sent" invisible="1"/><field name="has_login" invisible="1"/>
+                    <field name="mine" invisible="1"/><field name="by_itself" invisible="1"/><field name="sent" invisible="1"/><field name="has_login" invisible="1"/>
                     <div class="o_staff_head" invisible="not mine">
                         <h1>Talk with <field name="reviewer_id" id="talk_with" readonly="1" options="{'no_open': true}"/></h1>
                         <field name="status" widget="badge" decoration-warning="state == 'asked'" decoration-info="state == 'ready'" decoration-success="state == 'done'"/>
@@ -25,18 +25,18 @@
                     </div>
 
                     <p class="o_staff_hint" invisible="id">Choose who and when, then press Ask them to prepare. They get a message, and a few questions to think about.</p>
-                    <p class="o_staff_hint" invisible="mine or not id or state != 'planned'">Only managers know about this talk so far. Press Ask them to prepare when you want to tell them.</p>
+                    <p class="o_staff_hint" invisible="mine or not id or state != 'planned'">Only managers know about this talk so far. Press Ask them to prepare when you want to tell them.<span invisible="not by_itself"> It was planned by itself, because the last one comes again.</span></p>
                     <p class="o_staff_hint" invisible="mine or state != 'asked' or not has_login">No answers yet. Meanwhile, you can start with the manager's part.</p>
                     <p class="o_staff_hint" invisible="mine or state != 'asked' or has_login">They have no login, so they can't answer here. Ask them in your talk, and press Go on without answers.</p>
                     <p class="o_staff_hint" invisible="mine or state != 'ready' or sent or not has_login">They have not sent any answers. If they still do, you find them here.</p>
                     <p class="o_staff_hint" invisible="mine or state != 'ready'">After your talk, finish the manager's part and the goals. They can read it once you press Done.</p>
-                    <p class="o_staff_hint" invisible="mine or state != 'done'">They can read this now, except for the private note.</p>
+                    <p class="o_staff_hint" invisible="mine or state != 'done'">They can read this now, except for the private note.<span invisible="not next_on"> The next talk is planned for <field name="next_on" class="d-inline"/>. They don't know about that one yet.</span></p>
                     <p class="o_staff_hint" invisible="not mine or state != 'asked'">Take your time with these questions. Nobody but you and the managers reads your answers.</p>
                     <p class="o_staff_hint" invisible="not mine or state != 'ready' or not sent">Your answers are sent. What comes out of the talk will be here for you to read.</p>
                     <p class="o_staff_hint" invisible="not mine or state != 'ready' or sent">You can talk without your answers too. Only you can read them, unless you still send them.</p>
 
                     <group>
-                        <group><field name="date" readonly="mine or state == 'done'"/></group>
+                        <group><field name="date" readonly="mine or state == 'done'"/><field name="again" invisible="mine" readonly="state == 'done'"/></group>
                         <group invisible="mine"><field name="reviewer_id" readonly="state == 'done'" options="{'no_create': true, 'no_open': true}" domain="[('all_group_ids', 'in', %(hr.group_hr_user)d)]"/></group>
                     </group>
 

@@ -1,6 +1,6 @@
 {
     "name": "Staff Desk",
-    "version": "20.0.1.0.2",
+    "version": "20.0.1.0.3",
     "summary": "One page that says what waits for you. Shared by reviews, papers and expenses",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

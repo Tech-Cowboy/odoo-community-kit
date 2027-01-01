@@ -6,7 +6,7 @@ import hashlib
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools import is_html_empty
+from odoo.tools import format_date, format_time, is_html_empty
 from odoo.tools.mimetypes import guess_mimetype
 
 FIXED = {"name", "version", "body", "file", "company_id"}  # what belongs to the text that people sign
@@ -110,6 +110,28 @@ class StaffPaper(models.Model):
         self.ensure_one()
         self.check_access("write")
         return self.sign_ids._missing().filtered(lambda sign: not sign.mine)._remind("_say_sign")
+
+    def action_print(self):
+        self.ensure_one()
+        return {"type": "ir.actions.act_url", "url": f"/staff_papers/print/{self.id}", "target": "new"}
+
+    def _print_page(self, signs, file=None):
+        """What stands on paper: the text, and these signatures, with the time of whoever prints it."""
+        self.ensure_one()
+
+        def clock(moment):
+            local = fields.Datetime.context_timestamp(self, moment)
+            return f"{format_date(self.env, local.date(), date_format='long')}, {format_time(self.env, local.time(), time_format='short')}"
+
+        signs = signs.sudo()
+        done = signs.filtered(lambda sign: sign.state == "signed").sorted("signed_on")
+        return {
+            "language": (self.env.lang or "en_US").replace("_", "-"), "paper": self, "company": self.company_id.name,
+            "text": not is_html_empty(self.body) and self.body, "file": self.file and (file or f"/web/content/staff.paper/{self.id}/file"),
+            "done": [{"who": sign.employee_id.name, "name": sign.signed_name, "when": clock(sign.signed_on), "login": sign.signed_by_id.login,
+                      "other": sign.fingerprint != self.fingerprint} for sign in done],
+            "missing": signs._missing().employee_id.sorted("name").mapped("name"), "changed": any(sign.fingerprint != self.fingerprint for sign in done),
+            "clock": str(self.env.tz), "now": clock(fields.Datetime.now()), "printed_by": self.env.user.name}
 
     def action_new_version(self):
         """The next version starts as a copy. The one before is put away with its signatures, and nobody has to sign that one any more."""

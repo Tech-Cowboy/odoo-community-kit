@@ -6,14 +6,16 @@
         <field name="model">staff.paper</field>
         <field name="arch" type="xml">
             <form string="Paper" class="o_staff_form" disable_autofocus="1">
-                <header invisible="not active">
-                    <button name="action_ask" type="object" string="Ask them to sign" class="btn-primary" invisible="asked" confirm="Everybody this is for gets a message now. Go on?"/>
-                    <button name="action_ask" type="object" string="Ask who is new" class="btn-primary" invisible="not asked or not not_asked"/>
-                    <button name="action_remind" type="object" string="Remind who is missing" class="btn-secondary" invisible="not missing"/>
-                    <button name="action_new_version" type="object" string="New version" class="btn-secondary" invisible="not signed" confirm="The new version has to be signed by everybody again. This one is put away with its signatures. Go on?"/>
+                <header>
+                    <field name="active" invisible="1"/>
+                    <button name="action_ask" type="object" string="Ask them to sign" class="btn-primary" invisible="asked or not active" confirm="Everybody this is for gets a message now. Go on?"/>
+                    <button name="action_ask" type="object" string="Ask who is new" class="btn-primary" invisible="not asked or not not_asked or not active"/>
+                    <button name="action_remind" type="object" string="Remind who is missing" class="btn-secondary" invisible="not missing or not active"/>
+                    <button name="action_new_version" type="object" string="New version" class="btn-secondary" invisible="not signed or not active" confirm="The new version has to be signed by everybody again. This one is put away with its signatures. Go on?"/>
+                    <button name="action_print" type="object" string="Print" class="btn-secondary" invisible="not signed"/>
                 </header>
                 <sheet>
-                    <field name="active" invisible="1"/><field name="signed" invisible="1"/><field name="missing" invisible="1"/><field name="not_asked" invisible="1"/>
+                    <field name="signed" invisible="1"/><field name="missing" invisible="1"/><field name="not_asked" invisible="1"/>
                     <widget name="web_ribbon" title="Old version" bg_color="text-bg-secondary" invisible="active"/>
                     <div class="o_staff_head">
                         <h1><field name="name" placeholder="Title of the paper" readonly="signed"/></h1>

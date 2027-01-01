@@ -78,6 +78,11 @@ class StaffPaperSign(models.Model):
         self.sudo().write({"state": "signed", "signed_name": " ".join(self.signed_name.split()), "signed_on": fields.Datetime.now(),
                            "signed_by_id": self.env.uid, "fingerprint": paper.fingerprint})
 
+    def action_print(self):
+        """Their own copy."""
+        self.ensure_one()
+        return {"type": "ir.actions.act_url", "url": f"/staff_papers/copy/{self.id}", "target": "new"}
+
     @api.model
     def _plain(self, name):
         """Capitals, accents and extra spaces don't matter."""
