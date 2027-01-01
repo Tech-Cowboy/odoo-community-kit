@@ -1,0 +1,293 @@
+// An area, its parts, and their rows: who or what it is, what matters about it, and the answer at the end.
+.o_manager_area {
+    margin-bottom: 1.5rem;
+    scroll-margin-top: 1rem;
+
+    > h2 {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin-bottom: .6rem;
+        font-size: 1.15rem;
+        font-weight: 600;
+
+        .oi {
+            color: $manager-answer;
+            font-size: 1.35rem;
+        }
+
+        small {
+            color: $o-gray-700;
+            font-size: .9rem;
+            font-weight: 400;
+        }
+    }
+}
+
+.o_manager_part {
+    margin-bottom: .75rem;
+    border: $manager-line;
+    border-radius: $o-border-radius-lg * 1.5;
+    background: $o-white;
+    overflow: hidden;
+
+    > h3 {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        min-height: 2.75rem;
+        padding: 0 1rem;
+        font-size: .95rem;
+        font-weight: 600;
+
+        b {
+            min-width: 1.5rem;
+            padding: .1rem .45rem;
+            border-radius: 1rem;
+            background: rgba($manager-answer, .12);
+            color: $manager-answer;
+            font-size: .85rem;
+            text-align: center;
+        }
+
+        .btn {
+            flex: 0 0 auto;
+            margin-left: auto;
+            padding: .4rem 0 .4rem .5rem;
+            font-size: .9rem;
+        }
+    }
+}
+
+.o_manager_row {
+    display: flex;
+    align-items: center;
+    border-top: $manager-line;
+    transition: opacity .2s, transform .2s;
+
+    &:hover, &:focus-within {
+        background: rgba($manager-answer, .045);
+    }
+
+    &.o_leaving {
+        opacity: 0;
+        transform: translateX(2rem);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+
+    .o_open {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: .9rem;
+        min-width: 0;
+        min-height: 4rem;
+        padding: .6rem .75rem .6rem 1rem;
+        border: 0;
+        background: none;
+        color: inherit;
+        text-align: start;
+
+        &:focus-visible {
+            outline: 0; // the whole row has the line around it, see below
+        }
+    }
+
+    // ---- in front: a face, the day, or the icon of the part
+    .o_face, .o_leaf, .o_sign {
+        flex: 0 0 2.75rem;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: $o-border-radius-lg;
+    }
+
+    .o_face {
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .o_leaf {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: $o-gray-200;
+        line-height: 1.1;
+
+        small {
+            color: $o-gray-700;
+            font-size: .7rem;
+            text-transform: uppercase;
+        }
+
+        b {
+            font-size: 1.15rem;
+        }
+
+        &.o_late {
+            background: rgba($o-danger, .1);
+
+            small, b {
+                color: $manager-late;
+            }
+        }
+    }
+
+    .o_sign {
+        display: grid;
+        place-items: center;
+        background: $o-gray-200;
+        color: $o-gray-700;
+        font-size: 1.35rem;
+    }
+
+    // ---- in the middle: the words
+    .o_what {
+        flex: 1;
+        min-width: 0;
+
+        > span, > q {
+            display: block;
+            overflow-wrap: anywhere;
+        }
+
+        > span {
+            color: $o-gray-700;
+        }
+
+        > q {
+            color: $o-gray-800;
+            font-style: italic;
+        }
+
+        .o_top { // the name, and next to it what matters about it. On a phone that goes below
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .15rem .4rem;
+        }
+
+        b {
+            margin-right: .2rem;
+            color: $o-gray-900;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        em {
+            padding: .05rem .5rem;
+            border-radius: 1rem;
+            background: $o-gray-200;
+            color: $o-gray-800;
+            font-size: .82rem;
+            font-style: normal;
+
+            &.o_late {
+                background: rgba($o-danger, .1);
+                color: $manager-late;
+                font-weight: 600;
+            }
+        }
+    }
+
+    .o_side {
+        font-size: 1rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    // ---- at the end: the answers
+    .o_answers {
+        display: flex;
+        flex: 0 0 auto;
+        gap: .5rem;
+        padding-right: 1rem;
+    }
+
+    .o_answer {
+        min-width: 6.5rem;
+        min-height: 2.5rem;
+        border: $manager-line;
+        background: $o-white;
+        color: $o-gray-900;
+        font-weight: 500;
+
+        &.o_first {
+            border-color: transparent;
+            background: rgba($manager-answer, .12);
+            color: $manager-answer;
+        }
+
+        &:hover, &.o_first:hover {
+            border-color: $manager-answer;
+            background: $manager-answer;
+            color: $o-white;
+        }
+
+        kbd { // only for whoever uses the keyboard
+            display: none;
+            margin-left: .4rem;
+        }
+    }
+
+    // ---- with the keyboard: the row that the keys are for
+    &:has(:focus-visible) .o_answer kbd {
+        display: inline-block;
+    }
+
+    &:has(.o_open:focus-visible) {
+        outline: 2px solid $manager-answer;
+        outline-offset: -2px;
+
+        .o_first {
+            background: $manager-answer;
+            color: $o-white;
+        }
+    }
+}
+
+// ---- on a phone, with one thumb: the answers go below, as wide as the screen
+@include media-breakpoint-down(md) {
+    .o_manager_area {
+        scroll-margin-top: 4.25rem;
+    }
+
+    .o_manager_part > h3 .btn {
+        min-height: 2.75rem;
+        padding-left: .75rem;
+    }
+
+    .o_manager_row {
+        flex-wrap: wrap;
+
+        .o_open, .o_answers {
+            flex: 1 0 100%;
+        }
+
+        .o_open {
+            position: relative;
+        }
+
+        .o_side { // next to the name, so that the words below have the whole width
+            position: absolute;
+            top: .6rem;
+            right: 1rem;
+        }
+
+        .o_open:has(.o_side) .o_top {
+            padding-right: calc(var(--side) * .62rem + .75rem); // as much as the amount needs
+        }
+
+        .o_answers {
+            padding: 0 1rem .85rem;
+        }
+
+        .o_answer {
+            flex: 1;
+            min-height: 2.9rem;
+        }
+    }
+}

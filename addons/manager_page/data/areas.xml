@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- noupdate: what a company changed about them stays when the module is updated. -->
+<odoo noupdate="1">
+    <record id="area_team" model="manager.area">
+        <field name="name">Team</field>
+        <field name="about">Time off, forgotten clock-outs, shifts without anybody, expenses, papers to sign</field>
+        <field name="icon">group</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="area_customers" model="manager.area">
+        <field name="name">Customers</field>
+        <field name="about">New leads that nobody has, and follow-ups that are late</field>
+        <field name="icon">handshake</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="area_work" model="manager.area">
+        <field name="name">Tasks and repairs</field>
+        <field name="about">What is broken, what is late, and what nobody has taken yet</field>
+        <field name="icon">build</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="area_orders" model="manager.area">
+        <field name="name">Orders</field>
+        <field name="about">What you buy: orders to confirm, and deliveries that didn't come</field>
+        <field name="icon">local_shipping</field>
+        <field name="sequence">40</field>
+    </record>
+</odoo>

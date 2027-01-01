@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="manager_page.Ask">
+        <Dialog title="this.props.button.head || this.props.button.label" size="'md'" contentClass="'o_manager_ask'">
+            <p t-if="this.props.button.help" class="o_help" t-out="this.props.button.help"/>
+            <t t-if="this.props.button.ask === 'why'">
+                <textarea class="form-control" rows="3" maxlength="2000" aria-label="Your words" t-ref="this.field"
+                          t-att-placeholder="this.example" t-att-value="this.state.given"
+                          t-on-input="(ev) => { this.state.given = ev.target.value; this.state.missing = false; }"/>
+                <p t-if="this.state.missing" class="o_missing" role="alert">Please say in a few words why. They get to read it.</p>
+            </t>
+            <input t-elif="this.props.button.ask === 'when'" type="datetime-local" class="form-control" aria-label="Day and time" t-ref="this.field"
+                   t-att-value="this.state.given" t-att-min="this.props.button.from" t-att-max="this.props.button.to"
+                   t-on-input="(ev) => { this.state.given = ev.target.value; }"/>
+            <t t-elif="this.props.button.ask === 'who'">
+                <input t-if="this.many" type="search" class="form-control mb-2" placeholder="Find somebody" aria-label="Find somebody"
+                       t-ref="this.field" t-on-input="(ev) => { this.state.find = ev.target.value; }"/>
+                <div class="o_people">
+                    <button t-foreach="this.found" t-as="person" t-key="person.id" class="o_person" t-att-class="{ o_off: person.off, o_sure: this.state.sure === person.id }"
+                            t-att-data-person="person.id" t-att-disabled="this.state.busy" t-on-click="() => this.choose(person)">
+                        <img t-att-src="person.face" alt="" loading="lazy"/>
+                        <span>
+                            <b><t t-out="person.name"/><t t-if="person.me"> (you)</t></b>
+                            <small t-if="person.text" t-out="person.text"/>
+                            <small t-if="this.state.sure === person.id" class="o_again" role="alert">Press once more to do it all the same</small>
+                        </span>
+                        <i class="oi" data-icon="chevron_right" aria-hidden="true"/>
+                    </button>
+                    <p t-if="!this.found.length" class="o_help">Nobody found.</p>
+                </div>
+            </t>
+            <t t-set-slot="footer">
+                <button t-if="this.props.button.ask !== 'who'" class="btn btn-primary o_send" t-att-disabled="this.state.busy"
+                        t-on-click="() => this.send()" t-out="this.label"/>
+                <button class="btn btn-secondary" t-on-click="() => this.props.close()">Back</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

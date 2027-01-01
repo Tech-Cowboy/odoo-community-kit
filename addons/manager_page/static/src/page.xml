@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="manager_page.Page">
+        <div class="o_action"><Layout className="'o_manager_page'">
+            <div t-if="this.state.no" class="o_manager_inner" t-ref="this.page">
+                <div class="o_manager_nothing">
+                    <i class="oi" data-icon="lock" aria-hidden="true"/>
+                    <h1 t-out="this.state.no"/>
+                    <p>If you should have it: whoever looks after your Odoo can switch it on in your user, under Manager Page.</p>
+                </div>
+            </div>
+            <div t-elif="this.state.data" class="o_manager_inner" t-ref="this.page">
+                <header>
+                    <div class="o_manager_head">
+                        <p t-out="this.date"/>
+                        <h1 aria-live="polite" t-out="this.headline"/>
+                    </div>
+                    <div t-if="this.split" class="o_manager_switch" role="group" aria-label="Whose">
+                        <button t-att-aria-pressed="this.state.all ? 'false' : 'true'" t-on-click="() => { this.state.all = false; }">
+                            For me <b t-out="this.mine"/>
+                        </button>
+                        <button t-att-aria-pressed="this.state.all ? 'true' : 'false'" t-on-click="() => { this.state.all = true; }">
+                            Everything <b t-out="this.everything"/>
+                        </button>
+                    </div>
+                </header>
+                <p t-if="this.state.old" class="o_manager_old" role="status">No connection right now. This is how it was a while ago.</p>
+                <nav t-if="this.areas.length > 1" class="o_manager_chips" aria-label="Areas">
+                    <button t-foreach="this.areas" t-as="area" t-key="area.id" t-on-click="() => this.goTo(area)">
+                        <i class="oi" t-att-data-icon="area.icon" aria-hidden="true"/><t t-out="area.name"/> <b t-out="this.count([area])"/>
+                    </button>
+                </nav>
+                <div class="o_manager_sides" t-att-class="{ o_two: this.aside }">
+                    <main>
+                        <t t-if="!this.areas.length" t-call="manager_page.Nothing"/>
+                        <section t-foreach="this.areas" t-as="area" t-key="area.id" class="o_manager_area" t-att-data-area="area.id">
+                            <h2>
+                                <i class="oi" t-att-data-icon="area.icon" aria-hidden="true"/><t t-out="area.name"/>
+                                <small t-if="area.people.length" t-out="area.people.join(', ')"/>
+                            </h2>
+                            <div t-foreach="area.parts" t-as="part" t-key="part.name" class="o_manager_part" t-att-data-part="part.name">
+                                <h3>
+                                    <t t-out="part.title"/>
+                                    <b t-if="part.count" t-out="part.count"/>
+                                    <button t-if="part.all" class="btn btn-link" t-on-click="() => this.openAll(part)">See all</button>
+                                </h3>
+                                <p t-if="part.broken" class="o_manager_broken" role="alert">
+                                    <i class="oi" data-icon="error" aria-hidden="true"/>
+                                    This part doesn't work right now. The others do. Please tell whoever looks after your Odoo.
+                                </p>
+                                <t t-foreach="part.rows" t-as="row" t-key="row.id" t-call="manager_page.Row"/>
+                            </div>
+                        </section>
+                    </main>
+                    <aside t-if="this.aside"><t t-call="manager_page.Day"/></aside>
+                </div>
+                <p t-if="this.areas.length" class="o_manager_keys">
+                    <kbd>&#8593;</kbd><kbd>&#8595;</kbd> through the rows
+                    <kbd>Enter</kbd> opens one
+                    <kbd>1</kbd><kbd>2</kbd> answer it
+                    <kbd>U</kbd> undoes
+                </p>
+            </div>
+        </Layout></div>
+    </t>
+
+    <t t-name="manager_page.Row">
+        <div class="o_manager_row" t-att-class="{ o_leaving: this.state.leaving[this.key(part, row)] }">
+            <button class="o_open" t-att-data-key="this.key(part, row)" t-att-style="row.side ? `--side: ${row.side.length}` : ''" t-on-click="() => this.open(row.open)">
+                <img t-if="row.face" class="o_face" t-att-src="row.face" alt=""/>
+                <span t-elif="row.day" class="o_leaf" t-att-class="{ o_late: row.late }">
+                    <small t-out="this.leaf(row.day).month"/><b t-out="this.leaf(row.day).day"/>
+                </span>
+                <span t-else="" class="o_sign"><i class="oi" t-att-data-icon="part.icon" aria-hidden="true"/></span>
+                <span class="o_what">
+                    <span class="o_top">
+                        <b t-out="row.title"/>
+                        <em t-if="row.late" class="o_late" t-out="row.late"/>
+                        <em t-foreach="row.chips || []" t-as="chip" t-key="chip_index" t-out="chip"/>
+                    </span>
+                    <span t-if="row.text" t-out="row.text"/>
+                    <q t-if="row.quote" t-out="row.quote"/>
+                </span>
+                <span t-if="row.side" class="o_side" t-out="row.side"/>
+            </button>
+            <div t-if="row.buttons.length" class="o_answers">
+                <button t-foreach="row.buttons" t-as="button" t-key="button.name" class="btn o_answer" t-att-class="button_first ? 'o_first' : ''"
+                        t-att-data-answer="button.name" t-att-disabled="this.state.busy[this.key(part, row)]"
+                        t-on-click="() => this.press(part, row, button)">
+                    <t t-out="button.label"/><kbd t-out="button_index + 1"/>
+                </button>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="manager_page.Nothing">
+        <div class="o_manager_nothing">
+            <i class="oi" t-att-data-icon="this.state.data.ready ? 'check' : 'apps'" aria-hidden="true"/>
+            <t t-if="!this.state.data.ready">
+                <h2>Nothing can wait here yet</h2>
+                <p>Install an app like Time Off, CRM, Project, Purchase or Maintenance. What waits there shows up here by itself.</p>
+            </t>
+            <t t-elif="this.split">
+                <h2>You are done</h2>
+                <p>What still waits, somebody else looks after. You can have a look at it under Everything.</p>
+            </t>
+            <t t-else="">
+                <h2>You are done</h2>
+                <p t-if="this.next">Next: <b t-out="this.next.when"/>, <t t-out="this.next.text"/></p>
+                <p t-else="">As soon as something waits for you, it's here.</p>
+            </t>
+        </div>
+    </t>
+</templates>

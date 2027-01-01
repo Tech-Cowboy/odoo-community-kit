@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="manager_page.Day">
+        <section t-if="this.state.data.working or this.state.data.off" class="o_manager_today">
+            <t t-if="this.state.data.working">
+                <h2>At work now <b t-out="this.state.data.working.count"/></h2>
+                <p t-if="!this.state.data.working.count">Nobody has clocked in yet today.</p>
+                <t t-else="" t-call="manager_page.People" all="this.state.data.working"/>
+            </t>
+            <t t-if="this.state.data.off">
+                <h2>Off today <b t-out="this.state.data.off.count"/></h2>
+                <p t-if="!this.state.data.off.count">Everybody is here.</p>
+                <t t-else="" t-call="manager_page.People" all="this.state.data.off"/>
+            </t>
+        </section>
+        <section class="o_manager_week">
+            <h2>The next seven days</h2>
+            <ol>
+                <li t-foreach="this.state.data.week" t-as="day" t-key="day.date" t-att-class="{ o_today: day_first }">
+                    <span class="o_date"><small t-out="this.leaf(day.date).weekday"/><b t-out="this.leaf(day.date).day"/></span>
+                    <div>
+                        <t t-foreach="day.things" t-as="thing" t-key="thing_index">
+                            <button t-if="thing.open" class="o_thing" t-att-class="{ o_late: thing.late }" t-on-click="() => this.open(thing.open)">
+                                <i class="oi" t-att-data-icon="thing.icon" aria-hidden="true"/>
+                                <span><b t-if="thing.at" t-out="thing.at"/> <t t-out="thing.text"/></span>
+                            </button>
+                            <span t-else="" class="o_thing" t-att-class="{ o_late: thing.late }">
+                                <i class="oi" t-att-data-icon="thing.icon" aria-hidden="true"/><span t-out="thing.text"/>
+                            </span>
+                        </t>
+                        <span t-if="day.more" class="o_free">and <t t-out="day.more"/> more</span>
+                        <span t-if="!day.things.length" class="o_free">Nothing planned</span>
+                    </div>
+                </li>
+            </ol>
+        </section>
+    </t>
+
+    <t t-name="manager_page.People">
+        <ul>
+            <li t-foreach="all.people" t-as="person" t-key="person.id">
+                <img t-att-src="person.face" alt=""/><span t-out="person.name"/><small t-out="person.text"/>
+            </li>
+            <li t-if="all.count &gt; all.people.length" class="o_free">and <t t-out="all.count - all.people.length"/> more</li>
+        </ul>
+    </t>
+</templates>

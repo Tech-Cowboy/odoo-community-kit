@@ -1,0 +1,83 @@
+// The small window before an answer: why, who, when.
+.o_manager_ask {
+    .o_help {
+        margin-bottom: .75rem;
+        color: $o-gray-800;
+    }
+
+    .o_missing {
+        margin: .5rem 0 0;
+        color: $manager-late;
+    }
+
+    textarea, input {
+        min-height: 2.9rem;
+        font-size: 1rem;
+    }
+
+    .o_person {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        width: 100%;
+        min-height: 3.75rem;
+        padding: .4rem .5rem;
+        border: 0;
+        border-top: $manager-line;
+        background: none;
+        color: inherit;
+        text-align: start;
+
+        &:first-child {
+            border-top: 0;
+        }
+
+        &:hover, &:focus-visible {
+            background: rgba($manager-answer, .07);
+        }
+
+        img {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        span {
+            flex: 1;
+            min-width: 0;
+        }
+
+        b, small {
+            display: block;
+        }
+
+        b {
+            font-weight: 600;
+        }
+
+        small, .oi {
+            color: $o-gray-700;
+        }
+
+        &.o_off small {
+            color: $manager-late;
+        }
+
+        &.o_off img {
+            opacity: .55;
+        }
+
+        &.o_sure {
+            background: rgba($manager-late, .08);
+
+            .o_again {
+                font-weight: 600;
+            }
+        }
+    }
+
+    .modal-footer .btn {
+        min-height: 2.75rem;
+    }
+}

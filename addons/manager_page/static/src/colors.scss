@@ -1,0 +1,4 @@
+// The few things that all the other files here share. It stands first in the manifest.
+$manager-line: 1px solid $o-gray-300;
+$manager-late: map-get($o-theme-text-colors, "danger");
+$manager-answer: shade-color($o-action, 15%);

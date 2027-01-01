@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="privilege_manager" model="res.groups.privilege">
+        <field name="name">Manager Page</field>
+        <field name="sequence">5</field>
+        <field name="category_id" ref="base.module_category_productivity"/>
+    </record>
+
+    <!-- It opens the page and nothing else. What is on it depends on what somebody may do in each app. -->
+    <record id="group_manager" model="res.groups">
+        <field name="name">Has the page</field>
+        <field name="comment">They see one page with all that waits for them. It gives no rights in any app: only what they may do there anyway shows up.</field>
+        <field name="privilege_id" ref="privilege_manager"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

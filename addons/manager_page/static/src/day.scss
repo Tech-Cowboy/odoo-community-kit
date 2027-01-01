@@ -1,0 +1,157 @@
+// How the day looks: who is here, who is off, and the next seven days. The week stays in view while somebody goes through the rows.
+.o_manager_page aside {
+    align-self: stretch;
+
+    section {
+        margin-bottom: 1rem;
+        padding: 1rem 1.1rem;
+        border: $manager-line;
+        border-radius: $o-border-radius-lg * 1.5;
+        background: $o-white;
+
+        h2 {
+            margin-bottom: .5rem;
+            font-size: 1rem;
+            font-weight: 600;
+
+            b {
+                color: $o-gray-700;
+                font-weight: 400;
+            }
+        }
+
+        ul + h2, p + h2 {
+            margin-top: 1.1rem;
+        }
+
+        p {
+            color: $o-gray-700;
+        }
+    }
+
+    .o_manager_today li {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        padding: .2rem 0;
+
+        img {
+            width: 1.75rem;
+            height: 1.75rem;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        small {
+            margin-left: auto;
+            color: $o-gray-700;
+            font-size: .85rem;
+            white-space: nowrap;
+        }
+    }
+
+    .o_manager_week {
+        position: sticky;
+        top: 1rem;
+        max-height: calc(100vh - 5rem);
+        overflow-y: auto;
+        scrollbar-width: thin;
+
+        li {
+            display: flex;
+            gap: .75rem;
+            padding: .4rem 0;
+
+            & + li {
+                border-top: $manager-line;
+            }
+
+            > div {
+                flex: 1;
+                align-self: center;
+                min-width: 0;
+            }
+        }
+    }
+
+    .o_date {
+        flex: 0 0 2.5rem;
+        align-self: flex-start;
+        padding: .3rem 0;
+        color: $o-gray-700;
+        line-height: 1.15;
+        text-align: center;
+
+        small, b {
+            display: block;
+        }
+
+        b {
+            color: $o-gray-900;
+            font-size: 1.1rem;
+        }
+    }
+
+    .o_today .o_date {
+        border-radius: $o-border-radius-lg;
+        background: $manager-answer;
+
+        small, b {
+            color: $o-white;
+        }
+    }
+
+    .o_thing {
+        display: flex;
+        align-items: flex-start;
+        gap: .4rem;
+        width: 100%;
+        padding: .1rem 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        text-align: start;
+
+        .oi {
+            margin-top: .1rem;
+            color: $o-gray-600;
+            font-size: 1rem;
+        }
+
+        span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        &.o_late, &.o_late .oi {
+            color: $manager-late;
+        }
+    }
+
+    button.o_thing:hover span {
+        text-decoration: underline;
+    }
+
+    .o_free {
+        color: $o-gray-700;
+    }
+
+    @include media-breakpoint-down(lg) {
+        .o_manager_week {
+            position: static;
+            max-height: none;
+        }
+    }
+
+    @include media-breakpoint-down(md) {
+        .o_thing {
+            align-items: center;
+            min-height: 2.75rem;
+        }
+    }
+}
