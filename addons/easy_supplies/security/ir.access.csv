@@ -1,0 +1,15 @@
+id,name,model_id,group_id/id,operation,domain
+report_mine,People read what they reported,easy.supply.report,base.group_user,r,"[('user_ids', 'in', user.id)]"
+report_buyer,Whoever orders reads all reports,easy.supply.report,easy_supplies.group_buyer,r,
+report_company,Only in the chosen companies,easy.supply.report,,crud,"[('company_id', 'in', company_ids)]"
+photo_mine,People see the photos they took,easy.supply.photo,base.group_user,r,"[('user_id', '=', user.id)]"
+photo_buyer,Whoever orders sees all photos,easy.supply.photo,easy_supplies.group_buyer,r,
+photo_company,Only in the chosen companies,easy.supply.photo,,crud,"[('company_id', 'in', company_ids)]"
+template_buyer,"Whoever orders adds and changes supplies, no other products",product.template,easy_supplies.group_buyer,cru,"[('is_supply', '=', True)]"
+product_buyer,"Whoever orders adds and changes supplies, no other products",product.product,easy_supplies.group_buyer,cru,"[('is_supply', '=', True)]"
+seller_buyer,Whoever orders keeps the stores and prices of supplies,product.supplierinfo,easy_supplies.group_buyer,crud,"[('product_tmpl_id.is_supply', '=', True), '|', ('product_id', '=', False), ('product_id.is_supply', '=', True)]"
+seller_prices,Prices of supplies are only for whoever orders or keeps prices anyway,product.supplierinfo,,r,"[] if user.has_group('easy_supplies.group_buyer') or user.has_group('purchase.group_purchase_user') or user.has_group('product.group_product_manager') or user.has_group('account.group_account_readonly') else [('product_tmpl_id.is_supply', '=', False)]"
+place_buyer,Whoever orders adds and changes places that were made for supplies,stock.location,easy_supplies.group_buyer,cru,"[('is_supply_place', '=', True), ('usage', '=', 'internal')]"
+kind_buyer,Whoever orders adds kinds of supplies,product.category,easy_supplies.group_buyer,cr,
+unit_buyer,"Whoever orders adds units, like bag or roll",uom.uom,easy_supplies.group_buyer,cr,
+store_buyer,Whoever orders adds stores,res.partner,easy_supplies.group_buyer,c,

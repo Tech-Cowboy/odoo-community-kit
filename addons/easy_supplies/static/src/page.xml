@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="easy_supplies.Page">
+        <div class="o_supplies o_action" t-ref="this.root">
+            <nav class="o_supply_tabs">
+                <button type="button" data-tab="list" data-available-offline="" t-att-class="{ o_on: this.state.tab === 'list' }" t-on-click="() => this.go('list')">Supplies</button>
+                <button t-if="this.state.page.counts" type="button" data-tab="count" data-available-offline="" t-att-class="{ o_on: this.state.tab === 'count' }" t-on-click="() => this.go('count')">Count</button>
+                <button t-if="this.state.page.buyer" type="button" data-tab="order" t-att-class="{ o_on: this.state.tab === 'order' }" t-on-click="() => this.go('order')">
+                    Order <span t-if="this.toOrder" class="o_supply_number" t-out="this.toOrder"/>
+                </button>
+            </nav>
+            <div t-if="!this.state.page.warehouse" class="o_supply_note o_said o_supply_no_warehouse" role="status"><i class="oi" data-icon="warning"/>
+                <span><b>This company has no warehouse in Odoo yet.</b> So nobody can count or order here. Whoever looks after Inventory can add one there, under Configuration > Warehouses.</span></div>
+            <SupplyCard t-if="this.supply" t-key="this.supply.id" supply="this.supply" page="this.state.page" send.bind="this.send" back.bind="this.back" change.bind="this.change" print.bind="this.print" here.bind="this.here"/>
+            <p t-elif="this.state.open" class="o_supply_nothing">This is not on the list of supplies any more. <button type="button" class="o_supply_button" t-on-click="this.back">All supplies</button></p>
+            <CountPage t-elif="this.state.tab === 'count'" page="this.state.page" send.bind="this.send"/>
+            <OrderPage t-elif="this.state.tab === 'order'" page="this.state.page" kept="this.kept" load.bind="this.load" send.bind="this.send" open.bind="this.open" change.bind="this.change"/>
+            <SupplyList t-else="" page="this.state.page" kept="this.kept" send.bind="this.send" open.bind="this.open" change.bind="this.change" print.bind="this.print" here.bind="this.here"/>
+        </div>
+    </t>
+</templates>

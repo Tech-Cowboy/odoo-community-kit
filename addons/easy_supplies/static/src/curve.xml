@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="easy_supplies.Curve">
+        <t t-set="drawing" t-value="this.drawing"/>
+        <svg t-if="drawing" class="o_supply_curve" viewBox="0 0 420 150" role="img" aria-label="How many there were, and when they will be gone">
+            <line x1="30" x2="408" t-att-y1="drawing.ground" t-att-y2="drawing.ground" class="o_ground"/>
+            <line x1="30" x2="408" t-att-y1="drawing.top.y" t-att-y2="drawing.top.y" class="o_grid"/>
+            <text x="22" t-att-y="drawing.top.y + 4" text-anchor="end" t-out="drawing.top.text"/>
+            <text x="22" t-att-y="drawing.ground + 4" text-anchor="end">0</text>
+            <polygon t-att-points="drawing.area" class="o_area"/>
+            <polyline t-att-points="drawing.line" class="o_line"/>
+            <line t-if="drawing.ahead" t-att-x1="drawing.ahead.x1" t-att-y1="drawing.ahead.y1" t-att-x2="drawing.ahead.x2" t-att-y2="drawing.ahead.y2" class="o_ahead"/>
+            <circle t-att-cx="drawing.now.x" t-att-cy="drawing.now.y" r="5" class="o_now"/>
+            <text x="30" y="144" t-out="drawing.first"/>
+            <text t-if="!drawing.close" t-att-x="drawing.now.x" y="144" text-anchor="middle">today</text>
+            <text x="408" y="144" text-anchor="end" class="o_gone" t-out="drawing.last"/>
+        </svg>
+    </t>
+</templates>

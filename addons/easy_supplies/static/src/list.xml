@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="easy_supplies.List">
+        <div class="o_supply_list">
+            <header class="o_supply_above">
+                <h1 t-out="this.headline"/>
+                <div t-if="this.props.page.supplies.length" class="o_supply_filters">
+                    <input type="search" placeholder="Search" aria-label="Search" t-att-value="this.state.find" t-on-input="(ev) => this.state.find = ev.target.value"/>
+                    <select aria-label="Kind" name="kind" t-on-change="(ev) => this.state.kind = ev.target.value">
+                        <option value="">All kinds</option>
+                        <option t-foreach="this.choices('kind')" t-as="kind" t-key="kind" t-att-value="kind" t-att-selected="this.state.kind === kind" t-out="kind"/>
+                    </select>
+                    <select aria-label="Place" name="place" t-on-change="(ev) => this.state.place = ev.target.value">
+                        <option value="">All places</option>
+                        <option t-foreach="this.choices('place')" t-as="place" t-key="place" t-att-value="place" t-att-selected="this.state.place === place" t-out="place"/>
+                    </select>
+                </div>
+            </header>
+
+            <div t-if="!this.props.page.supplies.length" class="o_supply_nothing">
+                <i class="oi" data-icon="inventory_2"/>
+                <h2>What do you use up here?</h2>
+                <p>Soil, gloves, printer paper. As soon as it is on this list, anybody can say when it runs low.</p>
+                <button t-if="this.props.page.buyer" type="button" class="o_supply_button o_main" t-on-click="() => this.props.change()">Add the first one</button>
+                <p t-else="">Somebody who orders supplies can add the first ones.</p>
+            </div>
+            <p t-elif="!this.shown.length" class="o_supply_nothing">Nothing here fits. Search for something else, or choose all kinds and places.</p>
+
+            <div t-if="this.urgent.length or this.orders.length" class="o_supply_now" t-att-class="{ o_both: this.urgent.length and this.orders.length }">
+                <div t-if="this.urgent.length">
+                    <t t-foreach="this.urgent" t-as="part" t-key="part.key" t-call="easy_supplies.Part"/>
+                </div>
+                <section t-if="this.orders.length" class="o_supply_part" data-part="coming">
+                    <h2>On its way</h2>
+                    <div class="o_supply_orders">
+                        <t t-foreach="this.orders" t-as="order" t-key="order.id" t-call="easy_supplies.OnItsWay"/>
+                    </div>
+                </section>
+            </div>
+            <t t-foreach="this.rest" t-as="part" t-key="part.key" t-call="easy_supplies.Part"/>
+
+            <footer class="o_supply_below">
+                <form t-if="this.state.asks" class="o_supply_ask" t-on-submit.prevent="this.ask">
+                    <label for="supply_what">What is missing?</label>
+                    <input id="supply_what" type="text" maxlength="100" placeholder="Hose clamps, 2 inches" t-att-value="this.state.what" t-on-input="(ev) => this.state.what = ev.target.value"/>
+                    <button type="submit" class="o_supply_button o_main">Ask for it</button>
+                    <p t-if="this.state.asked" role="status"><i class="oi" data-icon="check_circle"/> <t t-if="this.state.asked.told.length"><t t-out="this.names(this.state.asked.told)"/> got a message about “<t t-out="this.state.asked.what"/>”.</t><t t-else="">“<t t-out="this.state.asked.what"/>” is on the list to order.</t></p>
+                </form>
+                <button t-else="" type="button" class="o_supply_link" t-on-click="() => this.state.asks = true">Something else is missing</button>
+                <button t-if="this.props.page.buyer and this.props.page.supplies.length" type="button" class="o_supply_link" data-step="add" t-on-click="() => this.props.change()">Add a supply</button>
+                <button t-if="this.shown.length" type="button" class="o_supply_link" data-step="labels" t-on-click="() => this.props.print(this.shown)">Print <t t-out="this.shown.length"/> labels</button>
+            </footer>
+        </div>
+    </t>
+
+    <t t-name="easy_supplies.Part">
+        <section class="o_supply_part" t-att-data-part="part.key">
+            <h2><t t-out="part.name"/> <span t-out="part.count"/></h2>
+            <div class="o_supply_cards">
+                <button t-foreach="part.supplies" t-as="supply" t-key="supply.id" type="button" class="o_supply_card" t-att-data-supply="supply.id" t-on-click="() => this.props.open(supply.id)">
+                    <span class="o_supply_photo"><img t-if="supply.photo" t-att-src="this.photo(supply)" alt="" loading="lazy"/><i t-else="" class="oi" data-icon="inventory_2"/></span>
+                    <span class="o_supply_text">
+                        <strong t-out="supply.name"/>
+                        <span class="o_supply_amount"><b t-out="supply.amount"/><t t-if="supply.lasts">, <t t-out="supply.lasts"/></t></span>
+                        <span t-if="supply.days !== null or supply.state === 'out'" class="o_supply_bar" aria-hidden="true"><span t-attf-style="width: {{ this.full(supply) }}%"/></span>
+                        <span t-if="supply.report" class="o_supply_said"><i class="oi" data-icon="chat_bubble"/> <t t-out="this.said(supply.report)"/></span>
+                        <small t-if="supply.places.length" t-out="supply.places[0].name + (supply.places.length > 1 ? ' +' + (supply.places.length - 1) : '')"/>
+                    </span>
+                </button>
+            </div>
+            <button t-if="part.count > part.supplies.length" type="button" class="o_supply_button o_supply_all" t-on-click="() => this.state.all[part.key] = true">Show all <t t-out="part.count"/></button>
+        </section>
+    </t>
+
+    <t t-name="easy_supplies.OnItsWay">
+        <article class="o_supply_order" t-att-data-order="order.id">
+            <header>
+                <div>
+                    <strong t-out="order.store"/>
+                    <span t-att-class="{ o_late: order.late }">
+                        <t t-if="order.approval">Waits for approval in Purchase</t>
+                        <t t-elif="order.late">Should have been here <t t-out="this.dayOf(order.day)"/></t>
+                        <t t-else="">Should be here <t t-out="this.dayOf(order.day)"/></t>
+                    </span>
+                </div>
+                <Dropdown t-if="this.props.page.buyer" position="'bottom-end'">
+                    <button type="button" class="o_supply_icon o_supply_more" aria-label="More"><i class="oi" data-icon="more_vert"/></button>
+                    <t t-set-slot="content">
+                        <DropdownItem onSelected="() => this.onAnotherDay(order)">Another day</DropdownItem>
+                        <DropdownItem onSelected="() => this.props.send('supplies_not_coming', [order.id])">Not coming</DropdownItem>
+                        <DropdownItem t-if="this.purchase" onSelected="() => this.showOrder(order)">Open <t t-out="order.name"/> in Purchase</DropdownItem>
+                    </t>
+                </Dropdown>
+            </header>
+            <ul>
+                <li t-foreach="order.lines" t-as="line" t-key="line.id">
+                    <button type="button" t-on-click="() => this.props.open(line.supply)"><b t-out="this.amount(line.expected, line)"/> <span t-out="line.name"/><small t-if="line.got">, the rest</small></button>
+                </li>
+            </ul>
+            <button t-if="this.props.page.counts and !order.approval" type="button" class="o_supply_button o_main" data-step="here" t-on-click="() => this.props.here(order)">It's here</button>
+        </article>
+    </t>
+</templates>

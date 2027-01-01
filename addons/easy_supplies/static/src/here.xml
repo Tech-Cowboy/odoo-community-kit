@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="easy_supplies.Here">
+        <Dialog title="this.props.order.store" size="'md'">
+            <div class="o_supply_here">
+                <p>What came?</p>
+                <article t-foreach="this.props.order.lines" t-as="line" t-key="line.id" t-att-data-line="line.id" t-att-data-name="line.name">
+                    <span><b t-out="line.name"/><small>Ordered: <t t-out="this.amount(line.expected, line)"/><t t-if="line.place">. Goes to: <t t-out="line.place"/></t></small></span>
+                    <Stepper value="this.state.came[line.id]" change="(number) => this.set(line, number)" label="line.name" halves="this.props.halves" quiet="true"/>
+                </article>
+                <div t-if="this.missing" class="o_supply_rest" role="radiogroup" aria-label="And the rest?">
+                    <p>And the rest?</p>
+                    <button type="button" role="radio" class="o_supply_choice" t-att-aria-checked="this.rest === 'later' ? 'true' : 'false'" t-att-class="{ o_on: this.rest === 'later' }" t-on-click="() => this.state.rest = 'later'">Comes later</button>
+                    <button t-if="this.mayCallOff" type="button" role="radio" class="o_supply_choice" t-att-aria-checked="this.rest === 'never' ? 'true' : 'false'" t-att-class="{ o_on: this.rest === 'never' }" t-on-click="() => this.state.rest = 'never'">Is not coming</button>
+                    <small t-else="">If something isn't coming at all, <t t-out="this.props.order.who or 'whoever orders'"/> can call it off.</small>
+                </div>
+                <div t-if="this.state.sure" class="o_supply_note o_clash" role="alert">
+                    <i class="oi" data-icon="warning"/>
+                    <span><b>More than was ordered.</b> <t t-foreach="this.tooMany" t-as="line" t-key="line.id"><t t-out="line.name"/>: <b t-out="this.amount(this.state.came[line.id], line)"/> instead of <t t-out="this.amount(line.expected, line)"/>. </t>Is that right?</span>
+                </div>
+            </div>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary o_supply_confirm" t-att-disabled="!this.canSave" t-on-click="this.onSave"><t t-if="this.state.sure">Yes, it's on the shelf</t><t t-else="">It's on the shelf</t></button>
+                <button type="button" class="btn btn-secondary" t-on-click="this.props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

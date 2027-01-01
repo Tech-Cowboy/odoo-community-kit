@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="easy_supplies.Order">
+        <div class="o_supply_shopping">
+            <div t-foreach="this.state.done" t-as="done" t-key="done.id" class="o_supply_done" role="status">
+                <p><i class="oi" data-icon="check_circle"/> <b><t t-if="done.approval">Waiting for approval.</t><t t-else="">Ordered.</t></b> <t t-out="done.name"/> is in Odoo: <t t-if="done.count === 1">one thing</t><t t-else=""><t t-out="done.count"/> things</t> from <t t-out="done.store"/>, should be here <t t-out="this.dayOf(done.day)"/>.
+                    <t t-if="done.told.length"><t t-out="this.names(done.told)"/> got a message.</t>
+                    <t t-if="done.unpriced.length">Without a price: <t t-out="this.names(done.unpriced)"/>.</t></p>
+            </div>
+
+            <section t-if="this.props.page.asked.length" class="o_supply_sheet o_supply_asked">
+                <h2>People ask for</h2>
+                <div t-foreach="this.props.page.asked" t-as="asked" t-key="asked.id" class="o_supply_want" t-att-data-asked="asked.id">
+                    <span><b t-out="asked.name"/><small><t t-out="this.names(asked.who)"/>, <t t-out="this.since(asked.when)"/><t t-if="asked.note">: “<t t-out="asked.note"/>”</t></small></span>
+                    <button type="button" class="o_supply_button" t-on-click="() => this.props.change(null, asked)">Add to the supplies</button>
+                    <button type="button" class="o_supply_button" t-on-click="() => this.answer(asked)">Answer</button>
+                </div>
+            </section>
+
+            <p t-if="!this.lists.length" class="o_supply_nothing"><i class="oi" data-icon="check_circle"/> Nothing to order. As soon as something runs low, you find it here, in the list of its store.</p>
+
+            <section t-foreach="this.lists" t-as="list" t-key="list.key" class="o_supply_sheet o_supply_store" t-att-data-store="list.store.name or 'none'">
+                <header>
+                    <h2><t t-if="list.store.name" t-out="list.store.name"/><t t-else="">No store yet</t></h2>
+                    <p t-if="list.store.id" class="o_supply_rhythm">You order here every <input type="text" inputmode="numeric" name="every" aria-label="You order here every so many days" t-att-value="list.every" t-on-change="(ev) => this.rhythm(list, 'every', ev)"/> days, and it takes
+                        <input type="text" inputmode="numeric" name="lead" aria-label="Days until it's here" t-att-value="list.lead" t-on-change="(ev) => this.rhythm(list, 'lead', ev)"/> <t t-if="list.lead === 1">day</t><t t-else="">days</t> to come.</p>
+                    <p t-elif="list.key === 'none'" class="o_supply_rhythm">Choose where you get these.</p>
+                    <p t-else="" class="o_supply_rhythm">A new store. Odoo knows it as soon as you press “Ordered”.</p>
+                </header>
+                <article t-foreach="list.rows" t-as="row" t-key="row.id" class="o_supply_line" t-att-data-supply="row.id">
+                    <span class="o_supply_photo"><img t-if="row.photo" t-att-src="this.photo(row)" alt="" loading="lazy"/><i t-else="" class="oi" data-icon="inventory_2"/></span>
+                    <span class="o_supply_text">
+                        <button type="button" class="o_supply_name" t-on-click="() => this.props.open(row.id)" t-out="row.name"/>
+                        <small><t t-out="row.amount"/><t t-if="row.lasts">, <t t-out="row.lasts"/></t></small>
+                        <small t-if="row.report" class="o_supply_said"><i class="oi" data-icon="chat_bubble"/> <t t-out="this.said(row.report)"/>
+                            <button type="button" class="o_supply_link" t-on-click="() => this.answer(row.report)">Answer</button></small>
+                        <small t-if="row.coming.length">On its way already: <t t-out="row.coming[0].amount"/></small>
+                        <button t-if="list.key === 'none' and this.state.choosing !== row.id" type="button" class="o_supply_link" t-on-click="() => this.startChoosing(row)">Choose a store</button>
+                    </span>
+                    <span class="o_supply_much">
+                        <Stepper value="row.quantity" change="(number) => this.state.quantity[row.id] = number ?? 0" label="row.name" unit="this.unitOf(row)" halves="false" quiet="true"/>
+                        <small t-if="this.until(row)">enough until <t t-out="this.until(row)"/></small>
+                    </span>
+                    <label class="o_supply_price"><input type="text" inputmode="decimal" placeholder="Price" t-attf-aria-label="Price of {{ row.name }}" t-att-value="row.price ? this.money(row.price, list) : ''" t-on-change="(ev) => this.typedPrice(row, list, ev)"/><small t-if="row.price">each</small><small t-else="">no price yet</small></label>
+                    <span class="o_supply_less">
+                        <button type="button" class="o_supply_icon" data-step="out" t-attf-aria-label="Take {{ row.name }} out" title="Take it out" t-on-click="() => this.takeOut(row)"><i class="oi" data-icon="close"/></button>
+                        <button t-if="list.key !== 'none'" type="button" class="o_supply_icon" data-step="store" t-attf-aria-label="Get {{ row.name }} at another store" title="Another store" t-on-click="() => this.startChoosing(row)"><i class="oi" data-icon="storefront"/></button>
+                    </span>
+                    <div t-if="this.state.choosing === row.id" class="o_supply_find">
+                        <input type="search" aria-label="Which store?" placeholder="Which store?" t-att-value="this.state.find" t-on-input="this.onFindStore"/>
+                        <button t-foreach="this.state.stores" t-as="store" t-key="store.id" type="button" class="o_supply_choice" t-on-click="() => this.choose(row, store)" t-out="store.name"/>
+                        <button t-if="this.state.find.trim() and !this.state.stores.some((store) => store.name.toLowerCase() === this.state.find.trim().toLowerCase())" type="button" class="o_supply_choice" t-on-click="() => this.choose(row, { id: false, name: this.state.find.trim() })">New: <t t-out="this.state.find"/></button>
+                    </div>
+                </article>
+                <div t-if="this.state.adding === list.key" class="o_supply_find">
+                    <input type="search" aria-label="What else?" placeholder="What else?" t-att-value="this.state.find" t-on-input="(ev) => this.state.find = ev.target.value"/>
+                    <button t-foreach="this.found" t-as="supply" t-key="supply.id" type="button" class="o_supply_choice" t-on-click="() => this.add(supply, list)"><t t-out="supply.name"/> <small t-out="supply.amount"/></button>
+                </div>
+                <button t-elif="list.key !== 'none'" type="button" class="o_supply_link" data-step="add" t-on-click="() => this.startAdding(list)"><i class="oi" data-icon="add"/> Something else from here</button>
+                <footer t-if="list.key !== 'none'">
+                    <label>Should be here on <input type="date" name="day" t-att-value="list.day" t-on-change="(ev) => this.state.day[list.key] = ev.target.value"/></label>
+                    <p class="o_supply_total"><b t-out="this.money(list.total, list)"/><small>before tax<t t-if="list.unpriced">, <t t-out="list.unpriced"/> without a price</t></small></p>
+                    <button type="button" class="o_supply_button" data-step="copy" t-on-click="() => this.copy(list)">Copy the list</button>
+                    <button type="button" class="o_supply_button o_main" data-step="ordered" t-att-disabled="this.state.busy or !list.ready" t-on-click="() => this.ordered(list)">Ordered</button>
+                    <small class="o_supply_quiet">Nothing goes to the store from here. Order the way you always do, then press “Ordered”: Odoo writes the purchase order.</small>
+                </footer>
+            </section>
+
+            <section t-if="this.drafts.length" class="o_supply_sheet">
+                <h2>In a draft in Purchase</h2>
+                <p class="o_supply_quiet">Somebody began an order for these and didn't confirm it.</p>
+                <div t-foreach="this.drafts" t-as="supply" t-key="supply.id" class="o_supply_want">
+                    <span><b t-out="supply.name"/><small><t t-out="supply.buy.drafts[0].name"/>, <t t-out="supply.buy.drafts[0].store"/>: <t t-out="supply.buy.drafts[0].amount"/></small></span>
+                    <button type="button" class="o_supply_button" t-on-click="() => this.add(supply)">Order it here</button>
+                </div>
+            </section>
+
+            <p t-if="this.taken.length" class="o_supply_quiet o_supply_taken">Taken out: <t t-out="this.names(this.taken.map((supply) => supply.name))"/>.
+                <button type="button" class="o_supply_link" data-step="back" t-on-click="() => this.state.out = {}">Put back</button></p>
+            <div t-if="this.state.adding === 'any'" class="o_supply_sheet o_supply_find">
+                <input type="search" aria-label="What do you need?" placeholder="What do you need?" t-att-value="this.state.find" t-on-input="(ev) => this.state.find = ev.target.value"/>
+                <button t-foreach="this.found" t-as="supply" t-key="supply.id" type="button" class="o_supply_choice" t-on-click="() => this.add(supply)"><t t-out="supply.name"/> <small t-out="supply.amount"/></button>
+            </div>
+            <button t-elif="this.props.page.supplies.length" type="button" class="o_supply_link" t-on-click="() => this.startAdding(null)"><i class="oi" data-icon="add"/> Something that is not on these lists</button>
+        </div>
+    </t>
+
+    <t t-name="easy_supplies.Answer">
+        <Dialog title="this.props.report.name" size="'sm'">
+            <label for="supply_answer"><t t-out="this.names(this.props.report.who)"/> reads this:</label>
+            <input id="supply_answer" type="text" class="form-control mt-2" maxlength="200" placeholder="Two more are in the back." t-att-value="this.state.text" t-on-input="(ev) => this.state.text = ev.target.value"/>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary o_supply_confirm" t-on-click="this.onSend">Send</button>
+                <button type="button" class="btn btn-secondary" t-on-click="this.props.close">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

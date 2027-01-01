@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="easy_supplies.Count">
+        <div class="o_supply_count">
+            <t t-if="!this.place">
+                <h1>Where are you?</h1>
+                <p class="o_supply_quiet">Walk along the shelf and say how many there are. A few counts are enough, then the page knows how long one lasts.</p>
+                <p t-if="!this.places.length" class="o_supply_nothing">There are no supplies yet.</p>
+                <button t-foreach="this.places" t-as="place" t-key="place.id or 'none'" type="button" class="o_supply_place" data-available-offline="" t-att-data-place="place.id or 0" t-on-click="() => this.go(place)">
+                    <i class="oi" data-icon="location_on"/>
+                    <span><strong t-out="place.name"/>
+                        <small><t t-out="place.rows.length"/> <t t-if="place.rows.length === 1">supply</t><t t-else="">supplies</t><t t-if="place.oldest">, last counted <t t-out="this.daysAgo(place.oldest)"/></t><t t-else="">, not all counted yet</t></small></span>
+                    <span t-if="place.done" class="o_supply_number" t-out="place.done"/>
+                    <i class="oi" data-icon="chevron_right"/>
+                </button>
+            </t>
+            <t t-else="">
+                <button t-if="this.places.length > 1" type="button" class="o_supply_link o_supply_back" data-available-offline="" t-on-click="() => this.go(null)"><i class="oi" data-icon="arrow_back"/> All places</button>
+                <h1 t-out="this.place.name"/>
+                <div t-if="this.state.saved" class="o_supply_done" role="status">
+                    <p><i class="oi" data-icon="check_circle"/> <b>Saved.</b> <t t-if="this.state.saved === 1">One count is in Odoo's books.</t><t t-else=""><t t-out="this.state.saved"/> counts are in Odoo's books.</t></p>
+                    <button t-if="this.places.length > 1 and !this.state.clashes.length" type="button" class="o_supply_button o_main" data-step="next" t-on-click="() => this.go(this.next)">Next: <t t-out="this.next.name"/></button>
+                </div>
+                <div t-foreach="this.state.clashes" t-as="clash" t-key="clash.supply" class="o_supply_note o_clash" role="alert">
+                    <i class="oi" data-icon="group"/>
+                    <span><b t-out="clash.name"/>: <t t-if="clash.counted"><t t-out="clash.who"/> counted here <t t-out="this.since(clash.when)"/></t><t t-else="">something came or went <t t-out="this.since(clash.when)"/></t>. Now it says <b t-out="clash.amount"/>. You counted <b t-out="this.nice(clash.count)"/>.</span>
+                    <button type="button" class="o_supply_button" t-on-click="() => this.settle(clash, false)">Leave it</button>
+                    <button type="button" class="o_supply_button o_main" t-on-click="() => this.settle(clash, true)">Mine is right</button>
+                </div>
+                <article t-foreach="this.place.rows" t-as="row" t-key="row.key" class="o_supply_row" t-att-class="{ o_on: this.isCounted(row) }" t-att-data-supply="row.id">
+                    <span class="o_supply_photo"><img t-if="row.photo" t-att-src="this.photo(row)" alt="" loading="lazy"/><i t-else="" class="oi" data-icon="inventory_2"/></span>
+                    <span class="o_supply_text"><strong t-out="row.name"/>
+                        <small t-if="row.here.counted">Counted <t t-out="this.daysAgo(row.here.counted)"/></small>
+                        <small t-else="">The first count is only a start.</small></span>
+                    <Stepper value="this.numberOf(row)" hint="row.here.left" change="(number) => this.set(row, number)" label="row.name" halves="this.props.page.halves"/>
+                    <button type="button" class="o_supply_right" data-available-offline="" t-att-class="{ o_on: this.isCounted(row) }" t-att-aria-pressed="this.isCounted(row) ? 'true' : 'false'" t-attf-aria-label="{{ row.name }}: that's right" t-on-click="() => this.right(row)"><i class="oi" data-icon="check"/></button>
+                </article>
+                <footer t-if="this.place.done" class="o_supply_save">
+                    <p t-if="this.connection.isOffline()" class="o_supply_waits" role="status">No connection right now. Go on counting: it stays on this phone until you can save it.</p>
+                    <button type="button" class="o_supply_button o_main o_supply_send" data-step="save" t-att-disabled="this.state.busy" t-on-click="this.save">
+                        <t t-if="this.place.done === 1">Save one count</t><t t-else="">Save <t t-out="this.place.done"/> counts</t>
+                    </button>
+                    <small t-if="this.place.done !== this.place.rows.length"><t t-out="this.place.rows.length - this.place.done"/> not counted. They stay as they are.</small>
+                </footer>
+            </t>
+        </div>
+    </t>
+</templates>

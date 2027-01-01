@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ten labels of 4 x 2 inches on a Letter sheet, the common size for shipping labels. No margins and no shrinking, so that an inch
+         here is an inch on paper. -->
+    <record id="paper_sheet" model="report.paperformat">
+        <field name="name">Easy Supplies: ten labels on a Letter sheet</field>
+        <field name="format">Letter</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_spacing">0</field>
+        <field name="disable_shrinking" eval="True"/>
+        <field name="dpi">96</field>
+    </record>
+    <!-- One label by itself, for a label printer. In millimeters. -->
+    <record id="paper_one" model="report.paperformat">
+        <field name="name">Easy Supplies: one label, 4 x 2 inches</field>
+        <field name="format">custom</field>
+        <field name="page_width">102</field>
+        <field name="page_height">51</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_spacing">0</field>
+        <field name="disable_shrinking" eval="True"/>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="labels" model="ir.actions.report">
+        <field name="name">Shelf labels</field>
+        <field name="model">product.product</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">easy_supplies.label_sheets</field>
+        <field name="print_report_name">'Shelf labels'</field>
+        <field name="paperformat_id" ref="easy_supplies.paper_sheet"/>
+    </record>
+    <record id="label_one" model="ir.actions.report">
+        <field name="name">Shelf label</field>
+        <field name="model">product.product</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">easy_supplies.label_alone</field>
+        <field name="print_report_name">'Shelf label'</field>
+        <field name="paperformat_id" ref="easy_supplies.paper_one"/>
+    </record>
+
+    <!-- Pages of their own, without Odoo's layout for reports: that one brings along styles for tables, and they would move everything. They
+         also fetch nothing from the server, so they come out the same everywhere. Tables, because the program that makes the PDF is too old
+         for anything newer. Around the code stays as much white as four of its squares, or phones don't find it. -->
+    <template id="label_style">
+        <meta charset="utf-8"/>
+        <style>
+            body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #1d2529; }
+            table { border-collapse: collapse; border-spacing: 0; }
+            td { padding: 0; vertical-align: middle; }
+            .supply_sheet { page-break-after: always; padding: 0.5in 0 0 0.156in; }
+            .supply_sheet:last-child, .supply_alone:last-child { page-break-after: auto; }
+            .supply_alone { page-break-after: always; height: 1.99in; overflow: hidden; }
+            .supply_label { width: 4in; height: 2in; }
+            .supply_gap { width: 0.188in; }
+            .supply_code { width: 1.4in; padding: 0 0.2in; }
+            .supply_code img { display: block; width: 1.4in; height: 1.4in; }
+            .supply_words { width: 2.05in; }
+            .supply_name { max-height: 50px; overflow: hidden; font-size: 22px; font-weight: bold; line-height: 25px; }
+            .supply_long { max-height: 57px; font-size: 17px; line-height: 19px; }
+            .supply_place { max-height: 32px; margin-top: 3px; overflow: hidden; font-size: 13px; line-height: 16px; }
+            .supply_ask { margin-top: 9px; font-size: 14px; font-weight: bold; color: #155e6b; }
+            .supply_address { margin-top: 5px; font-size: 9px; color: #55606a; word-wrap: break-word; }
+        </style>
+    </template>
+
+    <template id="label">
+        <table>
+            <tr>
+                <td class="supply_code"><img t-att-src="supply._label_code()" alt=""/></td>
+                <td class="supply_words">
+                    <div t-attf-class="supply_name #{'supply_long' if len(supply.display_name) > 26 else ''}" t-out="supply.with_context(display_default_code=False).display_name"/>
+                    <div class="supply_place" t-out="supply._label_place()"/>
+                    <div class="supply_ask">Running low? Scan me.</div>
+                    <div class="supply_address" t-out="supply._label_address()"/>
+                </td>
+            </tr>
+        </table>
+    </template>
+
+    <template id="label_sheets">
+        <html>
+            <body>
+                <main>
+                    <t t-call="easy_supplies.label_style"/>
+                    <div t-foreach="docs._label_sheets(docs)" t-as="sheet" class="supply_sheet">
+                        <table>
+                            <tr t-foreach="sheet" t-as="row">
+                                <t t-foreach="row" t-as="supply">
+                                    <td t-if="supply_index" class="supply_gap"/>
+                                    <td class="supply_label"><t t-call="easy_supplies.label"/></td>
+                                </t>
+                            </tr>
+                        </table>
+                    </div>
+                </main>
+            </body>
+        </html>
+    </template>
+
+    <template id="label_alone">
+        <html>
+            <body>
+                <main>
+                    <t t-call="easy_supplies.label_style"/>
+                    <t t-foreach="docs._label_sheets(docs)" t-as="sheet">
+                        <t t-foreach="sheet" t-as="row">
+                            <table t-foreach="row" t-as="supply" class="supply_alone"><tr><td class="supply_label"><t t-call="easy_supplies.label"/></td></tr></table>
+                        </t>
+                    </t>
+                </main>
+            </body>
+        </html>
+    </template>
+</odoo>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="easy_supplies.Stepper">
+        <div class="o_supply_stepper" t-att-class="{ o_quiet: this.props.quiet, o_untouched: this.props.value === null }" role="group" t-att-aria-label="this.props.label">
+            <button type="button" data-step="less" data-available-offline="" aria-label="One less" t-att-disabled="this.now === 0" t-on-click="() => this.step(-1)"><i class="oi" data-icon="remove"/></button>
+            <input type="text" inputmode="decimal" autocomplete="off" t-att-aria-label="this.props.label" t-att-value="this.shown" t-att-placeholder="this.hint"
+                t-on-input="this.onInput" t-on-blur="this.onDone" t-on-focus="(ev) => ev.target.select()"/>
+            <button type="button" data-step="more" data-available-offline="" aria-label="One more" t-on-click="() => this.step(1)"><i class="oi" data-icon="add"/></button>
+            <button t-if="this.props.halves" type="button" class="o_supply_half" data-step="half" data-available-offline="" aria-label="A half" t-on-click="this.half">½</button>
+            <span t-if="this.props.unit" class="o_supply_unit" t-out="this.props.unit"/>
+        </div>
+    </t>
+</templates>

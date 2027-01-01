@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="place_list" model="ir.ui.view">
+        <field name="name">stock.location.list.easy_supplies</field>
+        <field name="model">stock.location</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" default_order="complete_name">
+                <field name="name" string="Place" placeholder="Potting shed"/>
+                <field name="location_id" string="Inside of" context="{'supply_places': True}" options="{'no_create': True, 'no_open': True}" domain="[('usage', '=', 'internal')]"/>
+                <field name="usage" column_invisible="True"/>
+                <field name="is_supply_place" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+    <record id="places" model="ir.actions.act_window">
+        <field name="name">Places</field>
+        <field name="res_model">stock.location</field>
+        <field name="path">supply-places</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="place_list"/>
+        <field name="domain">[('is_supply_place', '=', True)]</field>
+        <field name="context">{'default_is_supply_place': True, 'default_usage': 'internal'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Where do you keep things?</p>
+            <p>A shed, a cupboard, a shelf. These are storage locations in Odoo. The ones that were there before are left as they are, and you can use them too.</p>
+        </field>
+    </record>
+
+    <record id="report_list" model="ir.ui.view">
+        <field name="name">easy.supply.report.list</field>
+        <field name="model">easy.supply.report</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0" decoration-muted="state == 'closed'">
+                <field name="create_date" string="When"/>
+                <field name="name"/>
+                <field name="left"/>
+                <field name="note" optional="show"/>
+                <field name="user_ids" string="Who" widget="many2many_avatar_user"/>
+                <field name="state" widget="badge" decoration-warning="state == 'open'" decoration-info="state == 'ordered'"/>
+                <field name="outcome"/>
+            </list>
+        </field>
+    </record>
+    <record id="report_form" model="ir.ui.view">
+        <field name="name">easy.supply.report.form</field>
+        <field name="model">easy.supply.report</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" edit="0">
+                <header><field name="state" widget="statusbar"/></header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <field name="user_ids" widget="many2many_tags_avatar"/>
+                        <field name="create_date" string="When"/>
+                        <field name="left"/>
+                        <field name="note"/>
+                        <field name="outcome"/>
+                    </group>
+                    <field name="photo_ids" nolabel="1" invisible="not photo_ids">
+                        <kanban>
+                            <templates>
+                                <t t-name="card"><field name="photo" widget="image" options="{'zoom': True}"/><field name="user_id"/></t>
+                            </templates>
+                        </kanban>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="reports" model="ir.actions.act_window">
+        <field name="name">What people said</field>
+        <field name="res_model">easy.supply.report</field>
+        <field name="path">supply-reports</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p>When somebody says that something runs low, it is kept here, with what became of it.</p></field>
+    </record>
+
+    <!-- One tick at a person, for administrators. The same tick stands in Settings, Users. -->
+    <record id="people_list" model="ir.ui.view">
+        <field name="name">res.users.list.easy_supplies</field>
+        <field name="model">res.users</field>
+        <field name="mode">primary</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="1" editable="bottom" default_order="name">
+                <field name="name" string="Person" readonly="1"/>
+                <field name="login" readonly="1"/>
+                <field name="orders_supplies" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="people" model="ir.actions.act_window">
+        <field name="name">Who orders</field>
+        <field name="res_model">res.users</field>
+        <field name="path">who-orders</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="people_list"/>
+        <field name="domain">[('share', '=', False)]</field>
+    </record>
+</odoo>

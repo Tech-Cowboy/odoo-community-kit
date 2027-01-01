@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Every hour, because seven in the morning is at another time in each time zone. -->
+    <record id="cron_morning" model="ir.cron">
+        <field name="name">Supplies: say in the morning what runs low</field>
+        <field name="model_id" ref="model_easy_supplies"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_morning()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>

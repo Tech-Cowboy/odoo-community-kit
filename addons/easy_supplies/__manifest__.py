@@ -1,0 +1,23 @@
+{
+    "name": "Easy Supplies",
+    "version": "20.0.1.0.0",
+    "summary": "Soil, gloves, printer paper: anybody says at the shelf what runs low, and Odoo learns how long one lasts",
+    "author": "Kavalo",
+    "website": "https://www.kavalo.ai",
+    "license": "LGPL-3",
+    "category": "Supply Chain/Inventory",
+    "depends": ["purchase_stock"],
+    "data": [
+        "security/groups.xml",
+        "security/ir.access.csv",
+        "data/cron.xml",
+        "report/labels.xml",
+        "views/supply.xml",
+        "views/setup.xml",
+        "views/settings.xml",
+        "views/menu.xml",
+    ],
+    "assets": {"web.assets_backend": ["easy_supplies/static/src/*"]},
+    "application": True,
+    "uninstall_hook": "uninstall_hook",
+}

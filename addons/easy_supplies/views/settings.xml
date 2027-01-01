@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="settings_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.easy_supplies</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Supplies" string="Supplies" name="easy_supplies" groups="base.group_system">
+                    <block title="Supplies" name="easy_supplies">
+                        <setting id="supplies_everybody" help="At the shelf and when the van comes. Off: only people who order supplies. Everybody can still say that something runs low.">
+                            <field name="supplies_everybody"/>
+                        </setting>
+                        <setting id="supplies_morning" help="From seven o'clock, whoever orders hears what has begun to run low without anybody saying so. Each supply once.">
+                            <field name="supplies_morning"/>
+                        </setting>
+                        <setting id="supplies_soon" string="When something runs low" help="It runs low when it will be gone within so many days after a new one could be here.">
+                            <div class="d-flex gap-2"><field name="supplies_soon" class="oe_inline" style="max-width: 4rem"/> days</div>
+                        </setting>
+                        <setting id="supplies_address" string="Address on the shelf labels" help="Phones open this address when they scan a label. It has to be the one people reach Odoo at. To change it, see the instructions.">
+                            <field name="supplies_address" class="fw-bold"/>
+                            <field name="supplies_address_is_local" invisible="1"/>
+                            <div class="text-danger" invisible="not supplies_address_is_local">A phone can't open this one: it only works on the computer Odoo runs on.</div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+    <record id="settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'easy_supplies'}</field>
+    </record>
+</odoo>
