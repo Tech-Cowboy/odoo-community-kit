@@ -42,6 +42,7 @@
                                 <h3>
                                     <t t-out="part.title"/>
                                     <b t-if="part.count" t-out="part.count"/>
+                                    <button t-if="this.canSeveral(part)" class="btn btn-link o_several" t-on-click="() => this.several(part)">Several<span class="d-none d-md-inline"> at once</span></button>
                                     <button t-if="part.all" class="btn btn-link" t-on-click="() => this.openAll(part)">See all</button>
                                 </h3>
                                 <p t-if="part.broken" class="o_manager_broken" role="alert">
@@ -49,6 +50,7 @@
                                     This part doesn't work right now. The others do. Please tell whoever looks after your Odoo.
                                 </p>
                                 <t t-foreach="part.rows" t-as="row" t-key="row.id" t-call="manager_page.Row"/>
+                                <t t-if="this.state.several === part.name" t-call="manager_page.Several"/>
                             </div>
                         </section>
                     </main>
@@ -66,7 +68,11 @@
 
     <t t-name="manager_page.Row">
         <div class="o_manager_row" t-att-class="{ o_leaving: this.state.leaving[this.key(part, row)] }">
-            <button class="o_open" t-att-data-key="this.key(part, row)" t-att-style="row.side ? `--side: ${row.side.length}` : ''" t-on-click="() => this.open(row.open)">
+            <button class="o_open" t-att-data-key="this.key(part, row)" t-att-style="row.side ? `--side: ${row.side.length}` : ''"
+                    t-att-role="this.state.several === part.name ? 'checkbox' : undefined" t-att-aria-checked="this.state.several === part.name ? (this.state.chosen[row.id] ? 'true' : 'false') : undefined"
+                    t-att-disabled="this.state.several === part.name and !this.canChoose(row)"
+                    t-on-click="() => this.state.several === part.name ? this.tick(row) : this.open(row.open)">
+                <span t-if="this.state.several === part.name" class="o_tick"><i class="oi" data-icon="check" aria-hidden="true"/></span>
                 <img t-if="row.face" class="o_face" t-att-src="row.face" alt=""/>
                 <span t-elif="row.day" class="o_leaf" t-att-class="{ o_late: row.late }">
                     <small t-out="this.leaf(row.day).month"/><b t-out="this.leaf(row.day).day"/>
@@ -83,12 +89,30 @@
                 </span>
                 <span t-if="row.side" class="o_side" t-out="row.side"/>
             </button>
-            <div t-if="row.buttons.length" class="o_answers">
+            <div t-if="row.buttons.length and this.state.several !== part.name" class="o_answers">
                 <button t-foreach="row.buttons" t-as="button" t-key="button.name" class="btn o_answer" t-att-class="button_first ? 'o_first' : ''"
                         t-att-data-answer="button.name" t-att-disabled="this.state.busy[this.key(part, row)]"
                         t-on-click="() => this.press(part, row, button)">
                     <t t-out="button.label"/><kbd t-out="button_index + 1"/>
                 </button>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="manager_page.Several">
+        <div class="o_manager_several">
+            <button class="o_all" role="checkbox" t-att-aria-checked="this.chosen(part).length === part.rows.filter((row) => this.canChoose(row)).length ? 'true' : 'false'" t-on-click="() => this.tickAll(part)">
+                <span class="o_tick"><i class="oi" data-icon="check" aria-hidden="true"/></span>
+                <span t-if="this.chosen(part).length" aria-live="polite"><t t-out="this.chosen(part).length"/> chosen</span>
+                <span t-elif="part.count > part.rows.length">The first <t t-out="part.rows.length"/></span>
+                <span t-else="">All of them</span>
+            </button>
+            <div class="o_answers">
+                <button t-foreach="this.offers(part)" t-as="button" t-key="button.name" class="btn o_answer" t-att-class="button_first ? 'o_first' : ''" t-att-data-many="button.name"
+                        t-att-disabled="!button.rows.length or this.state.busy.several" t-on-click="() => this.pressMany(part, button)">
+                    <t t-out="button.label"/><b t-if="button.rows.length" t-out="button.rows.length"/>
+                </button>
+                <button class="btn btn-link" t-on-click="() => this.endSeveral()">Finish</button>
             </div>
         </div>
     </t>

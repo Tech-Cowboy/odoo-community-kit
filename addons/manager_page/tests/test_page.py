@@ -173,7 +173,8 @@ class TestPage(ManagerCase):
     # ------------------------------------------------------------ somebody who is no manager
     def every_call(self):
         row = (NAME, self.rosa.id)
-        return [("show", ()), ("answer", (*row, "fill")), ("people", row), ("undo", (*row, "fill", "before", "x"))]
+        return [("show", ()), ("answer", (*row, "fill")), ("people", row), ("undo", (*row, "fill", "before", "x")),
+                ("answer_many", (NAME, [[self.rosa.id, "x"]], "fill")), ("undo_many", (NAME, [[self.rosa.id, "before", "x"]], "fill"))]
 
     def test_no_page_without_the_right(self):
         for method, args in self.every_call():
@@ -205,7 +206,8 @@ class TestPage(ManagerCase):
         with self.assertRaises(JsonRpcException):
             call("lena", "manager.area", "search_read", [], ["name", "user_ids"])
         for model, method, args in ((NAME, "_do_fill", ([], self.rosa.id, None)), (NAME, "_find", ([],)), (NAME, "_people", ([], self.rosa.id)),
-                                    ("manager.day", "_load", ([],)), ("manager.page", "_show", ([], NAME))):
+                                    ("manager.day", "_load", ([],)), ("manager.page", "_show", ([], NAME)),
+                                    ("manager.page", "_press", ([], NAME, self.rosa.id, "fill", None))):
             with self.assertRaises(JsonRpcException):
                 call("dana", model, method, *args)
         self.assertFalse(self.rosa.phone)
@@ -215,4 +217,4 @@ class TestPage(ManagerCase):
         base = set(dir(self.env["base"]))
         for name in ["manager.page", "manager.day", "manager.words", *self.env.registry.descendants(["manager.part"], "_inherit")]:
             open_ones = {method for method in set(dir(self.env[name])) - base if not method.startswith("_") and callable(getattr(self.env[name], method))}
-            self.assertEqual(open_ones, {"show", "answer", "people", "undo"} if name == "manager.page" else set(), name)
+            self.assertEqual(open_ones, {"show", "answer", "answer_many", "people", "undo", "undo_many"} if name == "manager.page" else set(), name)

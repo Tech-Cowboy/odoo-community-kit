@@ -117,8 +117,8 @@ class Deliveries(models.AbstractModel):
 
     def _buttons(self, order):
         """With Odoo's Inventory, what came is counted there. Then only the day can be answered here."""
-        came = [{"name": "came", "label": _("It's here")}] if order.show_receive_button else []
-        return came + ([] if order.locked else [{"name": "tomorrow", "label": _("Tomorrow")}])
+        came = [{"name": "came", "label": _("It's here"), "many": _("Deliveries that are here: %(count)s.")}] if order.show_receive_button else []
+        return came + ([] if order.locked else [{"name": "tomorrow", "label": _("Tomorrow"), "many": _("Expected tomorrow now: %(count)s.")}])
 
     def _do_came(self, order, given):
         """Odoo's own button writes down that all of it is here, as much as was ordered. When another part comes later, or more came of

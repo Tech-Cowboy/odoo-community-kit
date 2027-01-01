@@ -32,7 +32,7 @@ class Expenses(models.AbstractModel):
         return [] if cost.receipt else [_("Without a receipt")]
 
     def _buttons(self, cost):
-        return [{"name": "approve", "label": _("Approve")},
+        return [{"name": "approve", "label": _("Approve"), "many": _("Expenses approved: %(count)s.")},
                 {"name": "decline", "label": _("Decline"), "ask": "why", "must": True, "head": _("Decline it?"),
                  "help": _("%s reads your words, and can change it and send it again.", cost.employee_id.name)}]
 

@@ -31,8 +31,8 @@ class Leads(models.AbstractModel):
         return {**row, "late": waits} if since < self._today() - timedelta(days=1) else {**row, "chips": [waits]}
 
     def _buttons(self, lead):
-        return [{"name": "give", "label": _("Give to somebody"), "ask": "who", "head": _("Who calls them?"), "help": lead.name},
-                {"name": "take", "label": _("I'll take it")}]
+        return [{"name": "give", "label": _("Give to somebody"), "ask": "who", "head": _("Who calls them?"), "help": lead.name, "many": _("Given to %(who)s: %(count)s leads.")},
+                {"name": "take", "label": _("I'll take it"), "many": _("Yours now: %(count)s leads.")}]
 
     def _people(self, lead):
         return self._users(SELLERS, self._busy if self.env.user.has_group("sales_team.group_sale_salesman_all_leads") else None, lead.company_id)
@@ -95,7 +95,7 @@ class FollowUps(models.AbstractModel):
         return step.res_model, step.res_id
 
     def _buttons(self, step):
-        return [{"name": "tomorrow", "label": _("Tomorrow")},
+        return [{"name": "tomorrow", "label": _("Tomorrow"), "many": _("Moved to tomorrow: %(count)s.")},
                 {"name": "done", "label": _("Done"), "ask": "why", "head": _("What came of it?"), "send": _("It's done"),
                  "help": _("It goes into the history of %s. You don't have to write anything.", step.res_name)}]
 

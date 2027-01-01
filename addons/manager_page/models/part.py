@@ -34,7 +34,8 @@ class ManagerPart(models.AbstractModel):
 
     def _buttons(self, record):
         """The one or two buttons that answer it, the usual one first, each with a name and a label. A button "approve" calls _do_approve,
-        and "Undo" calls _undo_approve. With "ask", a small window comes first: "sure", "why", "who" or "when"."""
+        and "Undo" calls _undo_approve. With "ask", a small window comes first: "sure", "why", "who" or "when". With "many", it can be pressed
+        for several rows at once. It is what the page says then, like "Approved: %(count)s." or "Given to %(who)s: %(count)s."."""
         return []
 
     # ------------------------------------------------------------ what most of them leave as it is
@@ -68,6 +69,10 @@ class ManagerPart(models.AbstractModel):
         """Who could get it, for a button that asks "who"."""
         return []
 
+    def _half(self, record):
+        """When an answer isn't the last word yet, and several were answered at once: what to say about those, with %(count)s in it."""
+        return ""
+
     def _now(self, record):
         """What became of it, for whoever comes too late."""
         state = record._fields.get("state")
@@ -78,6 +83,10 @@ class ManagerPart(models.AbstractModel):
         """With the rights of whoever asks, like everything here."""
         only = Domain("id", "=", int(number)) if number is not None else Domain.TRUE
         return self.env[self._waits_in].search(self._answerable() & only, order=self._first, **how)
+
+    def _find_all(self, numbers):
+        """Those of them that still wait."""
+        return self.env[self._waits_in].search(self._answerable() & Domain("id", "in", list(numbers)), order=self._first)
 
     def _take(self, number):
         """The one with this number if it still waits, held so that nobody else answers it at the same moment. If not: what happened."""

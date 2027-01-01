@@ -64,7 +64,7 @@ class TimeOff(models.AbstractModel):
             return []
         decline = {"name": "decline", "label": _("Decline"), "ask": "why", "head": _("Decline the time off?"),
                    "help": _("%s gets a message with your words.", leave.employee_id.name)}
-        return [{"name": "approve", "label": _("Approve")}, *([decline] if leave.can_refuse else [])]
+        return [{"name": "approve", "label": _("Approve"), "many": _("Time off approved: %(count)s.")}, *([decline] if leave.can_refuse else [])]
 
     def _do_approve(self, leave, given):
         """No Undo for the second of two answers: Odoo would take back the first one as well, and that was somebody else's."""
@@ -75,6 +75,9 @@ class TimeOff(models.AbstractModel):
         else:
             say = _("Approved. %s got a message.", leave.employee_id.name) if leave.employee_id.user_id else _("%s has the time off.", leave.employee_id.name)
         return (say, before) if leave.can_back_to_approve and not second else say
+
+    def _half(self, leave):
+        return _("Your yes is in for %(count)s. Somebody from HR has to approve them as well.") if leave.state == "validate1" else ""
 
     def _undo_approve(self, leave, before):
         """Odoo has told them "accepted" already. So they hear about this as well, before they book anything."""

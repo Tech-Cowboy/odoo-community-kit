@@ -32,7 +32,7 @@ class Invitations(models.AbstractModel):
         return invitation.event_id
 
     def _buttons(self, invitation):
-        return [{"name": "yes", "label": _("I'll be there")}, {"name": "no", "label": _("I can't"), "ask": "sure", "head": _("Say no?")}]
+        return [{"name": "yes", "label": _("I'll be there"), "many": _("You said yes to %(count)s.")}, {"name": "no", "label": _("I can't"), "ask": "sure", "head": _("Say no?")}]
 
     def _do_yes(self, invitation, given):
         """The same method as the button in the calendar. A second value means: this can be undone."""

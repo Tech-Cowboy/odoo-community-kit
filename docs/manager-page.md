@@ -102,6 +102,7 @@ Open **Manager**. Your browser can keep the address `/odoo/manager` as a bookmar
 | Answer something | Press the button in its row. If it needs a reason, a person or a time, a small window asks for it first. |
 | See the whole thing | Click the row. It opens in its own app, and **Back** brings you to the same place. |
 | See more than the first four | **See all** |
+| Give the same answer to several | **Several at once**, next to **See all**, as soon as three of a kind wait. It shows up to 50 of them. Tick what you mean, or all of them, and press the button below: approve five expenses, give four tasks to Owen, move the rest to tomorrow. What doesn't work is named and holds up none of the others, and **Undo** takes back all of it. |
 | Take it back | **Undo** in the message at the top right. It's there for twelve seconds. Everything is then as it was: an order that was sent is a sent one again, and not a draft. Somebody you clocked out is at work again, and overtime that Odoo split off is gone. |
 | Get to another area | The buttons with the names and numbers. On a phone they stay at the top of the screen. |
 | Work with the keyboard | **↑** and **↓** go through the rows, **Enter** opens one, **1** and **2** press its buttons, **U** takes the last answer back |
@@ -188,12 +189,13 @@ What you can use:
 | `_waiting()` | What waits, as a search domain. The count and **See all** use it too. What this person may not change is left out by itself. |
 | `_open(record)` | What a tap on the row opens. Without it: the record itself. |
 | `_row(record)` | `title`, and if you like `text`, `quote`, `side` (an amount), `late` (in red), `chips` (a list), and `face` or `day` for the picture in front |
-| `_buttons(record)` | One or two buttons with `name` and `label`. With `ask`, a window comes first: `"sure"`, `"why"`, `"who"` or `"when"`. |
+| `_buttons(record)` | One or two buttons with `name` and `label`. With `ask`, a window comes first: `"sure"`, `"why"`, `"who"` or `"when"`. With `many`, it can be pressed for several rows at once. It is what the page says then, like `"Approved: %(count)s."`. |
 | `_do_…(record, given)` | What the button does, and what it says afterwards. `given` is what they wrote or chose. |
 | `_undo_…(record, before)` | Takes it back. `before` is the second thing that `_do_…` gave back. |
 | `_with_it(record)` | What else its row shows or its buttons change, like the meeting of an invitation. If somebody changes that in the meantime, the page notices. |
 | `_may()` | Who gets this part. Without it: everybody who may change something in `_waits_in`. |
 | `_people(record)` | For `"who"`: a list with `id` and `name`. `self._users("group.name")` gives you everybody in a group. |
+| `_half(record)` | If an answer isn't the last word yet, like the first yes of two: what the page says about those when several were answered at once. |
 | `_rows(records)` | All rows at once, if you have to look something up for them. |
 
 Three things to keep in mind:
@@ -206,7 +208,7 @@ Three things to keep in mind:
 
 | File | What is in it |
 |---|---|
-| `models/page.py` | The page: show all of it, answer one thing, undo it. The only four methods that the browser can call. |
+| `models/page.py` | The page: show all of it, answer one thing or several, undo it. The only six methods that the browser can call. |
 | `models/part.py` | What every part can do, with a short explanation for each method |
 | `parts/` | The twelve parts from the table above |
 | `models/day.py` | Who is at work, who is off, and the next seven days |
@@ -250,7 +252,9 @@ On the build from December 15 also:
 
 Not tested: a real phone, iPhones and Safari, other browsers, other languages, other Odoo versions, and Odoo Enterprise.
 
-What it doesn't have: buttons for many rows at once, messages about new things, and approval of vendor bills, sales orders, timesheets, expenses from Odoo's own Expenses app, and requests for extra days off. Those would be parts of your own.
+**New since January 2027:** several rows can get the same answer at once. Buttons where each one needs a look of its own can't: declining, confirming an order, clocking somebody out, and putting somebody on a shift. If you installed it before, update it (see the front page, "Updating").
+
+What it doesn't have: messages about new things, and approval of vendor bills, sales orders, timesheets, expenses from Odoo's own Expenses app, and requests for extra days off. Those would be parts of your own.
 
 ## Take it off again
 

@@ -12,6 +12,7 @@ from odoo.fields import Domain
 from .words import one_end
 
 FEW = 4  # how many rows of a part are shown. "See all" has the others
+HERE = 50  # how many of them for whoever answers several at once
 _logger = logging.getLogger(__name__)
 
 
@@ -37,12 +38,12 @@ class ManagerPage(models.AbstractModel):
 
     # ------------------------------------------------------------ showing
     @api.model
-    def show(self):
-        """All that is on the page. One count and one read for each kind, however much waits."""
+    def show(self, more=None):
+        """All that is on the page. One count and one read for each kind, however much waits. `more` is the part with more rows than usual."""
         self._managers_only()
         areas, shown = self.env["manager.area"].search([]), defaultdict(list)
         for part in self._parts():
-            if found := self._show(part):
+            if found := self._show(part, HERE if part._name == more else FEW):
                 shown[areas._of(part)].append(found)
         mine = areas._mine()
         mine_first = areas.sorted(lambda area: self.env.user not in area.user_ids)
@@ -53,15 +54,15 @@ class ManagerPage(models.AbstractModel):
             **self.env["manager.day"]._load(),
         }
 
-    def _show(self, part):
+    def _show(self, part, limit=FEW):
         """One kind with its number and its first rows. If it breaks, then only this one says so, and the others are still there."""
         shown = {"name": part._name, "icon": part._icon, "title": part._description}
         try:
             with self.env.cr.savepoint():
                 if not part._may():
                     return None
-                waiting, records = part._answerable(), part._find(limit=FEW)
-                count = len(records) if len(records) < FEW else self.env[part._waits_in].search_count(waiting)
+                waiting, records = part._answerable(), part._find(limit=limit)
+                count = len(records) if len(records) < limit else self.env[part._waits_in].search_count(waiting)
                 if not count:
                     return None
                 rows = [{"id": record.id, "seen": part._stamp(record), "open": part._open(record), **self._well_put(row, "text"),
@@ -85,8 +86,19 @@ class ManagerPage(models.AbstractModel):
         if gone:
             return {"gone": True, "late": True, "say": one_end(gone)}
         if seen and seen != part._stamp(record):
-            return {"late": True, "say": _("This has changed since you opened the page. Please look at it once more.")}
-        offered = next((one for one in part._buttons(record) if one["name"] == button), None)
+            return {"late": True, "say": self._changed()}
+        say, before, _offered = self._press(part, record, button, given)
+        answer = {"say": one_end(say), "gone": not part._find(number)}
+        if before and record.has_access("read"):
+            answer["undo"] = {"before": before[0], "stamp": part._stamp(record)}
+        return answer
+
+    def _changed(self):
+        return _("This has changed since you opened the page. Please look at it once more.")
+
+    def _press(self, part, record, button, given, several=False):
+        """What the button does, what it says, and what Undo needs."""
+        offered = next((one for one in part._buttons(record) if one["name"] == button and (one.get("many") or not several)), None)
         if not offered:
             raise UserError(_("That isn't possible here. Open it to see why."))
         done = getattr(part, f"_do_{button}")(record, part._given(record, offered, given))
@@ -94,18 +106,57 @@ class ManagerPage(models.AbstractModel):
         self.env.invalidate_all()
         self.env.transaction.invalidate_access_cache()  # and whoever gave something away may not be allowed to see it any more
         say, *before = done if isinstance(done, tuple) else (done,)
-        answer = {"say": one_end(say), "gone": not part._find(number)}
-        if before and record.has_access("read"):
-            answer["undo"] = {"before": before[0], "stamp": part._stamp(record)}
-        return answer
+        return say, before, offered
+
+    @api.model
+    def answer_many(self, part, rows, button, given=None):
+        """The same button for several rows, each as if it were pressed alone. What can't be answered is named, and holds up none of the others.
+        rows: the number of each, and what they were looking at."""
+        self._managers_only()
+        part, waiting, failed, said, half, undo, sentence, who = self._part(part), [], [], {}, [], [], "", ""
+        for number, seen in rows[:HERE]:  # all of them are looked at and held before the first one is answered
+            record, gone = part._take(number)
+            if gone or seen != part._stamp(record):
+                failed.append({"id": number, "say": one_end(gone or self._changed())})
+            else:
+                waiting.append(record.id)
+        for number in waiting:
+            try:
+                with self.env.cr.savepoint():
+                    if not (record := part._find(number)):  # one of the others has settled it
+                        raise UserError(part._gone(number))
+                    who = who or next((one["name"] for one in part._people(record) if one["id"] == given), "")
+                    say, before, offered = self._press(part, record, button, given, several=True)
+            except UserError as error:
+                failed.append({"id": number, "say": one_end(error.args[0])})
+                continue
+            said[number], sentence = one_end(say), offered["many"]
+            half += filter(None, [part._half(record)])
+            if before:
+                undo.append((record, before[0]))
+        still = part._find_all(said)
+        if len(said) > 1:
+            words = [one_end(sentence % {"count": len(said) - len(half), "who": who})] if len(said) > len(half) else []
+            words += [one_end(one % {"count": half.count(one)}) for one in dict.fromkeys(half)]
+        else:
+            words = list(said.values())
+        if still and len(said) > 1 and not half:
+            words.append(_("%(count)s still wait: %(why)s", count=len(still), why=said[still[0].id]))
+        return {"say": " ".join(words), "failed": failed, "gone": [number for number in said if number not in still.ids],
+                "undo": [[record.id, before, part._stamp(record)] for record, before in undo if record.has_access("read")]}
 
     @api.model
     def people(self, part, number):
-        """Who could get this one."""
+        """Who could get this one. With several numbers: who could get all of them."""
         self._managers_only()
-        part = self._part(part)
-        record = part._find(number)
-        return {"people": part._people(record)} if record else {"gone": True, "late": True, "say": one_end(part._gone(number))}
+        part, shared = self._part(part), None
+        for one in number if isinstance(number, list) else [number]:
+            if record := part._find(one):
+                people = part._people(record)
+                shared = people if shared is None else [person for person in shared if person["id"] in {other["id"] for other in people}]
+            elif one == number:
+                return {"gone": True, "late": True, "say": one_end(part._gone(number))}
+        return {"people": shared or []}
 
     @api.model
     def undo(self, part, number, button, before=None, stamp=None):
@@ -113,8 +164,12 @@ class ManagerPage(models.AbstractModel):
         the answer."""
         self._managers_only()
         part = self._part(part)
-        record, undo = self.env[part._waits_in].browse(int(number)).exists(), getattr(part, f"_undo_{button}", None)
-        if not record or not undo or not record.has_access("read"):
+        record = self._undoable(part, number, button, stamp)
+        return {"say": one_end(getattr(part, f"_undo_{button}")(record, before) or _("Undone. It waits again."))}
+
+    def _undoable(self, part, number, button, stamp):
+        record = self.env[part._waits_in].browse(int(number)).exists()
+        if not record or not hasattr(part, f"_undo_{button}") or not record.has_access("read"):
             raise UserError(_("That can't be undone here."))
         who = part._last_by(record)
         if not record.try_lock_for_update() or stamp != part._stamp(record):
@@ -122,4 +177,27 @@ class ManagerPage(models.AbstractModel):
                             _("This has changed since. Please open it and have a look."))
         if who != self.env.user:
             raise UserError(_("Only %s can take that back here.", who.name))
-        return {"say": one_end(undo(record, before) or _("Undone. It waits again."))}
+        return record
+
+    @api.model
+    def undo_many(self, part, rows, button):
+        """All of them back. rows: the number of each, how it was before, and its stamp. Who changed one since keeps what they did."""
+        self._managers_only()
+        part, ready, failed, done, told = self._part(part), [], [], 0, False
+        for number, before, stamp in rows[:HERE]:
+            try:
+                ready.append((self._undoable(part, number, button, stamp), before))
+            except UserError as error:
+                failed.append({"id": number, "say": error.args[0]})
+        for record, before in ready:
+            try:
+                with self.env.cr.savepoint():
+                    told = bool(getattr(part, f"_undo_{button}")(record, before)) or told
+                    self.env.flush_all()
+                done += 1
+            except UserError as error:
+                failed.append({"id": record.id, "say": error.args[0]})
+        words = [_("Undone. %s wait again.", done)] if done > 1 else [_("Undone. It waits again.")] if done else []
+        if told:
+            words.append(_("Whoever had heard of it got a message."))
+        return {"say": " ".join(words), "failed": failed}

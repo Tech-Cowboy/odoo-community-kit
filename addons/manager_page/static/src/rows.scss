@@ -55,6 +55,10 @@
             margin-left: auto;
             padding: .4rem 0 .4rem .5rem;
             font-size: .9rem;
+
+            ~ .btn {
+                margin-left: .5rem;
+            }
         }
     }
 }
@@ -199,7 +203,24 @@
         white-space: nowrap;
     }
 
-    // ---- at the end: the answers
+    // ---- with the keyboard: the row that the keys are for
+    &:has(:focus-visible) .o_answer kbd {
+        display: inline-block;
+    }
+
+    &:has(.o_open:focus-visible) {
+        outline: 2px solid $manager-answer;
+        outline-offset: -2px;
+
+        .o_first {
+            background: $manager-answer;
+            color: $o-white;
+        }
+    }
+}
+
+// ---- at the end of a row, or of the bar for several rows: the answers
+.o_manager_row, .o_manager_several {
     .o_answers {
         display: flex;
         flex: 0 0 auto;
@@ -233,19 +254,63 @@
         }
     }
 
-    // ---- with the keyboard: the row that the keys are for
-    &:has(:focus-visible) .o_answer kbd {
-        display: inline-block;
+    // ---- in front of a row, and of the bar: chosen or not
+    .o_tick {
+        display: grid;
+        flex: 0 0 1.5rem;
+        place-items: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        border: 2px solid $o-gray-500;
+        border-radius: .4rem;
+        background: $o-white;
+        color: transparent;
+        font-size: 1.1rem;
     }
 
-    &:has(.o_open:focus-visible) {
-        outline: 2px solid $manager-answer;
-        outline-offset: -2px;
+    [aria-checked="true"] .o_tick {
+        border-color: $manager-answer;
+        background: $manager-answer;
+        color: $o-white;
+    }
 
-        .o_first {
-            background: $manager-answer;
-            color: $o-white;
-        }
+    .o_open:disabled {
+        opacity: .5;
+    }
+}
+
+// ---- several rows at once: the bar stays in sight, however long the list is
+.o_manager_part:has(.o_manager_several) {
+    overflow: clip;
+}
+
+.o_manager_several {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+    border-top: $manager-line;
+    background: $o-white;
+    box-shadow: 0 -4px 12px rgba($o-black, .06);
+
+    .o_all {
+        display: flex;
+        align-items: center;
+        gap: .9rem;
+        min-height: 4rem;
+        padding: .6rem 1rem;
+        border: 0;
+        background: none;
+        color: $o-gray-900;
+        font-weight: 600;
+    }
+
+    .o_answer b {
+        margin-left: .4rem;
     }
 }
 
@@ -283,6 +348,23 @@
 
         .o_answers {
             padding: 0 1rem .85rem;
+        }
+
+        .o_answer {
+            flex: 1;
+            min-height: 2.9rem;
+        }
+    }
+
+    .o_manager_several {
+        .o_all {
+            min-height: 3rem;
+        }
+
+        .o_answers {
+            flex: 1 0 100%;
+            flex-wrap: wrap;
+            padding: 0 1rem .75rem;
         }
 
         .o_answer {

@@ -29,7 +29,7 @@ export class ManagerPage extends Component {
         this.addDialog = useOwnedDialogs();
         this.page = signal.ref();
         this.turn = 0; // only the newest answer of the server counts
-        this.state = proxy({ data: null, no: "", old: false, all: this.props.state?.all || false, busy: {}, leaving: {} });
+        this.state = proxy({ data: null, no: "", old: false, all: this.props.state?.all || false, busy: {}, leaving: {}, several: "", chosen: {} });
         useSetupAction({ getLocalState: () => ({ all: this.state.all, top: this.scroller?.scrollTop }) });
         onWillStart(() => this.load());
         onMounted(() => {
@@ -46,9 +46,10 @@ export class ManagerPage extends Component {
     async load(quiet = false) {
         const turn = ++this.turn;
         try {
-            const data = await (quiet ? this.orm.silent : this.orm).call("manager.page", "show", []);
+            const data = await (quiet ? this.orm.silent : this.orm).call("manager.page", "show", [this.state.several || null]);
             if (turn === this.turn) {
                 Object.assign(this.state, { data, old: false });
+                this.keepSeveral();
                 this.loadedAt = Date.now();
             }
         } catch (error) {
@@ -193,6 +194,135 @@ export class ManagerPage extends Component {
         }
     }
 
+    // ------------------------------------------------------------ the same answer for several rows
+    get parts() {
+        return this.state.data.areas.flatMap((area) => area.parts);
+    }
+
+    // The buttons that work for several rows at once, each with the rows that have it
+    shared(rows) {
+        const buttons = {};
+        for (const row of rows) {
+            for (const button of row.buttons.filter((one) => one.many)) {
+                (buttons[button.name] ||= { ...button, rows: [] }).rows.push(row);
+            }
+        }
+        return Object.values(buttons);
+    }
+
+    // Two are answered faster one by one
+    canSeveral(part) {
+        return this.state.several !== part.name && this.shared(part.rows).some((button) => button.rows.length > 2);
+    }
+
+    canChoose(row) {
+        return row.buttons.some((button) => button.many);
+    }
+
+    chosen(part) {
+        return part.rows.filter((row) => this.state.chosen[row.id]);
+    }
+
+    // What the bar below the rows offers. Before the first tick it shows what there will be.
+    offers(part) {
+        const chosen = this.chosen(part);
+        return this.shared(chosen.length ? chosen : part.rows).map((button) => ({ ...button, rows: chosen.length ? button.rows : [] }));
+    }
+
+    async several(part) {
+        Object.assign(this.state, { several: part.name, chosen: {} });
+        await this.load(true);
+    }
+
+    endSeveral() {
+        Object.assign(this.state, { several: "", chosen: {} });
+        return this.load(true);
+    }
+
+    // After the page has loaded again: what somebody else has answered isn't chosen any more, and when nothing is left, it's over.
+    keepSeveral() {
+        const part = this.parts.find((one) => one.name === this.state.several);
+        if (!part) {
+            Object.assign(this.state, { several: "", chosen: {} });
+        } else {
+            this.state.chosen = Object.fromEntries(this.chosen(part).map((row) => [row.id, true]));
+        }
+    }
+
+    tick(row) {
+        this.state.chosen[row.id] = !this.state.chosen[row.id];
+    }
+
+    tickAll(part) {
+        const rows = part.rows.filter((row) => this.canChoose(row));
+        const all = rows.every((row) => this.state.chosen[row.id]);
+        this.state.chosen = all ? {} : Object.fromEntries(rows.map((row) => [row.id, true]));
+    }
+
+    pressMany(part, button) {
+        if (!button.ask) {
+            return this.sendMany(part, button);
+        }
+        const names = button.rows.slice(0, 3).map((row) => row.title).join(", ");
+        const more = button.rows.length - 3;
+        this.addDialog(Ask, {
+            button: { ...button, help: more > 0 ? _t("%(names)s and %(count)s more", { names, count: more }) : names },
+            people: async () => (await this.orm.call("manager.page", "people", [part.name, button.rows.map((row) => row.id)])).people,
+            send: (given) => this.sendMany(part, button, given),
+        });
+    }
+
+    async sendMany(part, button, given = null) {
+        this.state.busy.several = button.name;
+        try {
+            const result = await this.orm.call("manager.page", "answer_many", [part.name, button.rows.map((row) => [row.id, row.seen]), button.name, given]);
+            this.turn++;
+            this.tellMany(part, result, result.undo.length && (() => this.undoMany(part, button, result.undo)));
+            for (const id of result.gone) {
+                this.state.leaving[`${part.name}:${id}`] = true;
+            }
+            await new Promise((resolve) => setTimeout(resolve, result.gone.length ? LEAVES : 0));
+            this.state.chosen = {};
+            await this.load(true);
+            this.state.leaving = {};
+            return true;
+        } catch (error) {
+            if (!(error instanceof ConnectionLostError)) {
+                this.load(true);
+                throw error;
+            }
+            this.notification.add(_t("No connection right now. Please look whether it went through, and try again."), { type: "danger" });
+            return false;
+        } finally {
+            delete this.state.busy.several;
+        }
+    }
+
+    // What worked, and by name what didn't
+    tellMany(part, { say, failed }, undo) {
+        const title = (id) => part.rows.find((row) => row.id === id)?.title;
+        const missed = failed.slice(0, 3).map((one) => _t("Not %(what)s: %(why)s", { what: title(one.id), why: one.say }));
+        if (failed.length > 3) {
+            missed.push(_t("And %s more didn't work.", failed.length - 3));
+        }
+        this.tell({ say: [say, ...missed].filter(Boolean).join(" "), late: failed.length > 0 }, undo || undefined);
+    }
+
+    async undoMany(part, button, rows) {
+        this.close?.();
+        this.lastUndo = null;
+        try {
+            this.tellMany(part, await this.orm.call("manager.page", "undo_many", [part.name, rows, button.name]));
+        } catch (error) {
+            if (!(error instanceof ConnectionLostError)) {
+                throw error;
+            }
+            this.tell({ say: _t("No connection right now. Please try again."), late: true }, () => this.undoMany(part, button, rows));
+        } finally {
+            await this.load(true);
+        }
+    }
+
     // The row goes at once, then the page loads again, so that all the numbers are right.
     async after(part, row, result, button) {
         this.turn++; // whatever is still on its way is older than this answer
@@ -276,6 +406,8 @@ export class ManagerPage extends Component {
             if (!ev.repeat) {
                 this.rows[here].closest(".o_manager_row").querySelectorAll(".o_answer")[Number(ev.key) - 1]?.click();
             }
+        } else if (ev.key === "Escape" && this.state.several) {
+            this.endSeveral();
         } else if (ev.key.toLowerCase() === "u" && this.lastUndo) {
             ev.preventDefault();
             if (!ev.repeat) {

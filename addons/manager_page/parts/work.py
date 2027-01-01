@@ -17,7 +17,7 @@ class Tasks(models.AbstractModel):
         return [("is_closed", "=", False), ("has_template_ancestor", "=", False), ("has_project_template", "=", False)]
 
     def _button_give(self, task):
-        return {"name": "give", "label": _("Give to somebody"), "ask": "who", "head": _("Who does it?"), "help": task.name}
+        return {"name": "give", "label": _("Give to somebody"), "ask": "who", "head": _("Who does it?"), "help": task.name, "many": _("Given to %(who)s: %(count)s tasks.")}
 
     def _people(self, task):
         return self._users(WORKERS, self._busy, task.company_id)
@@ -58,10 +58,11 @@ class LateTasks(models.AbstractModel):
                 "text": ". ".join(filter(None, [task.project_id.name or "", ", ".join(task.user_ids.mapped("name")) or _("Nobody has it")]))}
 
     def _buttons(self, task):
-        done = {"name": "done", "label": _("Done")}
+        done = {"name": "done", "label": _("Done"), "many": _("Done: %(count)s tasks.")}
         if task.recurring_task:
+            del done["many"]
             done.update(ask="sure", head=_("Is it done?"), help=_("It repeats, so the next one is made at once."))
-        return [{"name": "tomorrow", "label": _("Tomorrow")}, done if task.user_ids else self._button_give(task)]
+        return [{"name": "tomorrow", "label": _("Tomorrow"), "many": _("For tomorrow now: %(count)s tasks.")}, done if task.user_ids else self._button_give(task)]
 
     def _do_tomorrow(self, task, given):
         before = task.date_deadline
@@ -104,7 +105,7 @@ class FreeTasks(models.AbstractModel):
                 "text": ". ".join(filter(None, [task.project_id.name, _("Due %s", self._day(task.date_deadline)) if task.date_deadline else ""]))}
 
     def _buttons(self, task):
-        return [self._button_give(task), {"name": "take", "label": _("I'll take it")}]
+        return [self._button_give(task), {"name": "take", "label": _("I'll take it"), "many": _("Yours now: %(count)s tasks.")}]
 
     def _do_take(self, task, given):
         return _("It's yours now: %s.", task.name), self._do_give(task, self.env.uid)[1]
@@ -139,7 +140,7 @@ class Repairs(models.AbstractModel):
         works = {"name": "works", "label": _("It works again")}
         if self._repeats(repair):
             works.update(ask="sure", head=_("Is it done?"), help=_("It repeats, so the next one is planned at once."))
-        return [{"name": "give", "label": _("Give to somebody"), "ask": "who", "head": _("Who repairs it?"), "help": repair.name}, works]
+        return [{"name": "give", "label": _("Give to somebody"), "ask": "who", "head": _("Who repairs it?"), "help": repair.name, "many": _("Given to %(who)s: %(count)s repairs.")}, works]
 
     def _repeats(self, repair):
         """Regular care. As soon as one is done, Odoo plans the next."""
