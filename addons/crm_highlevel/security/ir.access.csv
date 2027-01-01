@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+account_admin,Administrators see the connection,highlevel.account,base.group_system,r,"[('company_id', 'in', company_ids)]"
+trip_admin,Administrators see what travelled,highlevel.trip,base.group_system,r,"[('company_id', 'in', company_ids)]"
+twin_admin,Administrators see what belongs together,highlevel.twin,base.group_system,r,"[('company_id', 'in', company_ids)]"

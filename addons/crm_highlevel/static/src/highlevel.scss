@@ -1,0 +1,122 @@
+// The page and the line at a lead. Calm: one card at a time asks for something, everything else is quiet.
+$highlevel-teal: #155e6b;
+$highlevel-amber: #7a4d00;
+$highlevel-red: #b3261e;
+$highlevel-green: #1d6b3a;
+
+.o_highlevel_page {
+    height: 100%; overflow: auto; background: $o-gray-100; color: $o-gray-900;
+    main { display: flex; flex-direction: column; gap: 1rem; width: 100%; max-width: 1080px; margin: 0 auto; padding: 2rem 1.25rem 3rem; @include media-breakpoint-down(md) { padding: 1rem .75rem 2rem; } }
+    main:has(> .o_highlevel_steps) { max-width: calc(760px + 2.5rem); } // the key: one thing below the other
+    h1 { margin: 0; font: 600 1.7rem/1.2 #{$o-headings-font-family}; color: $o-gray-900; }
+    h2 { margin: 0; font: 600 1.1rem/1.35 #{$o-headings-font-family}; color: $o-gray-900; }
+    p { margin: 0; }
+    ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
+    code { padding: 0; background: none; color: inherit; font-size: .92em; overflow-wrap: anywhere; }
+    footer { padding-top: .5rem; color: $o-gray-700; font-size: .85rem; text-align: center; }
+    .btn-primary { --btn-bg: #{$highlevel-teal}; --btn-border-color: #{$highlevel-teal}; --btn-hover-bg: #{darken($highlevel-teal, 6%)}; --btn-hover-border-color: #{darken($highlevel-teal, 6%)}; --btn-color: white; --btn-hover-color: white; --btn-disabled-color: white; --btn-disabled-bg: #{$highlevel-teal}; --btn-disabled-border-color: #{$highlevel-teal}; }
+    .btn-link { padding-left: 0; padding-right: 0; color: $highlevel-teal; text-align: left; }
+    @include media-breakpoint-down(md) { .btn, .form-control { min-height: 44px; } .form-control { font-size: 16px; } }
+}
+.o_highlevel_quiet { color: $o-gray-700; }
+.o_highlevel_denied { padding: 3rem 1rem; text-align: center; font-size: 1.1rem; }
+.o_highlevel_wrong { padding: .7rem .9rem; border-left: 4px solid $highlevel-red; border-radius: 6px; background: mix($highlevel-red, $o-white, 7%); }
+.o_highlevel_buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.o_highlevel_card {
+    display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; padding: 1.1rem 1.25rem; border: 1px solid $o-gray-300; border-radius: 14px; background: $o-white;
+    &.o_highlevel_ask { border: 0; border-left: 5px solid #e7a45f; background: mix(#e7a45f, $o-white, 14%); }
+    @include media-breakpoint-down(md) { padding: 1rem; }
+}
+
+// ---- two names and the line between them ----
+.o_highlevel_head { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: .5rem 0 1rem; text-align: center; > p { max-width: 42rem; color: $o-gray-800; } .o_highlevel_buttons { padding-top: .4rem; } }
+.o_highlevel_bridge {
+    --line: #{$highlevel-teal};
+    display: flex; align-items: center; width: 100%; max-width: 460px; padding-bottom: .5rem;
+    b { padding: .5rem 1rem; border: 1px solid $o-gray-300; border-radius: 2rem; background: $o-white; }
+    > span { flex: 1 1 auto; display: flex; align-items: center; color: white; &::before, &::after { content: ""; flex: 1 1 auto; border-top: 3px solid var(--line); } }
+    .oi { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--line); font-size: 1.2rem; }
+    &[data-mark="off"], &[data-mark="paused"] { --line: #{$o-gray-600}; > span::before, > span::after { border-top-style: dashed; } }
+    &[data-mark="well"] { --line: #{$highlevel-green}; }
+    &[data-mark="ask"], &[data-mark="trouble"] { --line: #{$highlevel-amber}; > span::before, > span::after { border-top-style: dashed; } }
+    &[data-mark="busy"] .oi { animation: o_highlevel_turn 1.6s linear infinite; }
+}
+@keyframes o_highlevel_turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .o_highlevel_bridge .oi { animation: none !important; } }
+
+// ---- the key ----
+.o_highlevel_steps {
+    display: flex; flex-direction: column; gap: .75rem; counter-reset: step; width: 100%; margin: 0 !important;
+    > li { position: relative; display: flex; flex-direction: column; gap: .5rem; padding: 1.1rem 1.25rem 1.2rem 4rem; border: 1px solid $o-gray-300; border-radius: 14px; background: $o-white; counter-increment: step; }
+    > li::before { content: counter(step); position: absolute; top: 1rem; left: 1.1rem; width: 30px; height: 30px; border-radius: 50%; background: $highlevel-teal; color: white; font-weight: 600; line-height: 30px; text-align: center; }
+    @include media-breakpoint-down(md) { > li { padding: 1rem 1rem 1.1rem 3.4rem; } > li::before { left: .8rem; } }
+}
+.o_highlevel_scopes {
+    li { display: flex; flex-wrap: wrap; gap: .1rem 1rem; padding: .4rem 0; border-top: 1px solid $o-gray-200; > span { flex: 0 0 13rem; } > div { display: flex; flex-wrap: wrap; gap: .2rem .5rem; } }
+    li:first-child { border-top: 0; }
+    code { display: inline-flex; align-items: center; gap: .25rem; padding: .1rem .5rem; border-radius: 6px; background: $o-gray-200; user-select: all; }
+    code.o_missing { background: mix(#e7a45f, $o-white, 40%); color: $o-gray-900; font-weight: 700; }
+    code.o_there { background: none; color: $highlevel-green; }
+}
+.o_highlevel_key { display: flex; gap: .6rem; .form-control { flex: 1 1 auto; } }
+
+// ---- pipelines and the preview ----
+.o_highlevel_pipelines {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: .75rem;
+    label { display: flex; gap: .8rem; margin: 0; padding: 1rem 1.1rem; border: 1px solid $o-gray-400; border-radius: 14px; background: $o-white; cursor: pointer; }
+    label.o_on { border-color: $highlevel-teal; box-shadow: inset 0 0 0 1px $highlevel-teal; }
+    label > span { display: flex; flex-direction: column; gap: .2rem; }
+}
+.o_highlevel_path { color: $o-gray-700; .oi { padding: 0 .15rem; font-size: .8em; } }
+.o_highlevel_closed { display: flex; gap: .7rem; margin: 0; padding: .3rem 0 .3rem 1.1rem; cursor: pointer; }
+.o_highlevel_page .form-check-input { flex: none; width: 1.25rem; height: 1.25rem; margin: .1rem 0 0; &:checked { border-color: $highlevel-teal; background-color: $highlevel-teal; } }
+.o_highlevel_preview {
+    small { color: $o-gray-700; font-size: .95rem; }
+    h2 { font-size: 1.45rem; }
+    table { width: 100%; font-variant-numeric: tabular-nums; }
+    th, td { padding: .45rem .6rem .45rem 0; border-bottom: 1px solid $o-gray-200; font-weight: 400; text-align: right; }
+    th:first-child { text-align: left; }
+    thead th { color: $o-gray-700; font-size: .9rem; }
+    tbody th { font-weight: 600; }
+    td.o_none { color: $o-gray-600; }
+    dt { margin-top: .5rem; font-weight: 600; .oi { margin-right: .3rem; color: $highlevel-teal; } }
+    dd { color: $o-gray-800; }
+    ul { padding: .3rem 0 0 1.2rem; list-style: disc; }
+}
+
+// ---- while it runs ----
+.o_highlevel_columns {
+    display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr); align-items: start; gap: 1rem;
+    > div, > aside { display: flex; flex-direction: column; gap: 1rem; }
+    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); }
+    form { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; width: 100%; label { margin: 0; font-weight: 600; } }
+}
+.o_highlevel_trip {
+    display: flex; align-items: center; gap: .8rem; width: 100%; padding: .55rem 0; border-top: 1px solid $o-gray-200;
+    > .oi { flex: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: $o-gray-200; color: $highlevel-teal; }
+    > div { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; span { color: $o-gray-800; } }
+    .btn-link { min-height: 0; padding: 0; border: 0; font-weight: 600; line-height: 1.4; }
+    small { flex: none; max-width: 40%; color: $o-gray-700; text-align: right; }
+    &[data-way="out"] > .oi { background: mix($highlevel-teal, $o-white, 14%); }
+    &[data-state="stuck"] > .oi { background: mix(#e7a45f, $o-white, 40%); color: $highlevel-amber; }
+}
+.o_highlevel_minutes { display: flex; align-items: center; gap: .5rem; input { width: 5rem; } }
+.o_highlevel_saved { color: $highlevel-green; font-weight: 600; }
+.o_highlevel_copy { display: flex; align-items: center; gap: .6rem; width: 100%; code { flex: 1 1 auto; } }
+
+// ---- at a lead ----
+// One line with the edges of the sheet below it: how it is, and the way to the other side.
+.o_highlevel_line {
+    display: flex; align-items: center; gap: .65rem; margin: 0 0 .5rem; padding: .5rem .9rem .5rem .65rem; border: 1px solid $o-gray-300; border-radius: 8px;
+    background: $o-white; color: $o-gray-900; line-height: 1.5rem;
+    > .oi { flex: none; display: flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: $highlevel-teal; color: white; font-size: 1rem; line-height: 1; }
+    > .oi.o_well { background: $highlevel-green; }
+    > .oi.o_rests { background: $o-gray-600; }
+    > .o_field_widget { flex: 1 1 auto; width: auto; min-width: 0; margin: 0 !important; padding: 0; line-height: inherit; span { overflow-wrap: anywhere; } }
+    > .btn-link { flex: none; margin: 0; padding: 0; border: 0; color: $highlevel-teal; line-height: inherit; }
+    &[role="alert"] {
+        align-items: flex-start; border-color: mix(#e7a45f, $o-white, 70%); background: mix(#e7a45f, $o-white, 14%);
+        > .oi { background: mix(#e7a45f, $o-white, 45%); color: $highlevel-amber; }
+    }
+    @include media-breakpoint-down(md) { flex-wrap: wrap; align-items: flex-start; row-gap: .25rem; > .o_field_widget { flex-basis: calc(100% - 2.2rem); } > .btn-link { margin-left: 2.15rem; } }
+}

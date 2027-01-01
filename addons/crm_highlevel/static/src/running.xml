@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="crm_highlevel.Running">
+        <header class="o_highlevel_head o_highlevel_status" t-att-data-mark="this.mark" role="status">
+            <t t-call="crm_highlevel.Line"/>
+            <h1 t-out="this.title"/>
+            <p><b t-out="this.props.page.name"/>. <t t-out="this.sentence"/></p>
+            <div class="o_highlevel_buttons">
+                <t t-if="this.props.page.state === 'paused'">
+                    <button type="button" class="btn btn-primary" name="go_on" t-att-disabled="this.state.busy" t-on-click="() => this.do('go_on')">Go on</button>
+                </t>
+                <t t-elif="!this.props.page.question">
+                    <button type="button" class="btn btn-primary" name="look" t-att-disabled="this.state.busy or this.mark === 'busy'" t-on-click="() => this.do('look_now')">Look now</button>
+                    <button type="button" class="btn btn-secondary" name="pause" t-att-disabled="this.state.busy" t-on-click="() => this.do('pause')">Pause</button>
+                </t>
+            </div>
+        </header>
+        <p t-if="this.state.error" class="o_highlevel_wrong" role="alert" t-out="this.state.error"/>
+
+        <section t-if="this.props.page.question" class="o_highlevel_card o_highlevel_ask" role="alert">
+            <h2 t-out="this.question.title"/>
+            <p t-out="this.question.words"/>
+            <p class="o_highlevel_quiet" t-out="this.question.names"/>
+            <div class="o_highlevel_buttons">
+                <button type="button" class="btn btn-primary" name="yes" t-att-disabled="this.state.busy" t-on-click="() => this.do('decide', true)" t-out="this.question.yes"/>
+                <button type="button" class="btn btn-secondary" name="no" t-att-disabled="this.state.busy" t-on-click="() => this.do('decide', false)" t-out="this.question.no"/>
+            </div>
+        </section>
+
+        <section t-elif="this.props.page.trouble and this.props.page.state === 'on'" class="o_highlevel_card o_highlevel_ask" role="alert">
+            <h2 t-out="this.props.page.trouble.words"/>
+            <p t-if="this.props.page.trouble.again">Nothing is lost: what changes in the meantime travels later. The next try is at <t t-out="this.time(this.props.page.trouble.again)"/>.</p>
+            <button t-if="['key', 'scope'].includes(this.props.page.trouble.kind)" type="button" class="btn btn-primary" t-on-click="() => this.props.show('connect')">Look at the key</button>
+        </section>
+
+        <div class="o_highlevel_columns">
+            <div>
+                <section t-if="this.props.page.waiting.length" class="o_highlevel_card" data-part="waiting">
+                    <h2>Not in GoHighLevel yet</h2>
+                    <article t-foreach="this.props.page.waiting" t-as="trip" t-key="trip.id" class="o_highlevel_trip" t-att-data-state="trip.state">
+                        <i class="oi" t-att-data-icon="trip.state === 'stuck' ? 'warning' : 'schedule'"/>
+                        <div>
+                            <button t-if="trip.lead" type="button" class="btn btn-link" t-on-click="() => this.openLead(trip.lead)" t-out="trip.about"/><b t-else="" t-out="trip.about"/>
+                            <span t-if="trip.why" t-out="trip.why"/><span t-elif="this.props.page.state === 'paused'">Goes when you click “Go on”</span><span t-elif="this.props.page.trouble">Goes with the next try</span><span t-else="">On its way</span>
+                        </div>
+                        <button t-if="trip.why" type="button" class="btn btn-secondary" t-att-disabled="this.state.busy" t-on-click="() => this.do('try_again', trip.id)">Try again</button>
+                    </article>
+                </section>
+                <section class="o_highlevel_card" data-part="diary">
+                    <h2>What travelled</h2>
+                    <p t-if="!this.props.page.diary.length" class="o_highlevel_quiet">Nothing yet. Every change that goes from one side to the other gets a line here.</p>
+                    <article t-foreach="this.props.page.diary" t-as="trip" t-key="trip.id" class="o_highlevel_trip" t-att-data-way="trip.way">
+                        <i class="oi" t-att-data-icon="trip.way === 'in' ? 'arrow_forward' : 'arrow_back'"/>
+                        <div>
+                            <button t-if="trip.lead" type="button" class="btn btn-link" t-on-click="() => this.openLead(trip.lead)" t-out="trip.about"/><b t-else="" t-out="trip.about"/>
+                            <span t-out="trip.words"/>
+                        </div>
+                        <small><t t-if="trip.way === 'in'">to Odoo</t><t t-else="">to GoHighLevel</t>, <t t-out="this.ago(trip.when)"/></small>
+                    </article>
+                    <button t-if="this.props.page.diary.length" type="button" class="btn btn-link" t-on-click="this.openDiary">See all of the last 30 days</button>
+                </section>
+            </div>
+
+            <aside>
+                <section class="o_highlevel_card" data-part="pipelines">
+                    <h2>Pipelines</h2>
+                    <ul><li t-foreach="this.props.page.teams" t-as="team" t-key="team.id"><button type="button" class="btn btn-link" t-on-click="() => this.openTeam(team.id)" t-out="team.name"/></li></ul>
+                    <p class="o_highlevel_quiet">To choose a pipeline in CRM, people who see only their own leads have to be members of its sales team.</p>
+                    <button type="button" class="btn btn-secondary" name="choose" t-on-click="() => this.props.show('choose')">Choose pipelines</button>
+                </section>
+                <section class="o_highlevel_card" data-part="settings">
+                    <h2>How often</h2>
+                    <form t-on-submit.prevent="this.save">
+                        <label class="o_highlevel_minutes">Look every
+                            <input type="number" name="minutes" class="form-control" min="1" max="1440" t-att-value="this.state.minutes" t-on-input="(ev) => { this.state.minutes = ev.target.value; this.state.saved = false; }"/> minutes</label>
+                        <p class="o_highlevel_quiet">Changes in Odoo go to GoHighLevel at once. <t t-out="this.perDay"/></p>
+                        <label for="highlevel_site">Address of GoHighLevel</label>
+                        <input id="highlevel_site" type="text" name="site" class="form-control" spellcheck="false" t-att-value="this.state.site" t-on-input="(ev) => { this.state.site = ev.target.value; this.state.saved = false; }"/>
+                        <p class="o_highlevel_quiet">For the button at a lead. An agency with its own name has its own address.</p>
+                        <button type="submit" class="btn btn-secondary" t-att-disabled="this.state.busy">Save</button>
+                        <span t-if="this.state.saved" class="o_highlevel_saved" role="status"><i class="oi" data-icon="check"/> Saved</span>
+                    </form>
+                </section>
+                <section class="o_highlevel_card" data-part="address">
+                    <h2>Look at once</h2>
+                    <p>A workflow in GoHighLevel can tell Odoo to look, with the action <b>Webhook</b> and this address. It takes nothing else from the call.</p>
+                    <div class="o_highlevel_copy"><code t-out="this.props.page.address"/><CopyButton className="'btn btn-secondary'" content="this.props.page.address" copyText="'Copy'" successText="'Copied'"/></div>
+                    <p t-if="this.props.page.local" class="o_highlevel_quiet">This Odoo has no address on the internet that begins with https, so GoHighLevel can't reach it. Then it looks every few minutes, which works everywhere.</p>
+                    <button type="button" class="btn btn-link" t-on-click="this.newAddress">Make a new address</button>
+                </section>
+                <section class="o_highlevel_card" data-part="key">
+                    <h2>Key</h2>
+                    <p class="o_highlevel_quiet">Odoo has it, and shows it to nobody.</p>
+                    <div class="o_highlevel_buttons">
+                        <button type="button" class="btn btn-secondary" name="other_key" t-on-click="() => this.props.show('connect')">Use another key</button>
+                        <button type="button" class="btn btn-link" name="disconnect" t-on-click="this.disconnect">Disconnect</button>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </t>
+</templates>

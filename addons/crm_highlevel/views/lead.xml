@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="lead_form" model="ir.ui.view">
+        <field name="name">crm.lead.form.highlevel</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <!-- A pipeline from GoHighLevel shows its own steps, and not Odoo's general ones next to them. -->
+            <xpath expr="//header/field[@name='stage_id']" position="attributes">
+                <attribute name="domain">[('team_ids', 'in', team_id)] if highlevel_steps else ['|', ('team_ids', 'in', team_id), ('team_ids', '=', False)]</attribute>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <field name="highlevel_steps" invisible="1"/>
+                <field name="highlevel_id" invisible="1"/>
+                <field name="highlevel_contact" invisible="1"/>
+                <field name="highlevel_late" invisible="1"/>
+                <field name="highlevel_mark" invisible="1"/>
+                <div class="o_highlevel_line" invisible="not highlevel_line or highlevel_late" role="status">
+                    <i class="oi o_well" data-icon="check" title="In step" invisible="highlevel_mark != 'well'"/>
+                    <i class="oi" data-icon="sync_alt" title="On its way" invisible="highlevel_mark != 'moves'"/>
+                    <i class="oi oi-filled o_rests" data-icon="pause" title="Stays here" invisible="highlevel_mark != 'rests'"/>
+                    <field name="highlevel_line" readonly="1"/>
+                    <button name="action_highlevel_open" type="object" string="Open in GoHighLevel" class="btn btn-link" invisible="not highlevel_contact"/>
+                </div>
+                <div class="o_highlevel_line" invisible="not highlevel_late" role="alert">
+                    <i class="oi" data-icon="warning" title="Please look"/>
+                    <field name="highlevel_line" readonly="1" id="highlevel_line_late"/>
+                    <button name="action_highlevel_open" type="object" string="Open in GoHighLevel" class="btn btn-link" invisible="not highlevel_contact"/>
+                </div>
+            </xpath>
+            <!-- Odoo shows these two names in the developer mode only, or in a second tab. A lead from a form has nothing else. -->
+            <xpath expr="//group[@name='lead_partner']/label[@for='email_from']" position="before">
+                <field name="contact_name" string="Name" id="highlevel_contact_name" invisible="partner_id or not highlevel_id and not highlevel_steps"/>
+                <field name="partner_name" string="Company" id="highlevel_partner_name" invisible="partner_id or not highlevel_id and not highlevel_steps"/>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="highlevel_owner" invisible="not highlevel_owner"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="lead_kanban" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.highlevel</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//templates//field[@name='tag_ids']" position="before">
+                <div class="text-muted small" invisible="not highlevel_owner">With <field name="highlevel_owner"/> in GoHighLevel</div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="lead_list" model="ir.ui.view">
+        <field name="name">crm.lead.list.highlevel</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="highlevel_owner" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="lead_search" model="ir.ui.view">
+        <field name="name">crm.lead.search.highlevel</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='unassigned']" position="after">
+                <filter string="Also in GoHighLevel" name="highlevel" domain="[('highlevel_id', '!=', False), ('highlevel_gone', '=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

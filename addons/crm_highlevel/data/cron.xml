@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- It rests until somebody has connected an account and pressed Start. It wakes up every minute to try again what did not get there. How
+         often it looks at GoHighLevel is a setting on the page. -->
+    <record id="cron" model="ir.cron">
+        <field name="name">GoHighLevel: send what waits, look what is new</field>
+        <field name="model_id" ref="model_highlevel_account"/>
+        <field name="state">code</field>
+        <field name="code">model._run()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="False"/>
+    </record>
+</odoo>

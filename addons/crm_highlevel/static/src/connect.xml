@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="crm_highlevel.Connect">
+        <header class="o_highlevel_head">
+            <t t-call="crm_highlevel.Line"/>
+            <h1>Connect GoHighLevel</h1>
+            <p>Leads, notes and follow-ups, the same on both sides. It takes one key.</p>
+        </header>
+
+        <section t-if="this.props.page.state === 'new' and this.props.page.trouble" class="o_highlevel_card o_highlevel_ask" role="alert">
+            <p t-out="this.props.page.trouble.words"/>
+        </section>
+
+        <section t-if="this.state.other" class="o_highlevel_card o_highlevel_ask" role="alert">
+            <h2>This key belongs to another account</h2>
+            <p>Until now it was <b t-out="this.state.other.old"/>, this one is <b t-out="this.state.other.new"/>. If you go on, the <t t-out="this.state.other.leads"/> leads
+                from the old account stay in Odoo, and Odoo forgets where they came from. That can't be undone.</p>
+            <div class="o_highlevel_buttons">
+                <button type="button" class="btn btn-primary" t-att-disabled="this.state.busy" t-on-click="() => this.connect(true)">Go on with the new account</button>
+                <button type="button" class="btn btn-secondary" t-on-click="() => this.state.other = null">Keep the old one</button>
+            </div>
+        </section>
+
+        <section t-if="this.missing.length and !this.state.other" class="o_highlevel_card o_highlevel_ask" role="alert">
+            <h2 t-out="this.missingWords"/>
+            <p>In GoHighLevel, open the integration, and choose <b>Edit</b> behind the three dots. Go on to <b>Scopes</b>, add what is marked below, and press <b>Update</b>. The key stays the same.</p>
+            <div class="o_highlevel_buttons">
+                <button type="button" class="btn btn-primary" name="again" t-att-disabled="this.state.busy" t-on-click="() => this.connect()">
+                    <t t-if="this.state.busy">Trying …</t><t t-else="">Try again</t></button>
+            </div>
+        </section>
+
+        <ol class="o_highlevel_steps">
+            <li>
+                <h2>Make a key in GoHighLevel</h2>
+                <p>Open the sub-account, not the agency. Go to <b>Settings</b>, <b>Private Integrations</b>, and choose <b>Create new integration</b>. Any name will do, for example Odoo.</p>
+            </li>
+            <li>
+                <h2>Give it these permissions</h2>
+                <p>They are called scopes there. Type them into the search one by one, and tick the line that has exactly this behind the dash:</p>
+                <ul class="o_highlevel_scopes">
+                    <li t-foreach="this.props.page.permissions" t-as="line" t-key="line.what">
+                        <span t-out="line.what"/>
+                        <div>
+                            <code t-foreach="line.names" t-as="name" t-key="name" t-att-data-scope="name" t-att-class="{ o_missing: this.missing.includes(name), o_there: this.missing.length and !this.missing.includes(name) }">
+                                <i t-if="this.missing.length" class="oi" t-att-data-icon="this.missing.includes(name) ? 'add_circle' : 'check'"/><t t-out="name"/>
+                                <span t-if="this.missing.includes(name)" class="visually-hidden">is missing</span>
+                            </code>
+                        </div>
+                    </li>
+                </ul>
+            </li>
+            <li>
+                <h2>Paste the key here</h2>
+                <p>GoHighLevel shows it only once. Odoo keeps it, and never shows it to anybody.</p>
+                <form class="o_highlevel_key" t-on-submit.prevent="() => this.connect()">
+                    <label class="visually-hidden" for="highlevel_key">Key</label>
+                    <input id="highlevel_key" type="password" name="key" class="form-control" autocomplete="off" spellcheck="false" placeholder="pit-…"
+                        t-att-value="this.state.key" t-att-aria-invalid="this.state.error ? 'true' : 'false'" t-on-input="this.onKey"/>
+                    <button type="submit" class="btn btn-primary" t-att-disabled="this.state.busy"><t t-if="this.state.busy">Trying …</t><t t-else="">Connect</t></button>
+                </form>
+                <p t-if="this.state.error" class="o_highlevel_wrong" role="alert" t-out="this.state.error"/>
+            </li>
+        </ol>
+        <button t-if="!['new', 'choose'].includes(this.props.page.state)" type="button" class="btn btn-link" t-on-click="() => this.props.show('')">Back</button>
+    </t>
+</templates>

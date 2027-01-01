@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="crm_highlevel.Page">
+        <div class="o_highlevel_page o_action">
+            <main>
+                <p t-if="this.state.denied" class="o_highlevel_denied" t-out="this.state.denied"/>
+                <Connect t-elif="this.view === 'connect'" page="this.state.page" call.bind="this.call" show.bind="this.show"/>
+                <Choose t-elif="this.view === 'choose'" page="this.state.page" call.bind="this.call" show.bind="this.show"/>
+                <Running t-else="" page="this.state.page" call.bind="this.call" show.bind="this.show"/>
+                <footer>Made by Kavalo. GoHighLevel is a trademark of its owner, who neither made nor approved this.</footer>
+            </main>
+        </div>
+    </t>
+
+    <!-- Two names and a line between them. How the line looks says how it goes. -->
+    <t t-name="crm_highlevel.Line">
+        <div class="o_highlevel_bridge" t-att-data-mark="this.mark" aria-hidden="true">
+            <b>GoHighLevel</b><span><i class="oi" t-att-data-icon="this.icon"/></span><b>Odoo</b>
+        </div>
+    </t>
+</templates>

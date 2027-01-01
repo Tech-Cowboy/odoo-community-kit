@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="settings_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.highlevel</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="crm.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='crm']" position="inside">
+                <block title="GoHighLevel" name="highlevel" groups="base.group_system">
+                    <setting string="Leads from GoHighLevel" help="Pipelines, steps, notes and follow-ups are the same here and there.">
+                        <field name="highlevel_state" class="fw-bold"/>
+                        <div class="mt-2">
+                            <button type="action" name="%(crm_highlevel.action_page)d" string="Open" icon="east" class="oe_link"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

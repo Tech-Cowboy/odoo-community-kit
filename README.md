@@ -33,6 +33,7 @@ These work in Odoo Community alone, without the bridge.
 | Reviews, papers and expenses | Talks that both sides prepare, papers that everybody reads and signs, and money back for receipts and miles. Staff see only their own | [docs/hr-tools.md](docs/hr-tools.md) |
 | Easy Repairs | Scan the label on a machine, take a photo, and whoever repairs it sees it at once. With a board, labels to print, and regular care that comes up again | [docs/repairs.md](docs/repairs.md) |
 | Event plans | Pick the kind of event, and the list fills itself, every date counted back from the day. With partners, a budget, and a page by the minute that crew and partners open on their phone without a login | [docs/event-plan.md](docs/event-plan.md) |
+| GoHighLevel in CRM | Leads from GoHighLevel in Odoo's free CRM: pipelines, steps, won and lost, notes and follow-ups, the same on both sides. With one key | [docs/highlevel.md](docs/highlevel.md) |
 
 ## How Odoo looks
 
@@ -68,7 +69,7 @@ cd odoo-staff-bridge
 Then one command updates everything from here that you have installed, and passes over the rest:
 
 ```bash
-docker compose exec odoo sh -c 'odoo --db_host=$HOST -r $USER -w $PASSWORD -d staff -u staff_bridge,web_timebar,staff_own,white_label,web_tidy,web_tiles,web_phone_bar,clock_in_place,pay_sheets,easy_repairs,manager_page,easy_supplies,staff_notices,clock_breaks,here_today,event_plan,nightly_backup --stop-after-init --http-port 8099'
+docker compose exec odoo sh -c 'odoo --db_host=$HOST -r $USER -w $PASSWORD -d staff -u staff_bridge,web_timebar,staff_own,white_label,web_tidy,web_tiles,web_phone_bar,clock_in_place,pay_sheets,easy_repairs,crm_highlevel,manager_page,easy_supplies,staff_notices,clock_breaks,here_today,event_plan,nightly_backup --stop-after-init --http-port 8099'
 docker compose restart odoo
 ```
 

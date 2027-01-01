@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="crm_highlevel.Choose">
+        <header class="o_highlevel_head">
+            <t t-call="crm_highlevel.Line"/>
+            <h1>Which pipelines?</h1>
+            <p>Connected to <b t-out="this.props.page.name"/>. Each pipeline becomes a sales team in Odoo, with the same steps. Teams that you have already stay as they are.</p>
+        </header>
+
+        <p t-if="!this.state.pipelines and !this.state.error" class="o_highlevel_quiet">Reading the pipelines …</p>
+        <div t-if="this.state.pipelines" class="o_highlevel_pipelines">
+            <label t-foreach="this.state.pipelines" t-as="line" t-key="line.id" t-att-class="{ o_on: line.chosen }" t-att-data-pipeline="line.name">
+                <input type="checkbox" class="form-check-input" t-att-checked="line.chosen" t-att-disabled="this.state.busy" t-on-change="(ev) => this.change(() => line.chosen = ev.target.checked)"/>
+                <span><b t-out="line.name"/>
+                    <span class="o_highlevel_path"><t t-foreach="line.steps" t-as="step" t-key="step_index"><i t-if="step_index" class="oi" data-icon="chevron_forward"/><t t-out="step"/></t></span>
+                </span>
+            </label>
+        </div>
+        <label t-if="this.state.pipelines" class="o_highlevel_closed">
+            <input type="checkbox" class="form-check-input" name="closed" t-att-checked="this.state.closed" t-att-disabled="this.state.busy" t-on-change="(ev) => this.change(() => this.state.closed = ev.target.checked)"/>
+            <span>Bring leads too that are won, lost or given up already</span>
+        </label>
+
+        <p t-if="this.state.error" class="o_highlevel_wrong" role="alert" t-out="this.state.error"/>
+
+        <section t-if="this.state.preview" class="o_highlevel_card o_highlevel_preview" role="status">
+            <small>This would happen. Nothing is written yet.</small>
+            <h2 t-out="this.newWords"/>
+            <p t-out="this.thereWords"/>
+            <table>
+                <thead><tr><th>Pipeline</th><th t-foreach="Object.keys(this.kinds)" t-as="kind" t-key="kind" t-out="this.kinds[kind]"/></tr></thead>
+                <tbody>
+                    <tr t-foreach="this.state.preview.lines" t-as="line" t-key="line_index">
+                        <th t-out="line.name"/>
+                        <td t-foreach="Object.keys(this.kinds)" t-as="kind" t-key="kind" t-att-data-label="this.kinds[kind]" t-att-class="{ o_none: !line[kind] or (kind !== 'open' and !this.state.closed) }" t-out="line[kind]"/>
+                    </tr>
+                </tbody>
+            </table>
+            <dl>
+                <t t-if="this.state.preview.joined.length">
+                    <dt><i class="oi" data-icon="link"/> Here already: <t t-out="this.state.preview.joined.length"/></dt>
+                    <dd>Linked instead of coming twice, because exactly one open lead has the same name, and the same email or phone. What stands in Odoo stays, each side gets what it lacks, and the step comes from GoHighLevel.
+                        <ul><li t-foreach="this.state.preview.joined.slice(0, 8)" t-as="pair" t-key="pair_index">“<t t-out="pair.there"/>” is “<t t-out="pair.here"/>” here</li>
+                            <li t-if="this.state.preview.joined.length gt 8">and <t t-out="this.state.preview.joined.length - 8"/> more</li></ul></dd>
+                </t>
+                <t t-if="this.state.preview.unclear.length">
+                    <dt><i class="oi" data-icon="help"/> Not clear: <t t-out="this.state.preview.unclear.length"/></dt>
+                    <dd>A lead here has the same email or phone. But there is more than one, or the name is another one. They come as new leads, and nothing is linked: <t t-out="this.state.preview.unclear.slice(0, 8).join(', ')"/><t t-if="this.state.preview.unclear.length gt 8"> and more</t>.</dd>
+                </t>
+                <t t-if="this.state.preview.owners.length">
+                    <dt><i class="oi" data-icon="person"/> No login in Odoo: <t t-out="this.state.preview.owners.join(', ')"/></dt>
+                    <dd>Their leads come without a salesperson, and say who has them in GoHighLevel. People are matched by the address that they log in with.</dd>
+                </t>
+                <dt><i class="oi" data-icon="notifications"/> Nobody gets a message<t t-if="this.rules.clock.length"> now</t></dt>
+                <dd>Neither your customers nor your team, however many leads come.
+                    <t t-if="this.rules.rest.length">Automation rules in Odoo rest while they are brought over, and run for every lead that comes in later: <t t-out="this.rules.rest.join(', ')"/>.</t></dd>
+                <t t-if="this.rules.clock.length">
+                    <dt><i class="oi" data-icon="schedule"/> Rules that go by the clock: <t t-out="this.rules.clock.join(', ')"/></dt>
+                    <dd>Odoo runs these later by itself, for these leads too. If one of them writes to customers, change it or switch it off before you start.</dd>
+                </t>
+            </dl>
+        </section>
+
+        <div class="o_highlevel_buttons">
+            <button t-if="this.state.preview" type="button" class="btn btn-primary" name="start" t-att-disabled="this.state.busy" t-on-click="this.start"><t t-if="this.state.busy">Starting …</t><t t-else="">Start</t></button>
+            <button t-elif="this.state.pipelines" type="button" class="btn btn-primary" name="preview" t-att-disabled="this.state.busy or !this.chosen.length" t-on-click="this.look">
+                <t t-if="this.state.busy">Counting …</t><t t-else="">Show what would happen</t></button>
+            <button t-if="this.state.error and !this.state.pipelines" type="button" class="btn btn-secondary" t-on-click="() => this.props.show('connect')">Use another key</button>
+            <button t-if="this.props.page.state !== 'choose'" type="button" class="btn btn-secondary" t-on-click="() => this.props.show('')">Back</button>
+        </div>
+    </t>
+</templates>
