@@ -121,7 +121,8 @@ class Account(models.Model):
             self._ask_for_a_look()  # the rest goes on right away
         else:
             self._all_done("missing")
-        self._bring([row for row in rows if row["id"] not in leads.mapped("highlevel_id")], chosen)
+        known = set(leads.mapped("highlevel_id"))
+        self._bring([row for row in rows if row["id"] not in known], chosen)
         self._look_for_new_here(chosen)
         self._notes_in(api)
         self._tasks_in(api)

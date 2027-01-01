@@ -1,6 +1,6 @@
 {
     "name": "GoHighLevel in CRM",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "Leads from GoHighLevel in Odoo's CRM, with pipelines, steps, notes and follow-ups the same on both sides",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

@@ -216,6 +216,8 @@ Tested on a new Odoo 20 Community in Docker, with the commands on this page: eve
 
 **On a real GoHighLevel account,** with made-up people, an earlier version was tried by hand on December 31, 2026: the key and its nine scopes, the first look, new leads both ways, a web form, steps, amounts, won, lost, notes, follow-ups, and deleted leads. It went both ways. What that showed has been corrected since, and the corrections ran against the made-up account only.
 
+**New since January 2027:** with thousands of leads, a look at GoHighLevel took longer and longer, 12 seconds with 5,000 and minutes with more. Now it is about a second with 10,000, without the time that GoHighLevel itself needs. If you installed it before, update it (see the front page, "Updating").
+
 Not tested: the workflow with the webhook, deleting the integration, and merged contacts on a real account, thousands of leads in it, whether its screens let you choose another contact at an opportunity, several sub-accounts in one Odoo (it connects one), several companies on the screen, other languages, a real phone, and other Odoo versions. GoHighLevel changes its software often. So try it with made-up people in an extra sub-account first.
 
 ## Take it off again
