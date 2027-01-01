@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A page for paper. Everything it needs is in here, so that it prints the same with every look of Odoo. -->
+    <template id="print" name="Week Schedule: the week on paper">&lt;!DOCTYPE html&gt;
+        <html t-att-lang="language">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title><t t-out="title"/></title>
+                <style>
+                    @page { size: landscape; margin: 10mm; }
+                    * { box-sizing: border-box; }
+                    body { margin: 0 auto; padding: 24px; max-width: 1280px; color: #16262b; font: 14px/1.35 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+                    header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 14px; }
+                    h1 { margin: 0; font-size: 26px; line-height: 1.15; } header p { margin: 0 0 2px; font-size: 15px; }
+                    button { padding: 12px 26px; border: 0; border-radius: 8px; background: #155e6b; color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+                    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+                    thead { display: table-header-group; } tr { break-inside: avoid; }
+                    th, td { padding: 6px 7px; border: 1px solid #8b999c; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+                    thead th { background: #e9eeee; font-size: 15px; } thead th span { font-weight: 400; } th:first-child { width: 15%; }
+                    tbody th { font-size: 15px; } tbody th small { display: block; font-weight: 400; }
+                    td div + div { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #b9c3c5; } td b, td span, td small { display: block; text-wrap: balance; } td small { color: #47565a; }
+                    .free th, .free td { background: #fbf1dc; } .free b::before { content: "○ "; }
+                    footer { margin-top: 10px; color: #47565a; font-size: 12px; }
+                    @media print { body { padding: 0; max-width: none; } button { display: none; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+                </style>
+            </head>
+            <body>
+                <header>
+                    <div><p t-out="company"/><h1><t t-out="title"/></h1></div>
+                    <button type="button" onclick="window.print()">Print</button>
+                </header>
+                <table>
+                    <thead><tr><th>Who</th><th t-foreach="days" t-as="day"><t t-out="day['name']"/> <span t-out="day['date']"/></th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="people" t-as="person">
+                            <th scope="row"><t t-out="person['name']"/><small><t t-out="person['hours']"/> h</small></th>
+                            <td t-foreach="person['days']" t-as="shifts"><div t-foreach="shifts" t-as="shift"><b t-out="shift['when']"/><span t-out="shift['what']"/><small t-if="shift['note']" t-out="shift['note']"/></div></td>
+                        </tr>
+                        <tr t-if="free" class="free">
+                            <th scope="row">Still to fill</th>
+                            <td t-foreach="free" t-as="shifts"><div t-foreach="shifts" t-as="shift"><b t-out="shift['when']"/><span><t t-out="shift['what']"/><t t-if="shift['count'] > 1">, <t t-out="shift['count']"/> people</t></span></div></td>
+                        </tr>
+                        <tr t-if="not people and not free"><td colspan="8">No shifts in this week yet.</td></tr>
+                    </tbody>
+                </table>
+                <footer>As of <t t-out="now"/>. Changes after that are in the app.</footer>
+            </body>
+        </html>
+    </template>
+</odoo>

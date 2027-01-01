@@ -4,3 +4,5 @@ shift_manager,Managers plan them,week.shift,hr.group_hr_user,crud,
 usual_manager,Managers keep the usual week,week.usual,hr.group_hr_user,crud,
 shift_company,Only in the chosen companies,week.shift,,crud,"[('company_id', 'in', company_ids)]"
 usual_company,Only in the chosen companies,week.usual,,crud,"[('company_id', 'in', company_ids)]"
+told_manager,Managers see who knows what,week.told,hr.group_hr_user,r,
+told_company,Only in the chosen companies,week.told,,r,"[('company_id', 'in', company_ids)]"

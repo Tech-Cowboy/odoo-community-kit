@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One message with somebody's own week. It is read in Odoo and in mail programs, so everything stands on the elements themselves. -->
+    <template id="told" name="Week Schedule: the message to somebody">
+        <div style="max-width:560px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#1f2f33">
+            <p style="margin:0 0 12px">Hi <t t-out="name"/>,</p>
+            <p t-if="words" style="margin:0 0 16px"><t t-foreach="words.split('\n')" t-as="line"><br t-if="line_index"/><t t-out="line"/></t></p>
+            <p t-if="rows" style="margin:0 0 8px;font-weight:bold"><t t-out="subject"/></p>
+            <table t-if="rows" style="width:100%;border-collapse:collapse;margin:0 0 16px">
+                <tr t-foreach="rows" t-as="row">
+                    <td style="padding:8px 12px 8px 0;border-top:1px solid #d9dfe0;white-space:nowrap;vertical-align:top"><b t-out="row['when']"/></td>
+                    <td style="padding:8px 0;border-top:1px solid #d9dfe0;vertical-align:top">
+                        <t t-out="row['text']"/>
+                        <b t-if="known and row['what'] == 'new'" style="color:#8a4b08"> · New</b>
+                        <b t-elif="row['what'] == 'changed'" style="color:#8a4b08"> · Changed</b>
+                        <b t-elif="row['was']" style="color:#8a4b08"> · Moved, was <t t-out="row['was']"/></b>
+                    </td>
+                </tr>
+            </table>
+            <t t-if="gone">
+                <p style="margin:0 0 8px;font-weight:bold">You don't work these any more:</p>
+                <p style="margin:0 0 16px"><t t-foreach="gone" t-as="row"><br t-if="row_index"/><s><t t-out="row['when']"/> · <t t-out="row['text']"/></s></t></p>
+            </t>
+            <p t-if="link" style="margin:0 0 16px"><a t-att-href="link" style="color:#155e6b">Open the schedule</a></p>
+            <p style="margin:0">Questions? Talk to <t t-out="boss"/>.</p>
+        </div>
+    </template>
+</odoo>

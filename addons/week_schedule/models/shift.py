@@ -137,10 +137,12 @@ class WeekShift(models.Model):
             raise UserError(_("You are off at that time.") if row["kind"] == "off" else _("You have asked for time off at that time.") if row["kind"] == "asked"
                             else _("You already have %(shift)s at that time, %(when)s.", shift=row["what"], when=week._hours_text(row["start"], row["stop"])))
         self.sudo().write({"employee_ids": [(4, me.id)], "taken_ids": [(4, me.id)]})
+        self._knows(me)
 
     def action_drop(self):
         me = self._mine("can_drop")
         self.sudo().write({"employee_ids": [(3, me.id)], "taken_ids": [(3, me.id)]})
+        self._knows(me)
 
 
 class HrEmployee(models.Model):

@@ -11,7 +11,9 @@
         <t t-if="this.isBoss">
             <button t-if="this.model.shown.scale === 'week'" type="button" class="btn btn-secondary o_week_copy" title="Copy the shifts and people of the week before" t-att-disabled="this.state.busy" t-on-click="() => this.copyWeek()"><i class="oi me-1" data-icon="content_copy" aria-hidden="true"/>Same as last week</button>
             <button type="button" class="btn btn-secondary o_week_usual" t-on-click="() => this.openUsual()"><i class="oi me-1" data-icon="autorenew" aria-hidden="true"/>Usual week</button>
+            <button t-if="this.model.shown.scale === 'week'" type="button" class="btn btn-secondary o_week_tell_button" title="Send everybody their new and changed shifts of this week" t-on-click="() => this.tellTeam()"><i class="oi me-1" data-icon="send" aria-hidden="true"/>Tell the team<b t-if="this.model.news" class="o_week_news" t-out="this.model.news"/></button>
         </t>
+        <button t-if="this.model.shown.scale === 'week'" type="button" class="btn btn-secondary o_week_print oi" data-icon="print" title="Print this week" aria-label="Print this week" t-on-click="() => this.printWeek()"/>
     </t>
 
     <t t-name="week_schedule.WeekRenderer" t-inherit="web_timebar.TimebarRenderer" t-inherit-mode="primary">

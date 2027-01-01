@@ -13,6 +13,7 @@ import { AddDialog } from "./add";
 import { askAnyway, clockNote, nowAt } from "./clock";
 import { PhoneWeek } from "./phone";
 import { ShiftDialog } from "./shift";
+import { TellDialog } from "./tell";
 
 const FULL_WEEK = 40; // hours
 const SLIM = 0.45; // how wide a day that is over is, next to the others
@@ -29,7 +30,20 @@ export class WeekModel extends TimebarModel {
             this.date = this.date.setZone(zone, { keepLocalTime: this.isDay });
             this.zone = zone;
         }
-        return super.load(search);
+        await super.load(search);
+        this.countNews();
+    }
+    /** How many people don't know their week yet. The page doesn't wait for it. */
+    async countNews() {
+        const { start, scale } = this.shown;
+        this.news = this.newsOf === start.toISODate() ? this.news : 0;
+        if (scale === "week" && !this.ui.isSmall && (await user.hasGroup("hr.group_hr_user"))) {
+            const count = await this.orm.silent.call("week.schedule", "news_count", [start.toISODate()]);
+            if (this.shown.start.equals(start) && this.shown.scale === scale) {
+                Object.assign(this, { news: count, newsOf: start.toISODate() });
+                this.notify();
+            }
+        }
     }
     go(direction) {
         return direction ? super.go(direction) : this.show({ date: nowAt(this.zone) });
@@ -71,7 +85,7 @@ export class WeekController extends TimebarController {
         return this.isBoss && super.canEdit;
     }
     get phoneProps() {
-        return { model: this.props.resModel, zone: this.model.zone, isBoss: this.isBoss, add: (day, reload) => this.add({ days: [day] }, reload), open: (id, reload) => this.openShift(id, reload), copy: (first, reload) => this.copyWeek(first, reload), usual: () => this.openUsual() };
+        return { model: this.props.resModel, zone: this.model.zone, isBoss: this.isBoss, add: (day, reload) => this.add({ days: [day] }, reload), tell: (first, reload) => this.tellTeam(first, reload), open: (id, reload) => this.openShift(id, reload), copy: (first, reload) => this.copyWeek(first, reload), usual: () => this.openUsual() };
     }
 
     /** Odoo counts the weeks by the clock of the browser. */
@@ -113,6 +127,19 @@ export class WeekController extends TimebarController {
             }
         };
         const close = this.notification.add(message, { type, autocloseDelay: 12000, buttons: ids.length ? [{ name: _t("Undo"), onClick: undo }] : [] });
+    }
+
+    /** One message for everybody for whom something is new. First a look at who gets what. */
+    tellTeam(first = this.model.shown.start.toISODate(), reload = this.reload) {
+        const told = async ({ sent, left }) => {
+            await reload();
+            const message = sent === 1 ? _t("One person was told.") : _t("%s people were told.", sent);
+            this.notification.add(left.length ? _t("%(message)s Nothing could be sent to %(left)s.", { message, left: left.join(", ") }) : message, { type: "success" });
+        };
+        this.dialogs(TellDialog, { first, told, print: () => this.printWeek(first) });
+    }
+    printWeek(first = this.model.shown.start.toISODate()) {
+        window.open(`/week_schedule/print/${first}?companies=${user.activeCompanies.map(({ id }) => id).join("-")}`, "_blank");
     }
 
     // ---- one shift ---------------------------------------------------------------------------------------------------------------------

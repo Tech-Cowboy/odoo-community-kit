@@ -57,8 +57,8 @@ class TestUsual(WeekCase):
         self.assertFalse(written, "a night on which nothing changed")
 
     def test_another_weekday_moves_them(self):
-        usual = self.usual(weekday="3")
-        coming = self.made(usual).filtered(lambda one: one.usual_day > self.monday)
+        usual, last = self.usual(weekday="3"), self.week._today() + timedelta(days=27)
+        coming = self.made(usual).filtered(lambda one: self.monday < one.usual_day < last)  # the day after the last one isn't filled in yet
         usual.weekday = "4"
         self.assertEqual(coming.exists(), coming)
         self.assertEqual(set(self.texts(self.made(usual))), {"Fri 08:00"})

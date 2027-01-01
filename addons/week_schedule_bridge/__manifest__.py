@@ -1,6 +1,6 @@
 {
     "name": "Week Schedule for the Bridge",
-    "version": "20.0.1.0.1",
+    "version": "20.0.1.0.2",
     "summary": "The week schedule works with the shifts that go to and from Odoo Enterprise",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

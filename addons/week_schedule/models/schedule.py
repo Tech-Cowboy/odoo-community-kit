@@ -71,9 +71,11 @@ class WeekSchedule(models.AbstractModel):
         """The first day of that week, as the calendar has it."""
         return day - timedelta(days=(day.isoweekday() - int(get_lang(self.env).week_start)) % 7)
 
+    def _clock_text(self, moment):
+        return re.sub(r"^0(?=\d)", "", format_time(self.env, moment, tz=str(self._zone()), time_format="short"))
+
     def _hours_text(self, start, stop):
-        zone = str(self._zone())
-        return " – ".join(re.sub(r"^0(?=\d)", "", format_time(self.env, moment, tz=zone, time_format="short")) for moment in (start, stop))
+        return " – ".join(map(self._clock_text, (start, stop)))
 
     @api.model
     def _color(self, name):
@@ -181,7 +183,30 @@ class WeekSchedule(models.AbstractModel):
         rows = shifts.read(SHOWN)
         for shift, row in zip(shifts.sudo(), rows):
             row["people"] = [{"id": person.id, "name": person.name} for person in shift.employee_ids]
-        return {"boss": boss, "today": str(self._today()), "shifts": rows}
+        return {"boss": boss, "today": str(self._today()), "shifts": rows, "news": self.news_count(first) if boss and days == 7 else 0}
+
+    def _paper(self, day):
+        """The week of that day as a table: a row for everybody who has a shift, and the last one for what still needs somebody."""
+        first = self._week_of(day)
+        start, stop = self._range(first)
+        days = [first + timedelta(days=number) for number in range(7)]
+        shifts = self.env[self._shift_model()].search([("start", ">=", start), ("start", "<", stop)], order="start, id").sudo()  # with the rights of the reader
+        cells, hours, free = defaultdict(list), defaultdict(float), defaultdict(list)
+        for shift in shifts:
+            on = self._local(shift.start).date()
+            cell = {"when": self._hours_text(shift.start, shift.stop), "what": shift.name, "note": shift.note or "", "count": shift.open_spots}
+            for person in shift.employee_ids:
+                cells[person, on].append(cell)
+                hours[person] += (shift.stop - shift.start).total_seconds() / 3600
+            if shift.open_spots:
+                free[on].append(cell)
+        return {
+            "company": " · ".join(self.env.companies.mapped("name")), "title": f"{format_date(self.env, days[0], date_format='MMMM d')} – {format_date(self.env, days[-1], date_format='MMMM d, yyyy')}",
+            "days": [{"name": format_date(self.env, day, date_format="EEE"), "date": format_date(self.env, day, date_format="MMM d")} for day in days],
+            "people": [{"name": person.name, "hours": f"{round(hours[person], 1):g}", "days": [cells[person, day] for day in days]} for person in sorted(hours, key=lambda one: one.name.lower())],
+            "free": [free[day] for day in days] if free else [],
+            "now": f"{format_date(self.env, self._today(), date_format='EEE, MMM d')}, {self._clock_text(fields.Datetime.now())}", "language": (self.env.lang or "en_US").replace("_", "-"),
+        }
 
     @api.model
     def kinds(self):

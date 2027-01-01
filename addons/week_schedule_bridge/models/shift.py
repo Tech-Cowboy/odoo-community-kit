@@ -15,7 +15,15 @@ class StaffShift(models.Model):
             if row["start"] < self.stop and row["stop"] > self.start:
                 raise UserError("You are off at that time." if row["kind"] == "off" else "You have asked for time off at that time." if row["kind"] == "asked"
                                 else f"You already have {row['what']} at that time, {week._hours_text(row['start'], row['stop'])}.")
-        return super().action_take()
+        done = super().action_take()
+        self._knows(me)
+        return done
+
+    def action_drop(self):
+        me = self._mine("can_drop")
+        done = super().action_drop()
+        self._knows(me)
+        return done
 
 
 class WeekSchedule(models.AbstractModel):

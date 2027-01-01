@@ -10,21 +10,21 @@ const { DateTime } = luxon;
 
 export class PhoneWeek extends Component {
     static template = "week_schedule.PhoneWeek";
-    props = useProps({ model: t.string(), zone: t.string(), isBoss: t.boolean(), add: t.function(), open: t.function(), copy: t.function(), usual: t.function() });
+    props = useProps({ model: t.string(), zone: t.string(), isBoss: t.boolean(), add: t.function(), open: t.function(), copy: t.function(), usual: t.function(), tell: t.function() });
 
     setup() {
         this.orm = useService("orm");
         this.timeRange = timeRange;
-        this.page = proxy({ first: "", day: "", shifts: [], busy: false });
+        this.page = proxy({ first: "", day: "", shifts: [], news: 0, busy: false });
         this.load = async (day = this.page.day) => {
             if (status(this) === "destroyed") {
                 return; // "Undo" can be pressed on the page after this one
             }
             const first = getStartOfLocalWeek(DateTime.fromISO(day)).toISODate();
             const asked = (this.asked = Symbol());
-            const { shifts } = await this.orm.call("week.schedule", "page", [first]);
+            const { shifts, news } = await this.orm.call("week.schedule", "page", [first]);
             if (asked === this.asked) {
-                Object.assign(this.page, { first, day, shifts: shifts.map((one) => ({ ...one, from: momentAt(this.props.zone, one.start), to: momentAt(this.props.zone, one.stop) })) });
+                Object.assign(this.page, { first, day, news, shifts: shifts.map((one) => ({ ...one, from: momentAt(this.props.zone, one.start), to: momentAt(this.props.zone, one.stop) })) });
             }
         };
         this.send = useSend(this.page, () => this.load());

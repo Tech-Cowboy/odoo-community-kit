@@ -5,6 +5,7 @@
             <div t-if="this.props.isBoss" class="o_week_phone_bar">
                 <button type="button" class="btn btn-secondary o_week_copy" t-on-click="() => this.props.copy(this.page.first, () => this.load())">Same as last week</button>
                 <button type="button" class="btn btn-secondary o_week_usual" t-on-click="() => this.props.usual()">Usual week</button>
+                <button type="button" class="btn btn-secondary o_week_tell_button" t-on-click="() => this.props.tell(this.page.first, () => this.load())">Tell the team<b t-if="this.page.news" class="o_week_news" t-out="this.page.news"/></button>
             </div>
             <nav class="o_week_strip" aria-label="Days">
                 <button type="button" class="oi" data-icon="chevron_left" aria-label="A week earlier" t-on-click="() => this.go(-1)"/>

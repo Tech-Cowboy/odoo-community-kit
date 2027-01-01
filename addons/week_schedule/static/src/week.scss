@@ -53,6 +53,16 @@ $week-warm: #f7e8c8;
     }
 }
 
+// ---- tell the team ----
+.o_week_news { display: inline-block; min-width: 1.35rem; margin-left: .4rem; padding: 0 .35rem; border-radius: 99px; background: $o-enterprise-action-color; color: $o-white; font-size: .82rem; font-weight: 700; line-height: 1.35rem; text-align: center; }
+.o_week_tell {
+    ul { overflow-y: auto; max-height: 22rem; margin: 0 -.4rem; padding: 0 .4rem; list-style: none; }
+    li { display: flex; gap: .7rem; padding: .6rem 0; border-bottom: 1px solid $o-gray-200;
+        > img { flex: none; border-radius: 50%; object-fit: cover; } > div { flex: 1; min-width: 0; } header { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; } small { display: inline; }
+        p { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin-top: .2rem; > span { min-width: 0; } .o_part { flex: none; max-width: 50%; } &.o_gone > span { color: $o-gray-600; text-decoration: line-through; } } }
+    .o_week_nothing { padding: 1rem 0; font-size: 1.05rem; }
+}
+
 // ---- the usual week ----
 .o_usual_hint { margin: 0; padding: .6rem 1rem; border-bottom: 1px solid $o-gray-300; background: $o-gray-100; color: $o-gray-700; }
 .o_usual_who { display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .4rem 1rem;
@@ -89,7 +99,7 @@ $week-warm: #f7e8c8;
         header { display: flex; align-items: center; justify-content: space-between; color: var(--ink); font-weight: 600; }
         > b { font-size: 1.1rem; } > small { display: block; color: $o-gray-600; } > .btn { width: 100%; min-height: 2.7rem; margin-top: .6rem; } }
 }
-.o_week_phone_bar { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: .6rem 1rem; background: $o-white; .btn { min-height: 2.6rem; } }
+.o_week_phone_bar { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: .6rem 1rem; background: $o-white; .btn { min-height: 2.6rem; } .o_week_tell_button { grid-column: 1 / -1; } }
 .o_week_strip {
     display: grid; grid-template-columns: 1.6rem repeat(7, 1fr) 1.6rem; gap: .15rem; padding: .4rem .3rem .6rem; border-bottom: 1px solid $o-gray-300; background: $o-white;
     button { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: .35rem 0; border: 0; border-radius: $o-border-radius; background: none; color: $o-gray-700; font-size: .82rem;

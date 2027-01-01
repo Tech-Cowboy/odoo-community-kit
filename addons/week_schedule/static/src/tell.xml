@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="week_schedule.TellDialog">
+        <Dialog size="'md'" title="'Tell the team'" contentClass="'o_week_dialog'">
+            <div class="o_week_ask o_week_tell">
+                <p t-if="!this.getting.length" class="o_week_nothing" t-out="this.nothing"/>
+                <t t-else="">
+                    <p class="text-muted">Everybody gets one message with their own week. What is new since the last one stands out.</p>
+                    <ul>
+                        <li t-foreach="this.getting" t-as="one" t-key="one.id">
+                            <img t-attf-src="/web/image/hr.employee.public/{{ one.id }}/avatar_128" width="36" height="36" loading="lazy" alt=""/>
+                            <div>
+                                <header><b t-out="one.name"/><small t-out="this.way(one)"/></header>
+                                <p t-foreach="one.lines" t-as="line" t-key="line_index" t-att-class="{ o_gone: line.what === 'gone' }"><span><t t-out="line.when"/> · <t t-out="line.text"/></span><em class="o_part" t-out="this.label(line)"/></p>
+                            </div>
+                        </li>
+                    </ul>
+                    <label>A word to everybody <small>If you like. It stands on top of each message.</small>
+                        <textarea class="form-control" name="words" rows="2" maxlength="1000" t-att-value="this.state.words" t-on-input="(ev) => (this.state.words = ev.target.value)"/>
+                    </label>
+                </t>
+                <p t-if="this.without" class="o_week_warning"><i class="oi" data-icon="warning" aria-hidden="true"/><span><t t-out="this.without"/>: no login and no work email, so nothing can be sent. Tell them yourself, or <button type="button" class="btn btn-link p-0 align-baseline" t-on-click="() => this.props.print()">print the week</button>.</span></p>
+            </div>
+            <t t-set-slot="footer">
+                <button t-if="this.getting.length" type="button" class="btn btn-primary" name="tell" t-att-disabled="this.state.busy" t-on-click="() => this.tell()" t-out="this.does"/>
+                <button type="button" class="btn btn-secondary" t-on-click="() => this.props.close()" t-out="this.getting.length ? 'Not yet' : 'Close'"/>
+            </t>
+        </Dialog>
+    </t>
+</templates>

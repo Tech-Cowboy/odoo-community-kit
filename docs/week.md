@@ -6,6 +6,8 @@ A week on one page, for Odoo Community. Drag shifts from person to person, copy 
 - **Usual week** is what people do every week. The next four weeks are filled in from it.
 - **Warnings** before you give somebody a shift who is off, already busy, or would go over 40 hours.
 - **Open shifts** that staff can sign up for themselves, with their own login.
+- **Tell the team** sends everybody one message with their own week, and only to those for whom something is new.
+- **Print** the week for the wall.
 - **Phone view**, one day at a time, for managers and for staff.
 
 ![The schedule](week-schedule.png)
@@ -59,12 +61,18 @@ Open the **Week Schedule** app.
 | Need two people | Click the shift and raise **People needed** |
 | Plan a night shift | Type an end that is before the start, like 10 PM to 6 AM. It ends on the next day. |
 | Let staff choose | Click the shift and tick **Put it out as open**. They see **I'll take it**. |
+| Tell everybody | **Tell the team**. A window shows who gets what first. Nothing goes out before you press the button in it. |
+| Hang it on the wall | **Print**. One page, in the landscape format. |
 
 ![The usual week](week-usual.png)
 
 The whole page goes by one clock: the time zone of the company (Settings > Users & Companies > Companies). That holds for managers who sit somewhere else too. What they type, what is checked and what they see is the company's time, and a line at the top of the page tells them so. If the company is on UTC, the time zone of whoever plans counts. Set it once if your managers are in different places.
 
 What you change or delete on the schedule stays that way. The usual week doesn't overwrite it. If you change the usual week itself, the coming shifts that nobody touched change with it.
+
+**Telling people.** Plan as long as you like, nobody hears about it meanwhile. The number on **Tell the team** says for how many people something is new in this week. Everybody gets one message with their own shifts, and what is new, moved, changed or gone stands out. Whoever knows it all already gets nothing. People with a login get it in Odoo, or by email if they chose that in their preferences. People without a login get an email to their work address. If there is none either, the window names them, and you tell them yourself. What people sign up for or give back themselves, they know already.
+
+![Who gets which message](week-tell.png)
 
 **Days off.** The usual week plans nobody on a day off. When time off is approved later, the next night takes that person off their usual shift. The shift stays, as one that needs somebody. A shift that you made or changed yourself stays as it is.
 
@@ -103,6 +111,8 @@ Shifts that you made with `week_schedule` before that stay in the database, but 
 
 ## What is new
 
+**January 2027, version 20.0.1.2.0.** **Tell the team**, and a page for the printer. Nobody gets a message by themselves, only when you press the button. The first time, every coming shift of the week is new for everybody. To update, go by the steps below.
+
 **December 26, 2026, version 20.0.1.1.0.** We went through the whole package once more and tried to break it. This is better now:
 
 - **Several companies** are kept apart. Before, a manager of one company could change the shifts of another, and staff could read them. If you have more than one company, please update soon.
@@ -136,9 +146,11 @@ docker compose exec odoo sh -c 'odoo --db_host=$HOST -r $USER -w $PASSWORD -d te
 
 Tested on Odoo 20 Community in Docker, in Chrome on a computer and in a phone-sized window: adding, dragging, copying a week and taking it back, the usual week, days off, signing up, the week in which the clocks change, two companies in two time zones, and an update from the first version with shifts in it. With the bridge, the first version also ran against a real Odoo 20 Enterprise database on Odoo.sh. The changes of December 26, 2026 were tested next to the bridge packages, but without Enterprise.
 
-Not tested: a real phone, other browsers, other Odoo versions, and hundreds of people.
+The page was also tried with 200 made-up people and a year of shifts: a week is ready in well under a second.
 
-What it doesn't have: messages to staff about new or changed shifts, breaks, and labor law rules. The 40 hours are only a warning. In the usual week, a shift has to end on the day it starts.
+Not tested: a real phone, a real mail server, a real printer, other browsers, and other Odoo versions.
+
+What it doesn't have: text messages about shifts, breaks, and labor law rules. The 40 hours are only a warning. In the usual week, a shift has to end on the day it starts.
 
 ## License
 
