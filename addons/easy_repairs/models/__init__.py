@@ -1,1 +1,1 @@
-from . import request, care, notice, page, equipment, settings
+from . import request, care, notice, page, equipment, guest, settings

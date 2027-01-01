@@ -3,6 +3,7 @@
 Something is broken. Anybody takes out their phone, scans the label on the machine, takes a photo and writes one line. Whoever repairs it sees it at once, and whoever reported it hears when it's fixed.
 
 - **One page to report something**, made for the phone. Every employee can use it, without any rights in Maintenance.
+- **Without a login too, if you want:** a driver or a customer scans the same label and gets a small page for this one machine.
 - **Labels with a code** for your machines, ten to a sheet. A scan opens the page with that machine filled in, and says if it was reported already.
 - **A board for whoever repairs:** what can't wait on top, then late, then today. Who has it, and who was told.
 - **Regular care** that comes up again by itself when the last one is done, at the same time of the day.
@@ -16,7 +17,7 @@ This is our own code, written by Kavalo. It builds on **Maintenance**, an app of
 
 - Odoo 20 Community. No Odoo yet? Step 1 of [the timeline instructions](timebar.md) starts one.
 - An address at which phones reach your Odoo. See step 3.
-- A login for everybody who reports something. The role **Light** is enough, without any rights in Maintenance.
+- A login for everybody who reports something. The role **Light** is enough, without any rights in Maintenance. Or let people report without one, see step 5.
 - For messages by email: an outgoing mail server in Odoo. Messages inside Odoo work without it. Odoo shows those only to the role **User**, so people with the role Light need email.
 - A backup, and a test database to try it in first.
 
@@ -78,6 +79,20 @@ Then print: switch to the list at the top right, tick the machines, and press **
 The sheet is US Letter with ten labels of 4 x 2 inches, a common size for shipping labels. Print it at 100 % ("Actual size"), not "Fit to page".
 
 ![The labels, and what a phone shows after the scan](repairs-label.png)
+
+### Reports without a login
+
+**Easy Repairs > Setup > Settings > Report without a login.** It is off at first. When it's on, whoever scans a label gets a small page with that machine: what is wrong, a photo, their name, **Send**. The team hears about it like about every other report, and the card says "without a login".
+
+![Reporting without a login, on a phone](repairs-guest.png)
+
+- **Print new labels after you have switched it on.** Each one then has a long key in its code that nobody can guess. The labels that hang there already go on asking for a login, and so do all of them when you switch it off.
+- They see the name, the place and the picture of this one machine, and that somebody has reported something already. Not what it is, no names, and no other machine.
+- At most six such reports about one machine in an hour, and 60 a day for the whole company. After that, the page asks them to tell somebody who works there.
+- They don't hear when it's fixed, because nobody checks who they are.
+- **A label got into the wrong hands?** Open the machine and press **New code for the label**. It prints a new one, and the old one asks for a login again.
+
+Whoever works for you and is logged in gets the usual page, also with a new label.
 
 ## 6. Regular care
 
@@ -147,11 +162,13 @@ docker compose exec -T odoo sh -c 'odoo --db_host=$HOST -r $USER -w $PASSWORD -d
 
 ## What was tested, and what wasn't
 
-Tested on a new Odoo 20 Community in Docker, with and without the Employees app: 76 automatic tests, and two scripts in a real browser (Chromium), at the size of a phone and of a desktop. They set up a team and a machine, print the labels, report something, repair it, read the messages, and plan regular care. Also looked at with no records at all, and with 300 machines and 300 repairs. A program read the codes from the finished PDF.
+Tested on a new Odoo 20 Community in Docker, with and without the Employees app: 84 automatic tests, and two scripts in a real browser (Chromium), at the size of a phone and of a desktop. They set up a team and a machine, print the labels, report something, repair it, read the messages, and plan regular care. Also looked at with no records at all, and with 300 machines and 300 repairs. A program read the codes from the finished PDF.
 
 Not tested: a real phone with its camera, labels on real paper, iPhones and Safari, other languages, other Odoo versions, and Odoo Enterprise. Several companies in one Odoo were only tested with the automatic tests.
 
-What it doesn't have: reporting without a login, spare parts, costs, and work without a connection. If there is none, the page says so and keeps what was written.
+**New since January 2027:** reports without a login. If you installed it before, update it (see the front page, "Updating"). Nothing changes until you switch it on.
+
+What it doesn't have: spare parts, costs, and work without a connection. If there is none, the page says so and keeps what was written.
 
 ## Take it off again
 

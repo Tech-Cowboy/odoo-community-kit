@@ -70,41 +70,44 @@ class MaintenanceRequest(models.Model):
     def easy_report(self, text, thing=False, about="", urgent=False, photo=False):
         """Report something. Goes to the team that looks after this machine, in the company it belongs to."""
         self._only_employees()
-        name, _line, more = (text or "").strip().partition("\n")
-        if not name:
+        text = (text or "").strip()
+        if not text:
             raise UserError(self.env._("Please write what is wrong."))
         equipment = self._things().search([("id", "=", thing)])
-        company = equipment.company_id or self.env.company
-        about = "" if equipment else (about or "").strip()
         picture = self._photo_or_nothing(photo)
-        lost = {"photo_lost": bool(photo) and not picture}
-        reports = self.sudo()
-        if again := reports._sent_before(name, equipment, about, picture):
+        report = self.sudo()._report(text, equipment, equipment.company_id or self.env.company, "" if equipment else (about or "").strip(), urgent, picture, {"reporter_id": self.env.uid})
+        return {**report._for_reporter(), "photo_lost": bool(photo) and not picture}
+
+    @api.model
+    def _report(self, text, equipment, company, about, urgent, picture, who):
+        """The one place where a report is written, or added to one that was sent a moment ago. who: the person, with or without a login."""
+        name, _line, more = text.strip().partition("\n")
+        if again := self._sent_before(name, equipment, about, picture, who):
             again._add_what_is_new(more, urgent, picture)
-            return {**again._for_reporter(), **lost}
-        report = reports.create({
+            return again
+        return self.create({
             "name": name,
             "description": plaintext2html(more.strip()) if more.strip() else False,
             "equipment_id": equipment.id,
             "about": about,
             "company_id": company.id,
-            "maintenance_team_id": (equipment.maintenance_team_id or reports._first_team(company)).id,
+            "maintenance_team_id": (equipment.maintenance_team_id or self._first_team(company)).id,
             "priority": CANT_WAIT if urgent else "0",
             "photo": picture,
-            "reporter_id": self.env.uid,
+            **who,
+            **({name: False for name in ("owner_user_id", "employee_id") if name in self._fields} if who.get("guest") else {}),
             # Odoo writes the present moment here, as if somebody had planned it for right now.
             "schedule_date": False,
             "schedule_end": False,
         })
-        return {**report._for_reporter(), **lost}
 
     @api.model
-    def _sent_before(self, name, equipment, about, photo):
+    def _sent_before(self, name, equipment, about, photo, who):
         """With a bad connection the answer may get lost, and people press "Send" again. So the same words within ten minutes are the same report.
 
         With another photo they aren't: two carts can have a flat wheel."""
         reports = self.search([
-            ("reporter_id", "=", self.env.uid), ("name", "=", name), ("equipment_id", "=", equipment.id), ("about", "=", about or False),
+            *((field, "=", value) for field, value in who.items()), ("name", "=", name), ("equipment_id", "=", equipment.id), ("about", "=", about or False),
             ("state", "in", OPEN), ("create_date", ">", fields.Datetime.now() - timedelta(minutes=10)),
         ])
         return reports.filtered(lambda report: not photo or not report.photo or report._is_photo(photo))[:1]
@@ -175,7 +178,8 @@ class MaintenanceRequest(models.Model):
         return {
             **request._for_reporter(),
             "care": request.maintenance_type == "preventive", "rhythm": request.rhythm or "",
-            "reporter": request.reporter_id.name or "", "team": request.maintenance_team_id.name or "",
+            "reporter": self.env._("%s, without a login", request.guest) if request.guest else request.reporter_id.name or "",
+            "hears": bool(request.reporter_id) and request.reporter_id != self.env.user, "team": request.maintenance_team_id.name or "",
             "mine": self.env.user in request.user_ids, "more": bool(request.description or request.instruction_text),
             "told": request.told_ids.mapped("name"),
         }

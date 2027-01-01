@@ -10,6 +10,9 @@
                 <header>
                     <button string="Report a problem" name="easy_report_this" type="object" class="btn-primary" invisible="not id"/>
                     <button string="Print label" name="%(easy_repairs.labels)d" type="action" invisible="not id"/>
+                    <field name="guests_may" invisible="1"/>
+                    <button string="New code for the label" name="easy_new_label" type="object" invisible="not id or not guests_may" groups="maintenance.group_equipment_manager"
+                            confirm="The label that hangs there now asks for a login from then on. Print the new one and put it in its place." confirm-title="A new code?" confirm-label="New code" cancel-label="Leave it"/>
                 </header>
             </sheet>
             <xpath expr="//div[hasclass('oe_title')]" position="before">

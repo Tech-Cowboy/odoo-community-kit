@@ -1,0 +1,35 @@
+/* The page behind a label, for people without a login: on a phone, outside, in a hurry. Nothing is loaded but this. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f1ec; color: #1f2f33; font: 18px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+main { max-width: 32rem; margin: 0 auto; padding: 1.1rem 1rem 2.5rem; }
+h1, h2, p { margin: 0; }
+.company { padding: 0 .25rem .6rem; color: #155e6b; font-weight: 700; font-size: 1rem; }
+.thing { display: flex; align-items: center; gap: 1rem; }
+.thing img { flex: 0 0 5.5rem; width: 5.5rem; height: 5.5rem; border-radius: 14px; object-fit: cover; }
+.thing h1 { font-size: 1.5rem; line-height: 1.2; overflow-wrap: anywhere; }
+.thing p { color: #55666a; }
+form, .thanks { margin-top: 1rem; padding: 1.25rem; border-radius: 16px; background: #fff; }
+label { display: block; margin: 1.1rem 0 .35rem; font-weight: 600; }
+form > label:first-child { margin-top: 0; }
+label small { display: block; color: #55666a; font-weight: 400; font-size: .95rem; }
+label[for="who"] small { display: inline; }
+textarea, input[type="text"] { width: 100%; min-height: 3.1rem; padding: .7rem .85rem; border: 1px solid #9aa7aa; border-radius: 12px; background: #fff; color: inherit; font: inherit; }
+textarea { resize: vertical; }
+:is(textarea, input, button, a):focus-visible, .photo:focus-within { outline: 3px solid #e7a45f; outline-offset: 2px; }
+.photo { display: flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: .5rem 1rem; border: 2px dashed #155e6b; border-radius: 12px; color: #155e6b; text-align: center; cursor: pointer; overflow: hidden; }
+.photo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.photo img { max-width: 100%; max-height: 14rem; border-radius: 8px; }
+.photo.there { padding: .5rem; border-style: solid; flex-direction: column; gap: .4rem; }
+.urgent { display: flex; align-items: center; gap: .85rem; margin: 1.25rem 0; padding: .8rem; border-radius: 12px; background: #f3f1ec; cursor: pointer; }
+.urgent input { flex: 0 0 auto; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: #b3392f; }
+button, .more { display: block; width: 100%; min-height: 3.5rem; padding: .7rem 1rem; border: 0; border-radius: 12px; background: #155e6b; color: #fff; font: inherit; font-size: 1.15rem; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+button:hover, .more:hover { background: #0f4a55; }
+button:disabled { opacity: .6; }
+.hint { margin-bottom: 1rem; padding: .8rem 1rem; border-radius: 12px; background: #fbe6cb; }
+.missing { margin-top: .35rem; color: #a3271d; font-weight: 600; }
+.thanks { background: #dcefe6; color: #14503a; }
+.thanks h2 { margin-bottom: .35rem; font-size: 1.35rem; }
+.more { margin-top: 1rem; border: 2px solid #155e6b; background: none; color: #155e6b; }
+.more:hover { color: #fff; }
+.login { margin-top: 1.5rem; text-align: center; font-size: .95rem; }
+.login a { color: #55666a; }

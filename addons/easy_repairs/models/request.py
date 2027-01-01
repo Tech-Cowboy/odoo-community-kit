@@ -8,7 +8,7 @@ CANT_WAIT = "3"  # the highest of Odoo's four priorities
 # What somebody who only reported a repair may change about it. The rest is up to whoever repairs it.
 REPORTER_MAY_CHANGE = {"name", "description", "about", "photo", "priority"}
 # Nobody types these in. "Open again" deletes the next one, so whoever could point it at somebody else's repair could delete that.
-FILLED_IN_HERE = {"next_id", "told_ids"}
+FILLED_IN_HERE = {"next_id", "told_ids", "guest"}
 # When one of these changes, the boards that are open somewhere load again.
 ON_THE_BOARD = {"name", "about", "photo", "priority", "state", "stage_id", "user_ids", "equipment_id", "schedule_date", "maintenance_team_id"}
 
@@ -29,12 +29,12 @@ class MaintenanceRequest(models.Model):
     def _get_reporter_fields(self):
         return ["owner_user_id"] + (["employee_id.user_id"] if "employee_id" in self._fields else [])
 
-    @api.depends(lambda self: self._get_reporter_fields())
+    @api.depends(lambda self: [*self._get_reporter_fields(), "guest"])
     def _compute_reporter_id(self):
         # With the Employees app, Odoo empties "Created by" unless the machine belongs to one person. Who reported it must not get lost.
         for request in self:
             employee = request.sudo().employee_id if "employee_id" in request._fields else request.browse()
-            request.reporter_id = request.owner_user_id or (employee and employee.user_id) or request.reporter_id or request.create_uid
+            request.reporter_id = not request.guest and (request.owner_user_id or (employee and employee.user_id) or request.reporter_id or request.create_uid)
 
     @api.depends_context("uid")
     @api.depends("maintenance_team_id.member_ids", "user_ids")

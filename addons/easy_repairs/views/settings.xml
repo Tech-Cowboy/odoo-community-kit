@@ -16,6 +16,9 @@
                     <setting id="easy_steps" help="People who only reported something can't close, move or delete it, and column and state always say the same. Off: Odoo's own way.">
                         <field name="easy_steps"/>
                     </setting>
+                    <setting id="easy_guests" help="For drivers, helpers and customers: whoever scans a label can report something about this one machine, with a name and a photo. They see nothing else. Labels printed before you switch this on go on asking for a login, so print new ones.">
+                        <field name="easy_guests"/>
+                    </setting>
                     <setting id="easy_address" string="Address on the labels" help="Phones open this address when they scan a label. It has to be the one people reach Odoo at. To change it, see the instructions.">
                         <field name="easy_address" class="fw-bold"/>
                         <field name="easy_address_is_local" invisible="1"/>

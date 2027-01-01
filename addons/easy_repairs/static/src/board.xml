@@ -70,7 +70,7 @@
 
     <t t-name="easy_repairs.WhyDialog">
         <Dialog title="this.title" size="'sm'">
-            <label for="easy_why"><t t-if="this.props.card.care">Why? It stays in the history. The next date is planned as usual.</t><t t-else="">Why? <t t-out="this.props.card.reporter"/> reads this.</t></label>
+            <label for="easy_why"><t t-if="this.props.card.care">Why? It stays in the history. The next date is planned as usual.</t><t t-else="">Why? <t t-if="this.props.card.hears"><t t-out="this.props.card.reporter"/> reads this.</t><t t-else="">It stays in the history.</t></t></label>
             <input id="easy_why" type="text" class="form-control mt-2" maxlength="200" t-model="this.why" placeholder="It was only unplugged"/>
             <t t-set-slot="footer">
                 <button type="button" class="btn btn-primary o_easy_confirm" t-on-click="this.onConfirm">Close it</button>

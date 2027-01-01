@@ -29,6 +29,8 @@ class MaintenanceRequest(models.Model):
         lines = [Markup("<b>%s.</b> %s") % (title, where or request.name), text]
         if request.reporter_id and request.reporter_id not in people | self.env.user:
             lines.append(self.env._("Reported by %s", request.reporter_id.name))
+        elif request.guest:
+            lines.append(self.env._("Reported by %s, without a login", request.guest))
         request.message_notify(
             partner_ids=people.partner_id.ids,
             subject=f"{title}: {request.name}",

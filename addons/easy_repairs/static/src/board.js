@@ -7,7 +7,6 @@ import { useFileViewer } from "@web/core/file_viewer/file_viewer_hook";
 import { deserializeDateTime, serializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { usePopover } from "@web/core/popover/popover_hook";
-import { user } from "@web/core/user";
 import { useOwnedDialogs, useService } from "@web/core/utils/hooks";
 import { closedOn, howFar, names, pictureOf, plannedFor, since } from "./words";
 
@@ -115,7 +114,7 @@ export class RepairBoard extends Component {
     // Whoever reported it hears about it, unless that is the one who presses the button.
     async close(card, method, ...args) {
         if (await this.step(card, method, ...args)) {
-            const hears = !card.care && card.reporter && card.reporter !== user.name;
+            const hears = !card.care && card.hears;
             const said = method === "easy_done" ? _t("Done.") : _t("Closed.");
             const next = card.rhythm ? _t("The next date is planned.") : hears ? _t("%s hears about it.", card.reporter) : "";
             const remove = this.notification.add(`${said} ${next}`, {

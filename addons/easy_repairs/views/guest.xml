@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- What somebody without a login sees after the scan. -->
+    <template id="guest" name="Easy Repairs: report without a login">
+        <html lang="en">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex, nofollow"/>
+                <meta name="color-scheme" content="light"/>
+                <title t-out="thing.name"/>
+                <link rel="stylesheet" href="/easy_repairs/static/guest/guest.css"/>
+                <script defer="defer" src="/easy_repairs/static/guest/guest.js"/>
+            </head>
+            <body>
+                <main>
+                    <p class="company" t-out="company.name"/>
+                    <section class="thing">
+                        <img t-if="thing.photo_small" t-attf-src="{{address}}/photo" alt=""/>
+                        <div><h1 t-out="thing.name"/><p t-if="thing.place" t-out="thing.place"/></div>
+                    </section>
+                    <t t-if="said in ('thanks', 'nophoto')">
+                        <section class="thanks" role="status">
+                            <h2>Thank you. It is on its way.</h2>
+                            <p>Whoever repairs things here has it on their list now.</p>
+                            <p t-if="said == 'nophoto'">Only the photo couldn't be read, so it isn't there.</p>
+                        </section>
+                        <a class="more" t-att-href="address">Report something else</a>
+                    </t>
+                    <form t-else="" t-attf-action="{{address}}/send" method="post" enctype="multipart/form-data">
+                        <p t-if="said == 'many'" class="hint" role="alert">There are a lot of reports already. Please tell somebody who works here.</p>
+                        <t t-set="since" t-value="thing._guest_since()"/>
+                        <p t-if="since and said != 'many'" class="hint">Somebody has reported something about it already, on <t t-out="since" t-options="{'widget': 'date', 'format': 'EEEE, MMMM d'}"/>. Is yours something else, or has it got worse? Then tell us.</p>
+                        <label for="text">What is wrong?</label>
+                        <textarea id="text" name="text" rows="3" maxlength="2000" required="required" placeholder="For example: water drips from the left hose" t-out="text"/>
+                        <p t-if="said == 'empty'" class="missing" role="alert">Please write in a few words what is wrong.</p>
+                        <label for="photo" class="photo"><span>Add a photo</span><input id="photo" name="photo" type="file" accept="image/*"/></label>
+                        <label for="who">Your name <small>so that we can ask you</small></label>
+                        <input id="who" name="who" type="text" maxlength="60" autocomplete="name" t-att-value="who"/>
+                        <label class="urgent"><input type="checkbox" name="urgent" value="1" t-att-checked="urgent or None"/><span><b>This can't wait</b><small>Somebody could get hurt, or it gets worse by the hour</small></span></label>
+                        <button type="submit">Send</button>
+                    </form>
+                    <p class="login"><a t-attf-href="/fix/{{thing.id}}">I work here and have a login</a></p>
+                </main>
+            </body>
+        </html>
+    </template>
+</odoo>

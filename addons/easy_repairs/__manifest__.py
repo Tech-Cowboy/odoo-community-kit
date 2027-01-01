@@ -1,6 +1,6 @@
 {
     "name": "Easy Repairs",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "summary": "Scan the label on a machine, take a photo, write one line: whoever repairs it sees it at once",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",
@@ -14,6 +14,7 @@
         "views/equipment.xml",
         "views/settings.xml",
         "views/menu.xml",
+        "views/guest.xml",
     ],
     "assets": {"web.assets_backend": ["easy_repairs/static/src/*"]},
     "application": True,

@@ -68,7 +68,8 @@ class MaintenanceEquipment(models.Model):
     def _label_address(self):
         """The address in the code: the one people reach this system at, from the settings."""
         self.ensure_one()
-        return f"{self.get_base_url()}/fix/{self.id}"
+        key = self._guests_may() and self.sudo().label_key
+        return f"{self.get_base_url()}/fix/{self.id}" + (f"/{key}" if key else "")
 
     def _label_code(self):
         """The code as a picture inside the page, so that printing doesn't have to fetch anything.
