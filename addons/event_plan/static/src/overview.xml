@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="event_plan.Overview">
+        <div class="o_plan o_plan_all">
+            <header class="o_plan_top">
+                <div class="o_plan_wide">
+                    <div class="o_plan_title"><h1>Event plans</h1><p t-if="this.state.data.events.length" t-out="this.says"/></div>
+                    <div class="o_plan_actions"><button type="button" class="o_plan_button" t-on-click="() => this.openEvents()">All events</button></div>
+                </div>
+            </header>
+            <div t-if="!this.state.data.events.length" class="o_plan_wide o_plan_empty">
+                <span>No event is coming up. Make one in Odoo's Events app, then press "Make a plan" on it.</span>
+                <button type="button" class="o_plan_button o_main" t-on-click="() => this.openEvents()">Go to the events</button>
+            </div>
+            <t t-else="">
+                <div class="o_plan_wide o_plan_events">
+                    <button t-foreach="this.events" t-as="card" t-key="card.id" type="button" class="o_plan_event" t-att-data-color="card.color" t-att-data-event="card.id"
+                        t-att-class="{ o_off: card.cancelled }" t-on-click="() => this.openPlan(card.id)">
+                        <span class="o_plan_event_top"><span t-out="card.date"/><b t-out="this.days(card)"/></span>
+                        <strong t-out="card.name"/>
+                        <span class="o_plan_bar" t-if="card.plan"><i t-att-style="this.width(card)"/></span>
+                        <span t-if="card.plan" class="o_plan_event_count"><b><t t-out="card.done"/> of <t t-out="card.all"/> done</b></span>
+                        <span class="o_plan_stands" t-att-class="{ o_warn: card.late, o_none: !card.plan }" t-out="this.stands(card)"/>
+                        <span t-if="card.partners or card.budget" class="o_plan_quiet"><t t-out="card.partners"/><t t-if="card.partners and card.budget"> · </t><t t-out="card.budget"/></span>
+                    </button>
+                </div>
+                <p class="o_plan_wide" t-if="this.state.data.events.length > this.events.length or this.state.data.more">
+                    <button t-if="!this.state.all" type="button" class="o_plan_button" t-on-click="() => this.state.all = true">Show all <t t-out="this.state.data.events.length"/></button>
+                    <span t-if="this.state.all and this.state.data.more" class="o_plan_quiet"><t t-out="this.state.data.more"/> more are further away.</span>
+                </p>
+                <div class="o_plan_wide o_plan_body">
+                    <div class="o_plan_bar_above">
+                        <h2>Due in the next two weeks</h2>
+                        <select t-if="this.state.data.people.length" aria-label="Who" t-model="this.person"><option value="">Everybody</option><option t-foreach="this.state.data.people" t-as="person" t-key="person" t-att-value="person" t-out="person"/></select>
+                    </div>
+                    <div t-if="!this.groups.length" class="o_plan_empty"><i class="oi" data-icon="check_circle"/>Nothing is due. Enjoy it.</div>
+                    <section t-foreach="this.groups" t-as="group" t-key="group.group" t-att-data-group="group.group">
+                        <h3><t t-out="group.name"/> <span t-out="group.lines.length"/></h3>
+                        <ul>
+                            <li t-foreach="group.lines" t-as="line" t-key="line.kind + line.id" class="o_plan_task" t-att-class="{ o_late: line.late }">
+                                <button t-if="line.kind === 'task'" type="button" class="o_plan_tick" role="checkbox" aria-checked="false" t-att-aria-label="line.name" t-att-disabled="this.state.busy" t-on-click="() => this.tick(line)"><i class="oi" data-icon=""/></button>
+                                <span t-else="" class="o_plan_tick o_plan_phone"><i class="oi" data-icon="phone"/></span>
+                                <button type="button" class="o_plan_task_text" t-on-click="() => this.openPlan(line.event_id)"><strong t-out="line.name"/><span t-out="line.when"/></button>
+                                <span class="o_plan_event_name" t-att-data-color="line.color" t-out="line.event"/>
+                                <span class="o_plan_who" t-out="line.people.join(', ')"/>
+                                <span class="o_plan_when"><b t-if="line.late" t-out="line.date"/></span>
+                            </li>
+                        </ul>
+                    </section>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

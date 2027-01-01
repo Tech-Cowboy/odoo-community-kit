@@ -1,0 +1,21 @@
+{
+    "name": "Event Plans",
+    "version": "20.0.1.0.0",
+    "summary": "Pick the kind of event and the list fills itself, with partners, budget and a page by the minute for the day itself",
+    "author": "Kavalo",
+    "website": "https://www.kavalo.ai",
+    "license": "LGPL-3",
+    "category": "Marketing/Events",
+    "depends": ["event", "project"],
+    "data": [
+        "security/ir.access.csv",
+        "views/checklist.xml",
+        "views/people_and_money.xml",
+        "views/event.xml",
+        "views/task.xml",
+        "views/menu.xml",
+        "views/day.xml",
+    ],
+    "assets": {"web.assets_backend": ["event_plan/static/src/*"]},
+    "post_init_hook": "post_init_hook",
+}

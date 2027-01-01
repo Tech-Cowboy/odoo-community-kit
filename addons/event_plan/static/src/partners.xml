@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="event_plan.Partners">
+        <div class="o_plan_bar_above">
+            <h2>Partners</h2>
+            <button type="button" class="o_plan_button o_plan_add" t-on-click="() => this.open()"><i class="oi" data-icon="add"/>Add a partner</button>
+        </div>
+        <div t-if="!this.props.partners.length" class="o_plan_empty">Nobody yet. Who sponsors, delivers, plays or helps?</div>
+        <div t-else="" class="o_plan_columns">
+            <section t-foreach="this.columns" t-as="column" t-key="column.key" t-att-data-state="column.key">
+                <h3><i class="o_plan_state"/><t t-out="column.name"/> <span t-out="column.partners.length"/></h3>
+                <article t-foreach="column.partners" t-as="partner" t-key="partner.id" class="o_plan_partner" t-att-data-partner="partner.id">
+                    <div class="o_plan_partner_top">
+                        <button type="button" class="o_plan_name" t-on-click="() => this.open(partner)"><strong t-out="partner.name"/><span t-out="partner.brings or partner.role_name"/></button>
+                        <Dropdown position="'bottom-end'">
+                            <button type="button" class="o_plan_icon" t-attf-aria-label="More about {{ partner.name }}"><i class="oi" data-icon="more_vert"/></button>
+                            <t t-set-slot="content">
+                                <DropdownItem t-foreach="this.others(partner)" t-as="other" t-key="other.key" onSelected="() => this.write(partner, { state: other.key })"><t t-out="other.name"/></DropdownItem>
+                                <DropdownItem onSelected="() => this.open(partner)">Change it</DropdownItem>
+                                <DropdownItem onSelected="() => this.remove(partner)">Delete</DropdownItem>
+                            </t>
+                        </Dropdown>
+                    </div>
+                    <p t-if="partner.person or partner.phone" class="o_plan_call"><i class="oi" data-icon="phone"/><t t-out="partner.person"/> <a t-if="partner.phone" t-attf-href="tel:{{ partner.phone }}" t-out="partner.phone"/></p>
+                    <p t-if="partner.follow_up and column.steps.length" class="o_plan_follow" t-att-class="{ o_warn: partner.due }"><i class="oi" data-icon="schedule"/>Get back on <t t-out="partner.follow_up"/></p>
+                    <div t-if="column.steps.length" class="o_plan_steps">
+                        <button t-foreach="column.steps" t-as="step" t-key="step[0]" type="button" class="o_plan_button" t-att-data-step="step[0]" t-att-disabled="this.state.busy"
+                            t-on-click="() => this.write(partner, { state: step[0] })" t-out="step[1]"/>
+                    </div>
+                </article>
+                <p t-if="!column.partners.length" class="o_plan_quiet">Nobody</p>
+            </section>
+        </div>
+    </t>
+</templates>

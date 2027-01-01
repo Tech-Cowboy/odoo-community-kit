@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="event_plan.TaskRow">
+        <li class="o_plan_task" t-att-class="{ o_done: task.done, o_late: task.late }" t-att-data-task="task.id">
+            <button type="button" class="o_plan_tick" role="checkbox" t-att-aria-checked="task.done ? 'true' : 'false'" t-att-aria-label="task.name"
+                t-att-disabled="this.props.busy" t-on-click="() => this.tick(task)"><i class="oi" t-att-data-icon="task.done ? (task.called_off ? 'close' : 'check') : ''"/></button>
+            <button type="button" class="o_plan_task_text" t-on-click="() => this.edit(task)">
+                <strong t-out="task.name"/>
+                <span t-if="task.hint" t-out="task.hint"/>
+            </button>
+            <span class="o_plan_area" t-att-data-color="task.area.color" t-if="task.area" t-out="task.area.name"/>
+            <span t-else="" class="o_plan_area_none"/>
+            <span class="o_plan_who"><t t-if="task.people.length"><i t-out="this.initials(task.people[0].name)"/><t t-out="task.people[0].name.split(' ')[0]"/><t t-if="task.people.length > 1"> +<t t-out="task.people.length - 1"/></t></t></span>
+            <span class="o_plan_when"><b t-out="task.when"/><t t-out="task.date"/></span>
+        </li>
+    </t>
+
+    <t t-name="event_plan.Tasks">
+        <div class="o_plan_two">
+            <div class="o_plan_list">
+                <div class="o_plan_bar_above">
+                    <h2>To do</h2>
+                    <button type="button" class="o_plan_button o_plan_add" t-on-click="() => this.add()"><i class="oi" data-icon="add"/>Add a task</button>
+                </div>
+                <div t-if="!this.props.data.tasks.length" class="o_plan_empty">Nothing on the list yet. Add the first task.</div>
+                <div t-elif="!this.groups.length and !this.done.length" class="o_plan_empty">Nothing here fits. Take the filter off again.</div>
+                <div t-elif="!this.groups.length" class="o_plan_empty"><i class="oi" data-icon="check_circle"/>Everything is done.</div>
+                <section t-foreach="this.groups" t-as="group" t-key="group.key" t-att-data-group="group.key">
+                    <h3><t t-out="group.name"/> <span t-out="group.tasks.length"/></h3>
+                    <ul><t t-foreach="group.tasks" t-as="task" t-key="task.id" t-call="event_plan.TaskRow"/></ul>
+                </section>
+                <section t-if="this.done.length" data-group="done">
+                    <h3><button type="button" t-att-aria-expanded="this.state.showDone ? 'true' : 'false'" t-on-click="() => this.state.showDone = !this.state.showDone">
+                        <i class="oi" t-att-data-icon="this.state.showDone ? 'expand_more' : 'chevron_right'"/>Done <span t-out="this.done.length"/></button></h3>
+                    <ul t-if="this.state.showDone"><t t-foreach="this.done" t-as="task" t-key="task.id" t-call="event_plan.TaskRow"/></ul>
+                </section>
+            </div>
+            <aside class="o_plan_side" t-if="this.people.length or this.areas.length">
+                <h4>Who</h4>
+                <button type="button" t-att-class="{ o_on: this.state.person === null }" t-on-click="() => this.state.person = null">Everybody</button>
+                <button t-foreach="this.people" t-as="person" t-key="person.id" type="button" t-att-class="{ o_on: this.state.person === person.id }" t-att-data-person="person.name"
+                    t-on-click="() => this.state.person = this.state.person === person.id ? null : person.id"><t t-out="person.name"/> <span t-out="person.count"/></button>
+                <h4>Area</h4>
+                <button type="button" t-att-class="{ o_on: this.state.area === null }" t-on-click="() => this.state.area = null">All areas</button>
+                <button t-foreach="this.areas" t-as="area" t-key="area.id" type="button" t-att-class="{ o_on: this.state.area === area.id }" t-att-data-area="area.name"
+                    t-on-click="() => this.state.area = this.state.area === area.id ? null : area.id"><i class="o_plan_dot" t-att-data-color="area.color"/><t t-out="area.name"/> <span t-out="area.count"/></button>
+            </aside>
+        </div>
+    </t>
+</templates>

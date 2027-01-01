@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The pages without Odoo around them: one small style sheet, one small script, nothing from anywhere else. They open fast, also with one bar of signal. -->
+    <template id="day_frame" name="Day of an event: frame">
+        <html t-att-lang="lang">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+                <meta name="robots" content="noindex, nofollow"/>
+                <meta name="theme-color" content="#155e6b"/>
+                <title t-out="title"/>
+                <link rel="icon" href="data:,"/>
+                <link rel="stylesheet" t-attf-href="/event_plan/static/day/day.css?v={{ version }}"/>
+            </head>
+            <body t-out="0"/>
+        </html>
+    </template>
+
+    <template id="day_page" name="Day of an event">
+        <t t-call="event_plan.day_frame" title="day['name']">
+            <main id="page" t-att-data-key="key">
+                <header>
+                    <h1 id="name" t-out="day['name']"/>
+                    <p id="when"/>
+                </header>
+                <p id="whose" hidden="hidden">Tap your name to see only what is yours.</p>
+                <nav id="people" hidden="hidden" aria-label="Show only what one person does"/>
+                <p id="zone" hidden="hidden">These are the times at the event. This phone is set to another time zone.</p>
+                <p id="news" hidden="hidden" role="status"/>
+                <section id="now" aria-live="polite"/>
+                <section id="next"/>
+                <section id="then"/>
+                <footer><p id="fresh"/></footer>
+            </main>
+            <noscript><p class="plain">This page needs JavaScript to show what is on right now.</p></noscript>
+            <!-- The words of the script stand here, where Odoo translates them. -->
+            <div id="words" hidden="hidden">
+                <i data-word="now">Now</i><i data-word="also">Also on now</i><i data-word="next">Next</i><i data-word="then">Then</i><i data-word="until">until</i>
+                <i data-word="everything">Everything</i><i data-word="over">Earlier</i><i data-word="in_minutes">in {n} min</i><i data-word="in_hours">in {h} h {m} min</i>
+                <i data-word="left">{n} min left</i><i data-word="days">in {n} days</i><i data-word="tomorrow">tomorrow</i>
+                <i data-word="changed">The times changed. What moved is marked.</i><i data-word="fresh">Up to date. Last look at {t}.</i>
+                <i data-word="offline">No connection. This is how it was at {t}.</i><i data-word="gone">This page is closed. Ask for the new link.</i>
+                <i data-word="done">That was it for today. Thank you!</i><i data-word="empty">Nothing is planned here yet. Look again later.</i>
+                <i data-word="not_mine">Nothing here for {who}.</i><i data-word="cancelled">This event is cancelled.</i><i data-word="starts">It starts</i>
+            </div>
+            <script type="application/json" id="day" t-out="json.dumps(day)"/>
+            <script t-attf-src="/event_plan/static/day/day.js?v={{ version }}"/>
+        </t>
+    </template>
+
+    <template id="day_gone" name="Day of an event: closed">
+        <t t-call="event_plan.day_frame" title.translate="This page is closed">
+            <main id="page">
+                <section class="gone">
+                    <h1>This page is closed</h1>
+                    <p>The event is over, or there is a new link. Ask the person who sent you this one.</p>
+                </section>
+            </main>
+        </t>
+    </template>
+
+    <template id="day_code" name="Day of an event: sheet with the QR code">
+        <t t-call="event_plan.day_frame" title="day['name']">
+            <main class="sheet">
+                <p class="small" t-out="day['day']"/>
+                <h1 t-out="day['name']"/>
+                <img t-att-src="picture" alt="QR code"/>
+                <h2>What is on, and what comes next</h2>
+                <p>Hold your phone's camera over the square. No app, no login.</p>
+                <p class="address" t-out="url"/>
+                <p class="before"><t t-if="known == 'here'">This address only opens on this computer. Phones need an address of your Odoo that they can reach.</t><t t-else="">Try it with your own phone before you print it.</t></p>
+                <button type="button" id="print">Print this page</button>
+            </main>
+            <script t-attf-src="/event_plan/static/day/day.js?v={{ version }}"/>
+        </t>
+    </template>
+</odoo>

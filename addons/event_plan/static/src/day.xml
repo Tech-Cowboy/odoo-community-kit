@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="event_plan.Day">
+        <div class="o_plan_two o_plan_day">
+            <div class="o_plan_list">
+                <div class="o_plan_bar_above">
+                    <h2>The day, by the minute</h2>
+                    <button type="button" class="o_plan_button o_plan_add" t-on-click="() => this.add()"><i class="oi" data-icon="add"/>Add a line</button>
+                </div>
+                <div t-if="this.nextLine" class="o_plan_late">
+                    <p><b>Running late?</b> <span>"<t t-out="this.nextLine.name"/>" and everything after it:</span></p>
+                    <button t-foreach="[5, 15, 30]" t-as="minutes" t-key="minutes" type="button" class="o_plan_button" t-att-data-later="minutes" t-on-click="() => this.shift(this.nextLine, minutes)">+ <t t-out="minutes"/> min</button>
+                </div>
+                <div t-if="!this.props.day.lines.length" class="o_plan_empty">
+                    <span>What happens when, who does it, where? The event starts at <t t-out="this.props.day.starts"/>.</span>
+                    <button type="button" class="o_plan_button o_main o_plan_fill" t-on-click="() => this.fill()">Start from an example or from last time</button>
+                </div>
+                <section t-foreach="this.groups" t-as="group" t-key="group.day">
+                    <h3 t-if="this.groups.length > 1" t-out="group.name"/>
+                    <ol class="o_plan_line">
+                        <li t-foreach="group.lines" t-as="line" t-key="line.id" t-att-class="{ o_now: line.state === 'on', o_past: line.state === 'over', o_team: line.team_only }" t-att-data-moment="line.id">
+                            <time t-out="line.time"/>
+                            <i class="o_plan_node"/>
+                            <button type="button" class="o_plan_moment" t-on-click="() => this.edit(line)">
+                                <strong><t t-out="line.name"/><span t-if="line.state === 'on'" class="o_plan_on">Now</span></strong>
+                                <span t-if="line.who.length or line.place or line.minutes" class="o_plan_facts">
+                                    <span t-if="line.minutes"><t t-out="this.lasts(line)"/></span>
+                                    <span t-if="line.who.length"><i class="oi" data-icon="person"/><t t-out="line.who.join(', ')"/></span>
+                                    <span t-if="line.place"><i class="oi" data-icon="location_on"/><t t-out="line.place"/></span>
+                                </span>
+                                <span t-if="line.note" class="o_plan_note" t-out="line.note"/>
+                                <span t-if="line.team_only" class="o_plan_only"><i class="oi" data-icon="visibility_off"/>Only for the team</span>
+                            </button>
+                            <!-- Not on what is over: nobody wants to move that, and a thumb gets there by mistake. Its own time can still be changed with a click on it. -->
+                            <Dropdown t-if="line.state !== 'over'" position="'bottom-end'">
+                                <button type="button" class="o_plan_later" t-attf-aria-label="Everything from {{ line.name }} on, later"><i class="oi" data-icon="schedule"/><span>Later</span></button>
+                                <t t-set-slot="content">
+                                    <div class="o_plan_menu_title">Everything from here on</div>
+                                    <DropdownItem t-foreach="this.later" t-as="minutes" t-key="minutes" attrs="{ 'data-minutes': minutes }" onSelected="() => this.shift(line, minutes)"><t t-out="this.minutes(minutes)"/></DropdownItem>
+                                </t>
+                            </Dropdown>
+                            <span t-else="" class="o_plan_later o_gone" aria-hidden="true"><i class="oi" data-icon="schedule"/><span>Later</span></span>
+                        </li>
+                    </ol>
+                </section>
+            </div>
+            <aside class="o_plan_share">
+                <t t-if="!this.props.day.link">
+                    <i class="oi o_plan_share_icon" data-icon="smartphone"/>
+                    <h4>For crew and partners</h4>
+                    <p>A page for the phone, without a login: what is on now, what comes next. It shows only the lines that are not "only for the team", and no phone numbers.</p>
+                    <button type="button" class="o_plan_button o_main o_plan_link" t-on-click="() => this.makeLink()">Make the link</button>
+                </t>
+                <t t-else="">
+                    <h4>For crew and partners</h4>
+                    <img t-att-src="this.props.day.link.picture" alt="QR code of the page"/>
+                    <p t-if="this.props.day.link.open">Opens without a login until <b t-out="this.props.day.link.until"/>. <t t-out="this.props.day.public"/> of <t t-out="this.props.day.lines.length"/> lines are on it.</p>
+                    <p t-else="" class="o_warn">This link stopped on <t t-out="this.props.day.link.until"/>, some days after the event.</p>
+                    <p t-if="this.props.day.link.address === 'here'" class="o_plan_address"><b>For now, the link only opens on this computer.</b> Phones need an address of your Odoo that they can reach.</p>
+                    <p t-if="this.props.day.link.address === 'guessed'" class="o_plan_address">The link leads to <b t-out="this.props.day.link.site"/>, where you have Odoo open. Try it on a phone before you print the code.</p>
+                    <button type="button" class="o_plan_button o_main o_plan_copy" t-on-click="() => this.copy()"><i class="oi" t-att-data-icon="this.state.copied ? 'check' : 'content_copy'"/><t t-if="this.state.copied">Copied</t><t t-else="">Copy the link</t></button>
+                    <a class="o_plan_button o_plan_open" target="_blank" rel="noopener" t-att-href="this.props.day.link.url"><i class="oi" data-icon="open_in_new"/>Open the page</a>
+                    <a class="o_plan_button" target="_blank" t-att-href="this.props.day.link.print"><i class="oi" data-icon="print"/>Print the QR code</a>
+                    <div class="o_plan_small_buttons">
+                        <button type="button" class="o_plan_new_link" t-on-click="() => this.onNewLink()">New link</button>
+                        <button type="button" t-on-click="() => this.onStop()">Switch it off</button>
+                    </div>
+                </t>
+            </aside>
+        </div>
+    </t>
+</templates>

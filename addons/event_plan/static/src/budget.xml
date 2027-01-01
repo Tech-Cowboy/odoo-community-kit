@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="event_plan.Budget">
+        <div class="o_plan_sum" t-if="this.props.budget.says">
+            <p class="o_plan_says_it"><t t-out="this.props.budget.says"/> <span t-att-class="this.props.budget.over ? 'o_over' : 'o_fine'" t-out="this.props.budget.compare"/></p>
+            <p class="o_plan_quiet">
+                <span t-if="this.props.budget.to_pay">Still to pay: <b t-out="this.props.budget.to_pay"/></span>
+                <span t-else="">Everything is paid</span>
+                <span t-if="this.props.budget.to_come"> · Still to come in: <b t-out="this.props.budget.to_come"/></span>
+            </p>
+        </div>
+        <div class="o_plan_moneys">
+        <section t-foreach="this.sides" t-as="side" t-key="side.kind" class="o_plan_money" t-att-data-side="side.kind">
+            <div class="o_plan_bar_above">
+                <h2 t-out="side.words.name"/>
+                <button type="button" class="o_plan_button o_plan_add" t-on-click="() => this.open(side.kind)"><i class="oi" data-icon="add"/><t t-out="side.words.add"/></button>
+            </div>
+            <p t-if="!side.lines.length" class="o_plan_quiet" t-out="side.words.empty"/>
+            <table t-else="">
+                <thead><tr><th>What</th><th>Planned</th><th>Real</th><th t-out="side.words.paid"/></tr></thead>
+                <tbody>
+                    <tr t-foreach="side.lines" t-as="line" t-key="line.id" t-att-data-cost="line.id">
+                        <td><button type="button" class="o_plan_name" t-on-click="() => this.open(side.kind, line)"><strong t-out="line.name"/><span t-if="line.partner" t-out="line.partner"/></button></td>
+                        <td t-out="line.planned_says"/>
+                        <td><input type="text" inputmode="decimal" t-att-class="{ o_over: line.over }" t-attf-aria-label="Real amount for {{ line.name }}" t-att-value="line.real_says" placeholder="open"
+                            t-on-focus="(ev) => ev.target.select()" t-on-change="(ev) => this.onReal(line, ev.target)"/></td>
+                        <td><button type="button" class="o_plan_tick" role="checkbox" t-att-aria-checked="line.paid ? 'true' : 'false'" t-attf-aria-label="{{ side.words.paid }}: {{ line.name }}"
+                            t-on-click="() => this.pay(line)"><i class="oi" t-att-data-icon="line.paid ? 'check' : ''"/></button></td>
+                    </tr>
+                </tbody>
+                <tfoot><tr><td>Together</td><td t-out="side.planned"/><td t-out="side.counts"/><td/></tr></tfoot>
+            </table>
+        </section>
+        </div>
+    </t>
+</templates>

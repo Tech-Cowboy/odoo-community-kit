@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="event_plan.Start">
+        <div class="o_plan_wide o_plan_start">
+            <div class="o_plan_from">
+                <p t-if="this.props.inArchive" class="o_plan_notice"><span>The plan of this event is in the archive.</span>
+                    <button type="button" class="o_plan_button" t-on-click="() => this.bringBack()">Bring it back</button></p>
+                <t t-if="this.state.earlier.length">
+                    <h2>Like last time</h2>
+                    <button t-foreach="this.state.earlier" t-as="choice" t-key="choice.id" type="button" class="o_plan_choice" t-att-class="{ o_on: this.isChosen(choice) }"
+                        t-att-data-choice="choice.name" t-on-click="() => this.onChoose(choice)">
+                        <strong t-out="choice.name"/><span><t t-out="choice.about"/> · <t t-out="choice.says"/></span>
+                    </button>
+                </t>
+                <h2>From a checklist</h2>
+                <button t-foreach="this.state.lists" t-as="choice" t-key="choice.id" type="button" class="o_plan_choice" t-att-class="{ o_on: this.isChosen(choice) }"
+                    t-att-data-choice="choice.name" t-on-click="() => this.onChoose(choice)">
+                    <strong t-out="choice.name"/><span><t t-out="choice.about"/></span><b t-out="choice.says"/>
+                </button>
+                <button type="button" class="o_plan_quiet_button" t-on-click="() => this.make()">Start with an empty list</button>
+            </div>
+            <div class="o_plan_preview" t-ref="this.preview" t-if="this.state.preview and this.state.chosen">
+                <div class="o_plan_preview_top">
+                    <div>
+                        <h2 t-out="this.state.chosen.name"/>
+                        <p t-if="this.state.preview.tasks.length"><t t-out="this.state.preview.tasks.length"/> tasks, each with its day before or after the event. The first: <b class="text-nowrap" t-out="this.state.preview.tasks[0].date"/></p>
+                        <p t-if="this.state.preview.squeezed" class="o_plan_squeezed"><i class="oi" data-icon="schedule"/>There is less time than this list likes. The early tasks move closer together, the last days stay as they are.</p>
+                        <p t-foreach="this.state.preview.brings" t-as="line" t-key="line_index" class="o_plan_brings"><i class="oi" data-icon="check"/><t t-out="line"/></p>
+                    </div>
+                    <button type="button" class="o_plan_button o_main o_plan_make" t-on-click="() => this.make(this.state.chosen)">Make the plan</button>
+                </div>
+                <ol>
+                    <li t-foreach="this.state.preview.tasks" t-as="task" t-key="task_index">
+                        <span class="o_plan_when"><b t-out="task.date"/><t t-out="task.when"/></span>
+                        <strong t-out="task.name"/>
+                        <span t-foreach="task.area" t-as="area" t-key="area.name" class="o_plan_area" t-att-data-color="area.color" t-out="area.name"/>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </t>
+</templates>

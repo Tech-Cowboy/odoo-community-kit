@@ -1,0 +1,18 @@
+id,name,model_id,group_id/id,operation,domain
+checklist_planner,Whoever runs events keeps the checklists,event.plan.checklist,event.group_event_user,crud,
+checklist_company,Checklists of other companies stay there,event.plan.checklist,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+checklist_line_planner,Whoever runs events keeps the tasks on the checklists,event.plan.checklist.line,event.group_event_user,crud,
+checklist_line_company,Tasks on checklists of other companies stay there,event.plan.checklist.line,,crud,"['|', ('checklist_id.company_id', '=', False), ('checklist_id.company_id', 'in', company_ids)]"
+checklist_moment_planner,Whoever runs events keeps the example days on the checklists,event.plan.checklist.moment,event.group_event_user,crud,
+checklist_moment_company,Example days on checklists of other companies stay there,event.plan.checklist.moment,,crud,"['|', ('checklist_id.company_id', '=', False), ('checklist_id.company_id', 'in', company_ids)]"
+partner_planner,Whoever runs events works with the partners,event.plan.partner,event.group_event_user,crud,
+partner_company,Partners of events of other companies stay there,event.plan.partner,,crud,"['|', ('event_id.company_id', '=', False), ('event_id.company_id', 'in', company_ids)]"
+cost_planner,Whoever runs events works with the budget,event.plan.cost,event.group_event_user,crud,
+cost_company,Budgets of events of other companies stay there,event.plan.cost,,crud,"['|', ('event_id.company_id', '=', False), ('event_id.company_id', 'in', company_ids)]"
+moment_planner,Whoever runs events plans the day,event.plan.moment,event.group_event_user,crud,
+moment_company,Days of events of other companies stay there,event.plan.moment,,crud,"['|', ('event_id.company_id', '=', False), ('event_id.company_id', 'in', company_ids)]"
+link_planner,Whoever runs events reads the link for crew and partners,event.plan.link,event.group_event_user,r,
+link_company,Links to events of other companies stay there,event.plan.link,,crud,"['|', ('event_id.company_id', '=', False), ('event_id.company_id', 'in', company_ids)]"
+project_planner,Whoever runs events reads the projects of events,project.project,event.group_event_user,r,"[('event_id', '!=', False)]"
+task_planner,Whoever runs events works with the tasks of events,project.task,event.group_event_user,crud,"[('project_id.event_id', '!=', False)]"
+tag_planner,Whoever runs events can name a new area,project.tags,event.group_event_user,cr,

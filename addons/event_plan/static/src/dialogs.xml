@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="event_plan.TaskDialog">
+        <Dialog title="this.props.task ? 'Task' : 'Add a task'" size="'md'" contentClass="'o_plan_dialog'">
+            <form class="o_plan_form" t-on-submit.prevent="() => this.onSave()">
+                <label for="plan_name">What to do</label>
+                <input id="plan_name" type="text" maxlength="200" t-att-autofocus="!this.props.task" t-model="this.form.name" placeholder="Book the band"/>
+                <label for="plan_days">When</label>
+                <div class="o_plan_together">
+                    <input t-if="this.form.side() !== 'none'" id="plan_days" type="number" inputmode="numeric" min="0" max="1000" t-model="this.form.days"/>
+                    <select aria-label="Before or after" t-model="this.form.side"><option value="before">days before the event</option><option value="after">days after the event</option><option value="none">No date yet</option></select>
+                    <span t-if="this.date" class="o_plan_date" t-out="this.date"/>
+                </div>
+                <div class="o_plan_half">
+                    <div><label for="plan_user">Who</label>
+                        <select id="plan_user" t-model="this.form.user"><option value="">Nobody yet</option><option t-foreach="this.props.people" t-as="person" t-key="person.id" t-att-value="'' + person.id" t-out="person.name"/></select>
+                        <span t-if="this.others" class="o_plan_quiet" t-out="this.others"/></div>
+                    <div><label for="plan_area">Area</label>
+                        <span t-if="this.fixed.area" class="o_plan_fixed" t-out="[this.props.task.area.name, ...this.props.task.more_tags].join(', ')"/>
+                        <select t-else="" id="plan_area" t-model="this.form.area"><option value="">None</option><option t-foreach="this.props.areas" t-as="area" t-key="area.id" t-att-value="'' + area.id" t-out="area.name"/><option value="new">A new one…</option></select></div>
+                </div>
+                <input t-if="this.form.area() === 'new'" type="text" maxlength="40" aria-label="Name of the new area" placeholder="Name of the new area" t-model="this.form.newArea"/>
+                <label for="plan_hint">A line that helps</label>
+                <span t-if="this.fixed.hint" class="o_plan_fixed" t-out="this.props.task.hint"/>
+                <textarea t-else="" id="plan_hint" rows="2" t-model="this.form.hint"/>
+                <p t-if="this.fixed.hint or this.fixed.area" class="o_plan_quiet">
+                    <t t-if="!this.fixed.area">This note is longer than what fits here, or has formatting.</t><t t-elif="!this.fixed.hint">This task has several tags.</t><t t-else="">The note and the tags are more than what fits here.</t>
+                    <button type="button" class="o_plan_open_task" t-on-click="() => this.props.open()">Change it in the task itself</button>
+                </p>
+                <button type="submit" class="d-none" aria-hidden="true" tabindex="-1"/>
+            </form>
+            <t t-set-slot="footer">
+                <button type="button" class="o_plan_button o_main o_plan_save" t-att-disabled="this.state.busy" t-on-click="() => this.onSave()">Save</button>
+                <button type="button" class="o_plan_button" t-on-click="() => this.props.close()">Cancel</button>
+                <button t-if="this.props.remove" type="button" class="o_plan_button o_plan_remove" t-att-disabled="this.state.busy" t-on-click="() => this.onRemove()">Delete</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="event_plan.MoveDialog">
+        <Dialog title="'Move the event'" size="'md'" contentClass="'o_plan_dialog'">
+            <div class="o_plan_form">
+                <div class="o_plan_half">
+                    <div><label for="plan_day">New day</label><input id="plan_day" type="date" t-att-value="this.state.day" t-on-change="(ev) => this.onChange('day', ev.target.value)"/></div>
+                    <div><label for="plan_clock">Starts at</label><input id="plan_clock" type="time" t-att-value="this.state.clock" t-on-change="(ev) => this.onChange('clock', ev.target.value)"/></div>
+                </div>
+                <ul t-if="this.isNew and this.state.says.length" class="o_plan_says"><li t-foreach="this.state.says" t-as="line" t-key="line_index" t-out="line"/></ul>
+                <p t-elif="this.isNew" class="o_plan_quiet">Nothing in the plan depends on this day yet.</p>
+                <p t-else="" class="o_plan_quiet">Choose the new day. Here you read what it means for the plan, before anything moves.</p>
+                <p t-if="this.props.event.zone" class="o_plan_quiet">The time is the one at the event (<t t-out="this.props.event.zone"/>).</p>
+            </div>
+            <t t-set-slot="footer">
+                <button type="button" class="o_plan_button o_main o_plan_save" t-att-disabled="this.state.busy or !this.isNew" t-on-click="() => this.onSave()">Move everything</button>
+                <button type="button" class="o_plan_button" t-on-click="() => this.props.close()">Leave it</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="event_plan.SaveAsChecklistDialog">
+        <Dialog title="'Save this plan as a checklist'" size="'md'" contentClass="'o_plan_dialog'">
+            <form class="o_plan_form" t-on-submit.prevent="() => this.onSave()">
+                <label for="plan_name">Name of the checklist</label>
+                <input id="plan_name" type="text" maxlength="100" t-model="this.form.name"/>
+                <p class="o_plan_quiet"><t t-out="this.props.count"/> tasks with their days before and after the event<t t-if="this.props.lines">, and the day with <t t-out="this.props.lines"/> lines</t>. Partners and budget stay with this event.</p>
+                <button type="submit" class="d-none" aria-hidden="true" tabindex="-1"/>
+            </form>
+            <t t-set-slot="footer">
+                <button type="button" class="o_plan_button o_main o_plan_save" t-att-disabled="this.state.busy or !this.form.name().trim()" t-on-click="() => this.onSave()">Save</button>
+                <button type="button" class="o_plan_button" t-on-click="() => this.props.close()">Cancel</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="event_plan.MomentDialog">
+        <Dialog title="this.props.moment ? 'Line of the day' : 'Add a line'" size="'md'" contentClass="'o_plan_dialog'">
+            <form class="o_plan_form" t-on-submit.prevent="() => this.onSave()">
+                <label for="plan_name">What happens</label>
+                <input id="plan_name" type="text" maxlength="200" t-att-autofocus="!this.props.moment" t-model="this.form.name" placeholder="Potting table for children"/>
+                <div class="o_plan_three">
+                    <div><label for="plan_clock">Starts at</label><input id="plan_clock" type="time" t-att-value="this.form.clock()" t-on-change="(ev) => this.form.clock.set(ev.target.value)" t-on-blur="() => this.settleDay()"/></div>
+                    <div><label for="plan_minutes">Minutes</label><input id="plan_minutes" type="number" inputmode="numeric" min="0" max="2880" t-model="this.form.minutes" placeholder="open"/></div>
+                    <div><label for="plan_day">Day</label><select id="plan_day" t-model="this.form.day"><option t-foreach="this.days" t-as="one" t-key="one.day" t-att-value="one.day" t-out="one.name"/></select></div>
+                </div>
+                <label for="plan_who">Who</label>
+                <input id="plan_who" type="text" t-model="this.form.who" placeholder="Dana, Owen"/>
+                <div t-if="this.names.length" class="o_plan_names"><button t-foreach="this.names" t-as="name" t-key="name" type="button" t-on-click="() => this.addName(name)">+ <t t-out="name"/></button></div>
+                <label for="plan_place">Where</label>
+                <input id="plan_place" type="text" t-model="this.form.place" placeholder="Greenhouse 1"/>
+                <label for="plan_note">Good to know</label>
+                <input id="plan_note" type="text" t-model="this.form.note" placeholder="Free, one pot each"/>
+                <label class="o_plan_switch"><input type="checkbox" t-model="this.form.team_only"/><span>Only for the team<small>Crew and partners don't see this line</small></span></label>
+                <button type="submit" class="d-none" aria-hidden="true" tabindex="-1"/>
+            </form>
+            <t t-set-slot="footer">
+                <button type="button" class="o_plan_button o_main o_plan_save" t-att-disabled="this.state.busy" t-on-click="() => this.onSave()">Save</button>
+                <button type="button" class="o_plan_button" t-on-click="() => this.props.close()">Cancel</button>
+                <button t-if="this.props.remove" type="button" class="o_plan_button o_plan_remove" t-att-disabled="this.state.busy" t-on-click="() => this.onRemove()">Delete</button>
+            </t>
+        </Dialog>
+    </t>
+
+    <t t-name="event_plan.FillDayDialog">
+        <Dialog title="'Start the day from'" size="'md'" footer="false" contentClass="'o_plan_dialog'">
+            <div class="o_plan_choices">
+                <t t-foreach="this.groups" t-as="group" t-key="group.name">
+                    <h2 t-out="group.name"/>
+                    <button t-foreach="group.choices" t-as="choice" t-key="choice.id" type="button" t-att-disabled="this.state.busy" t-att-data-choice="choice.name" t-on-click="() => this.choose(choice)">
+                        <strong t-out="choice.name"/><span t-out="choice.says"/>
+                    </button>
+                </t>
+            </div>
+        </Dialog>
+    </t>
+</templates>

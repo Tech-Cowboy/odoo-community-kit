@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="event_plan.Page">
+        <div class="o_plan" t-att-data-event="this.eventId">
+            <div t-if="!this.state.data" class="o_plan_empty">Open a plan from the page of its event, or from the list of all plans.
+                <button type="button" class="o_plan_button" t-on-click="() => this.openAll()">All plans</button>
+            </div>
+            <t t-else="">
+                <header class="o_plan_top">
+                    <div class="o_plan_wide">
+                        <div class="o_plan_tear" t-att-class="{ o_words: this.event.on }">
+                            <strong t-out="this.countdown.big"/>
+                            <span t-out="this.countdown.small"/>
+                        </div>
+                        <div class="o_plan_title">
+                            <h1 t-out="this.event.name"/>
+                            <p>
+                                <span t-out="this.event.when"/>
+                                <span t-if="this.event.place"> · <t t-out="this.event.place"/></span>
+                                <span t-if="this.event.zone"> · Times are those at the event (<t t-out="this.event.zone"/>)</span>
+                            </p>
+                        </div>
+                        <div class="o_plan_actions">
+                            <button t-if="!this.event.over and !this.event.cancelled" type="button" class="o_plan_button o_plan_move" t-on-click="() => this.onMove()"><i class="oi" data-icon="calendar_today"/>Move the event</button>
+                            <Dropdown position="'bottom-end'">
+                                <button type="button" class="o_plan_icon" aria-label="More"><i class="oi" data-icon="more_vert"/></button>
+                                <t t-set-slot="content">
+                                    <DropdownItem t-if="this.state.data.counts.all" class="'o_plan_save_as'" onSelected="() => this.onSaveAsChecklist()">Save this plan as a checklist</DropdownItem>
+                                    <DropdownItem t-if="this.state.data.plan" onSelected="() => this.openTasks()">Show the tasks in Odoo's board</DropdownItem>
+                                    <DropdownItem onSelected="() => this.openRecord('event.event', this.eventId)">Open the event</DropdownItem>
+                                    <DropdownItem onSelected="() => this.openAll()">All plans</DropdownItem>
+                                </t>
+                            </Dropdown>
+                        </div>
+                    </div>
+                </header>
+
+                <div t-if="this.event.cancelled" class="o_plan_wide o_plan_notice">
+                    <span><b>This event is cancelled.</b> The page for crew and partners says so too.</span>
+                    <button t-if="this.state.data.counts.all > this.state.data.counts.done" type="button" class="o_plan_button" t-on-click="() => this.onCallOff()">Call off what is open</button>
+                </div>
+
+                <PlanStart t-if="!this.state.data.plan" eventId="this.eventId" event="this.event" inArchive="this.state.data.in_archive" call="this.call"/>
+                <t t-else="">
+                    <nav class="o_plan_wide o_plan_cards" aria-label="Parts of the plan">
+                        <button t-foreach="this.cards" t-as="card" t-key="card.key" type="button" t-att-data-tab="card.key" t-att-class="{ o_on: this.state.tab === card.key }"
+                            t-att-aria-current="this.state.tab === card.key ? 'true' : 'false'" t-on-click="() => this.state.tab = card.key">
+                            <span class="o_plan_card_name" t-out="card.name"/>
+                            <strong t-out="card.big"/>
+                            <span class="o_plan_card_small" t-att-class="{ o_warn: card.warn }" t-out="card.small"/>
+                            <span t-if="card.bar !== undefined" class="o_plan_bar"><i t-att-style="'width:' + Math.round(card.bar * 100) + '%'"/></span>
+                            <span t-if="card.dots" class="o_plan_dots"><i t-foreach="card.dots.slice(0, 14)" t-as="dot" t-key="dot_index" t-att-data-state="dot"/></span>
+                        </button>
+                    </nav>
+                    <div class="o_plan_wide o_plan_body">
+                        <PlanTasks t-if="this.state.tab === 'tasks'" eventId="this.eventId" data="this.state.data" call="this.call" busy="this.state.busy"/>
+                        <PlanPartners t-if="this.state.tab === 'partners'" eventId="this.eventId" partners="this.state.data.partners" again="this.again"/>
+                        <PlanBudget t-if="this.state.tab === 'budget'" eventId="this.eventId" budget="this.state.data.budget" again="this.again" call="this.call"/>
+                        <PlanDay t-if="this.state.tab === 'day'" eventId="this.eventId" event="this.event" day="this.state.data.day" call="this.call" take="this.take"/>
+                    </div>
+                </t>
+            </t>
+        </div>
+    </t>
+</templates>

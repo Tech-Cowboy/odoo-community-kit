@@ -1,0 +1,101 @@
+/* The page for the day. It is read outdoors, at arm's length, by people who carry something: large letters, strong contrast, few things. */
+:root {
+    color-scheme: light dark;
+    --ink: #10262b;
+    --soft: #4b6066;
+    --ground: #f7f2e8;
+    --card: #fff;
+    --line: #d9d2c3;
+    --deep: #155e6b;
+    --on-deep: #fff;
+    --on-deep-soft: #cfe6ea;
+    --warm: #e7a45f;
+    --on-warm: #2b1a08;
+    --link: #0f4f5b;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --ink: #f1eee6;
+        --soft: #b3c1c4;
+        --ground: #0d1a1d;
+        --card: #16282d;
+        --line: #2f464c;
+        --deep: #1a7080;
+        --on-deep-soft: #dcf1f4;
+        --link: #9fd8e2;
+    }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 18px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 640px; margin: 0 auto; padding: 0 16px calc(32px + env(safe-area-inset-bottom)); }
+h1, h2, h3, p { margin: 0; }
+[hidden] { display: none !important; }
+
+header { margin: 0 -16px; padding: calc(18px + env(safe-area-inset-top)) 16px 16px; }
+header h1 { font-size: 28px; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+header p { margin-top: 4px; color: var(--soft); font-size: 17px; }
+
+#whose { margin: 0 0 2px; color: var(--soft); font-size: 16px; }
+/* "Only what's mine": a row to swipe. It stays at the top while the list goes by. */
+#people { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; margin: 0 -16px 14px; padding: 8px 16px; overflow-x: auto; background: var(--ground); scrollbar-width: none; }
+#people::-webkit-scrollbar { display: none; }
+#people button { flex: none; min-height: 46px; padding: 0 18px; border: 2px solid var(--line); border-radius: 23px; background: var(--card); color: var(--ink); font-family: inherit; font-size: 17px; font-weight: 600; }
+#people button[aria-pressed=true] { border-color: var(--ink); background: var(--ink); color: var(--ground); }
+#people button:focus-visible, summary:focus-visible { outline: 3px solid var(--warm); outline-offset: 2px; }
+
+#zone { margin-bottom: 14px; padding: 10px 14px; border: 2px solid var(--warm); border-radius: 14px; font-size: 16px; }
+#news { margin-bottom: 14px; padding: 12px 16px; border-radius: 14px; background: var(--warm); color: var(--on-warm); font-weight: 600; }
+.card { margin-bottom: 14px; padding: 18px 18px 20px; border-radius: 20px; background: var(--card); }
+.card .label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 16px; font-weight: 700; }
+.card h2 { font-size: 26px; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.now { background: var(--deep); color: var(--on-deep); }
+.now h2 { font-size: 34px; }
+.now .more, .now .left { color: var(--on-deep-soft); }
+.now.also { padding-block: 14px; }
+.now.also h2 { font-size: 24px; }
+.more { margin-top: 8px; color: var(--soft); font-size: 18px; }
+.more b { color: inherit; font-weight: 650; }
+.note { margin-top: 10px; font-size: 18px; font-weight: 600; }
+.bar { height: 8px; margin-top: 16px; border-radius: 4px; background: #ffffff3d; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 4px; background: var(--warm); }
+.pill { padding: 5px 12px; border-radius: 15px; background: var(--warm); color: var(--on-warm); font-size: 16px; font-weight: 700; white-space: nowrap; }
+.big { font-size: 40px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+
+#then h3 { margin: 22px 0 6px; font-size: 17px; }
+ol { margin: 0; padding: 0; list-style: none; }
+li { display: grid; grid-template-columns: 5.4em 1fr; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line); }
+li time b { font-weight: inherit; }
+li time { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+li strong { display: block; font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; }
+li .more { margin-top: 2px; font-size: 16px; }
+li .note { margin-top: 4px; font-size: 16px; font-weight: 500; }
+s { display: block; color: var(--soft); font-size: 15px; font-weight: 500; }
+.moved time { justify-self: start; }
+.label .moved s { display: inline; margin-right: 8px; font-size: inherit; }
+.moved time b, .label .moved b { padding: 1px 6px; border-radius: 6px; background: var(--warm); color: var(--on-warm); }
+.moved time b { margin-left: -6px; }
+details { margin-top: 22px; border-top: 1px solid var(--line); }
+summary { min-height: 48px; padding: 12px 0; color: var(--soft); font-weight: 600; cursor: pointer; }
+details li { color: var(--soft); }
+.empty { padding: 28px 0; color: var(--soft); font-size: 20px; }
+footer { margin-top: 26px; color: var(--soft); font-size: 15px; }
+.offline { color: var(--ink); font-weight: 600; }
+.plain, .gone { max-width: 640px; margin: 0 auto; padding: 48px 16px; }
+.gone h1 { margin-bottom: 12px; font-size: 30px; line-height: 1.15; }
+
+/* The sheet with the QR code, for the wall. */
+.sheet { max-width: 720px; padding-block: 48px; text-align: center; }
+.sheet h1 { margin: 6px 0 32px; font-size: 44px; line-height: 1.1; letter-spacing: -.02em; }
+.sheet h2 { margin: 32px 0 6px; font-size: 28px; }
+.sheet img { width: min(340px, 80vw); padding: 18px; background: #fff; border-radius: 16px; }
+.sheet .small { color: var(--soft); font-size: 20px; }
+.sheet .address { margin-top: 22px; color: var(--soft); font-size: 14px; overflow-wrap: anywhere; }
+.sheet .before { margin-top: 28px; font-weight: 600; }
+.sheet button { min-height: 48px; margin-top: 14px; padding: 0 26px; border: 0; border-radius: 24px; background: var(--deep); color: var(--on-deep); font-family: inherit; font-size: 18px; font-weight: 600; }
+@media print {
+    :root { --ink: #000; --soft: #333; --ground: #fff; --card: #fff; }
+    .sheet { padding-block: 10mm; }
+    .sheet img { width: 90mm; }
+    .sheet button, .sheet .before { display: none; }
+}

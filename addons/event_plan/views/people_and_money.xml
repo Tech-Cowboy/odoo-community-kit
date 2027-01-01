@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Both open in a small window on the page of the plan. -->
+    <record id="partner_form" model="ir.ui.view">
+        <field name="name">event.plan.partner.form</field>
+        <field name="model">event.plan.partner</field>
+        <field name="arch" type="xml">
+            <form string="Partner">
+                <sheet>
+                    <field name="event_id" invisible="1"/>
+                    <div class="oe_title"><label for="name"/><h1><field name="name" placeholder="Bean Wagon Coffee"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="role"/>
+                            <field name="state"/>
+                            <field name="follow_up" invisible="state in ('agreed', 'no')"/>
+                            <field name="brings" placeholder="Coffee cart, 9:00 to 3:00"/>
+                        </group>
+                        <group>
+                            <field name="person"/>
+                            <field name="phone" widget="phone"/>
+                            <field name="email" widget="email"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Notes for the team. Nobody else sees them."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cost_form" model="ir.ui.view">
+        <field name="name">event.plan.cost.form</field>
+        <field name="model">event.plan.cost</field>
+        <field name="arch" type="xml">
+            <form string="Line in the budget">
+                <sheet>
+                    <field name="event_id" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title"><label for="name"/><h1><field name="name" placeholder="Tent for the front yard"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="kind" widget="radio" options="{'horizontal': true}"/>
+                            <field name="planned"/>
+                            <field name="real"/>
+                            <field name="paid"/>
+                        </group>
+                        <group>
+                            <field name="partner_id" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="checklist_form" model="ir.ui.view">
+        <field name="name">event.plan.checklist.form</field>
+        <field name="model">event.plan.checklist</field>
+        <field name="arch" type="xml">
+            <form string="Checklist">
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Open house"/></h1>
+                        <field name="about" placeholder="What it is for, in one line"/>
+                    </div>
+                    <group groups="base.group_multi_company">
+                        <field name="company_id" options="{'no_create': True}" placeholder="Every company"/>
+                    </group>
+                    <notebook>
+                        <page string="To do" name="lines">
+                            <field name="line_ids" nolabel="1">
+                                <list editable="bottom" limit="100">
+                                    <field name="sequence" column_invisible="1"/>
+                                    <field name="days" width="60px"/>
+                                    <field name="side" string="When" width="130px"/>
+                                    <field name="name" width="340px"/>
+                                    <field name="hint"/>
+                                    <field name="area_id" options="{'no_open': True}" width="140px"/>
+                                    <field name="user_id" options="{'no_open': True, 'no_create': True}" widget="many2one_avatar_user" optional="show" width="160px"/>
+                                </list>
+                                <kanban>
+                                    <templates>
+                                        <t t-name="card">
+                                            <div><field name="days"/> days <field name="side"/></div>
+                                            <field name="name" class="fw-bold"/>
+                                            <field name="area_id" class="text-muted"/>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                                <form string="Task">
+                                    <group>
+                                        <field name="name"/>
+                                        <label for="days"/>
+                                        <div class="o_row"><field name="days" class="oe_inline"/> <field name="side" class="oe_inline"/></div>
+                                        <field name="hint"/>
+                                        <field name="area_id"/>
+                                        <field name="user_id"/>
+                                    </group>
+                                </form>
+                            </field>
+                            <p class="text-muted">The day of the event itself is 0 days before. A plan that is already made doesn't change with its checklist.</p>
+                        </page>
+                        <page string="The day" name="moments">
+                            <field name="moment_ids" nolabel="1">
+                                <list editable="bottom" limit="100">
+                                    <field name="minutes" widget="float_time" options="{'unit': 'minutes', 'numeric': true}" width="70px"/>
+                                    <field name="side" string="When" width="130px"/>
+                                    <field name="name"/>
+                                    <field name="lasts" widget="float_time" options="{'unit': 'minutes', 'numeric': true}" width="70px"/>
+                                    <field name="who"/>
+                                    <field name="place"/>
+                                    <field name="note" optional="show"/>
+                                    <field name="team_only" widget="boolean_toggle" width="130px"/>
+                                </list>
+                                <kanban>
+                                    <templates>
+                                        <t t-name="card">
+                                            <div class="d-flex gap-1"><field name="minutes" widget="float_time" options="{'unit': 'minutes', 'numeric': true}"/><field name="side"/></div>
+                                            <field name="name" class="fw-bold"/>
+                                            <div class="d-flex gap-2 text-muted"><field name="who"/><field name="place"/></div>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                                <form string="Line of the day">
+                                    <group>
+                                        <field name="name"/>
+                                        <label for="minutes"/>
+                                        <div class="o_row"><field name="minutes" widget="float_time" options="{'unit': 'minutes', 'numeric': true}" class="oe_inline"/> <field name="side" class="oe_inline"/></div>
+                                        <field name="lasts" widget="float_time" options="{'unit': 'minutes', 'numeric': true}"/>
+                                        <field name="who"/>
+                                        <field name="place"/>
+                                        <field name="note"/>
+                                        <field name="team_only"/>
+                                    </group>
+                                </form>
+                            </field>
+                            <p class="text-muted">Hours and minutes from the start or from the end of the event. This is the example that "The day" of a new event can start from.</p>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="checklist_list" model="ir.ui.view">
+        <field name="name">event.plan.checklist.list</field>
+        <field name="model">event.plan.checklist</field>
+        <field name="arch" type="xml">
+            <list string="Checklists">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="about"/>
+                <field name="line_count"/>
+                <field name="moment_count"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="checklist_kanban" model="ir.ui.view">
+        <field name="name">event.plan.checklist.kanban</field>
+        <field name="model">event.plan.checklist</field>
+        <field name="arch" type="xml">
+            <kanban string="Checklists">
+                <templates>
+                    <t t-name="card">
+                        <field name="name" class="fw-bold fs-5"/>
+                        <field name="about" class="text-muted"/>
+                        <div class="mt-2"><field name="line_count"/> tasks, <field name="moment_count"/> lines for the day</div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="checklist_search" model="ir.ui.view">
+        <field name="name">event.plan.checklist.search</field>
+        <field name="model">event.plan.checklist</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('about', 'ilike', self)]"/>
+                <field name="line_ids" string="Task"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="checklist_action" model="ir.actions.act_window">
+        <field name="name">Checklists</field>
+        <field name="res_model">event.plan.checklist</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="path">event-checklists</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No checklist yet</p>
+            <p>Write down once what a kind of event needs, and how many days before. Every new plan starts from there.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,285 @@
+// The page of a plan. Calm ground, one dark band on top with the days to go, and color only where it says something.
+$plan-teal: #155e6b;
+$plan-warm: #e7a45f;
+$plan-red: map-get($o-theme-text-colors, "danger");
+$plan-green: #2f7d4a;
+$plan-colors: (1: #b3402e, 2: #c26a12, 3: #a97f00, 4: #2b78b5, 5: #7a4fa3, 6: #b0567e, 7: #1f7a74, 8: #3d5a9e, 9: #a83268, 10: #2f7d4a, 11: #6a5fb0);
+
+.o_plan {
+    height: 100%; overflow: auto; overscroll-behavior: contain; background: $o-gray-100; color: $o-gray-900; font-size: 1rem;
+    h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; }
+    ul, ol { list-style: none; }
+    h1 { font: 650 1.9rem/1.15 #{$o-headings-font-family}; letter-spacing: -.01em; overflow-wrap: anywhere; }
+    h2 { font: 600 1.25rem/1.3 #{$o-headings-font-family}; @include media-breakpoint-down(sm) { font-size: 1.12rem; } }
+    h3 { display: flex; align-items: center; gap: .45rem; margin: 1.5rem 0 .4rem; font: 600 1.02rem/1.3 #{$o-headings-font-family}; }
+    h3 > span, h3 button > span { color: $o-gray-600; font-weight: 500; }
+    h3 button { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba($plan-teal, .45); outline-offset: 1px; }
+}
+.o_plan_wide { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 1.5rem; @include media-breakpoint-down(md) { padding: 0 .9rem; } }
+.o_plan_quiet, .o_plan_form .o_plan_quiet { color: $o-gray-700; }
+.o_plan .o_warn, .o_plan .o_over { color: $plan-red; font-weight: 600; }
+
+.o_plan_button {
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; margin: 0; padding: .4rem 1rem; border: 1px solid $o-gray-400; border-radius: 10px;
+    background: $o-white; color: $o-gray-900; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer;
+    &:hover { background: $o-gray-200; color: $o-gray-900; }
+    &:disabled { opacity: .55; }
+    .oi { font-size: 1.2rem; }
+    &.o_plan_remove { margin-left: auto !important; /* Odoo's windows set it to 0 */ border-color: transparent; background: none; color: $plan-red; &:hover { background: $o-gray-200; } }
+    &.o_main { border-color: $plan-teal; background: $plan-teal; color: white; &:hover { background: darken($plan-teal, 5%); color: white; } }
+}
+.o_plan_icon {
+    display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit;
+    .oi { font-size: 1.35rem; }
+    &:hover { background: rgba($o-gray-600, .18); }
+}
+
+// ---- the band on top ----
+.o_plan_top {
+    h1 { color: inherit; }
+    padding: 1.4rem 0 4.2rem; background: $plan-teal; color: white;
+    > .o_plan_wide { display: flex; align-items: center; gap: 1.25rem; }
+    p { margin-top: .3rem; color: rgba(white, .86); }
+    .o_plan_title { flex: 1 1 auto; min-width: 0; }
+    .o_plan_actions { display: flex; align-items: center; gap: .3rem; .o_plan_icon { margin-left: auto; } }
+    .o_plan_button { border-color: rgba(white, .4); background: none; color: white; &:hover { background: rgba(white, .14); color: white; } }
+    @include media-breakpoint-down(md) {
+        padding: 1rem 0 3.6rem;
+        h1 { font-size: 1.45rem; }
+        > .o_plan_wide { flex-wrap: wrap; gap: .8rem; }
+        .o_plan_title { flex: 1 1 60%; }
+        .o_plan_actions { width: 100%; justify-content: space-between; }
+    }
+}
+// Like a leaf of a calendar that somebody tears off every morning.
+.o_plan_tear {
+    flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 92px; height: 88px; padding: .55rem .6rem .3rem; border-top: 10px solid $plan-warm;
+    border-radius: 12px; background: white; color: #10262b; text-align: center;
+    strong { font-size: 2.3rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    span { font-size: .85rem; font-weight: 600; }
+    &.o_words strong { font-size: 1.5rem; }
+    @include media-breakpoint-down(md) { min-width: 78px; height: 78px; strong { font-size: 1.9rem; } }
+}
+.o_plan_notice {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-top: -2.8rem; margin-bottom: 3.6rem; padding: .7rem 1rem; border-radius: 12px;
+    background: $plan-warm; color: #2b1a08; max-width: calc(1240px - 3rem);
+    @include media-breakpoint-down(md) { width: auto; margin-left: .9rem; margin-right: .9rem; }
+    .o_plan_from & { margin: 0 0 1rem; }
+}
+
+// ---- the four cards: how it stands, and the way to the parts ----
+.o_plan_cards {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; margin-top: -2.9rem;
+    @include media-breakpoint-down(md) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-top: -2.6rem; }
+    button {
+        position: relative; display: flex; flex-direction: column; align-items: flex-start; min-height: 126px; padding: .85rem 1.05rem .95rem; border: 1px solid $o-gray-300; border-radius: 14px;
+        background: $o-white; color: inherit; text-align: left; overflow: hidden;
+        &:hover { border-color: $o-gray-500; }
+        strong { margin: .1rem 0 .05rem; font-size: 1.6rem; font-weight: 650; line-height: 1.2; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+        &.o_on { border-color: $plan-teal; box-shadow: inset 0 -5px 0 $plan-teal; }
+        @include media-breakpoint-down(md) { min-height: 112px; padding: .7rem .8rem .8rem; strong { font-size: 1.35rem; } }
+    }
+}
+.o_plan_card_name { font-weight: 600; }
+.o_plan_card_small { color: $o-gray-700; font-size: .95rem; line-height: 1.3; }
+.o_plan_bar { display: block; width: 100%; height: 6px; margin-top: .55rem; border-radius: 3px; background: $o-gray-300; overflow: hidden; i { display: block; height: 100%; border-radius: 3px; background: $plan-teal; } }
+.o_plan_dots { display: flex; gap: 5px; margin-top: .55rem; i { width: 12px; height: 12px; border: 2px solid $o-gray-500; border-radius: 50%; } i[data-state="asked"] { border-color: $plan-warm; background: $plan-warm; } i[data-state="agreed"] { border-color: $plan-green; background: $plan-green; } }
+.o_plan_body { padding-top: 1.4rem; padding-bottom: 4rem; }
+.o_plan_bar_above { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; select { width: auto; min-width: 170px; min-height: 44px; padding: .3rem .7rem; border: 1px solid $o-gray-400; border-radius: 10px; background: $o-white; color: inherit; appearance: auto; } }
+.o_plan_empty { display: flex; flex-direction: column; align-items: center; gap: .9rem; padding: 3rem 1rem; color: $o-gray-700; font-size: 1.05rem; text-align: center; > .oi { color: $plan-green; font-size: 2.4rem; } }
+.o_plan_two {
+    display: grid; grid-template-columns: minmax(0, 1fr) 230px; align-items: start; gap: 2rem;
+    @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
+
+// ---- to do ----
+.o_plan_list ul, .o_plan_all .o_plan_body ul { border: 1px solid $o-gray-300; border-radius: 14px; background: $o-white; overflow: hidden; }
+.o_plan_task {
+    display: grid; grid-template-columns: 52px minmax(0, 1fr) 124px 108px 134px; align-items: center; gap: .6rem; padding-right: 1rem;
+    & + & { border-top: 1px solid $o-gray-200; }
+    &.o_late .o_plan_when { color: $plan-red; }
+    &.o_done strong { color: $o-gray-700; text-decoration: line-through; }
+    @include media-breakpoint-down(md) {
+        grid-template-columns: 50px auto auto minmax(0, 1fr); gap: 0 .5rem; padding: .2rem .8rem .7rem 0;
+        .o_plan_task_text { grid-column: 2 / -1; padding-bottom: .25rem; }
+        .o_plan_tick { grid-row: 1 / 3; align-self: start; }
+        .o_plan_when { grid-column: 2; grid-row: 2; }
+        .o_plan_who { grid-column: 3; grid-row: 2; }
+        .o_plan_area, .o_plan_event_name { grid-column: 4; grid-row: 2; justify-self: end; }
+        .o_plan_when b { display: none; }
+        &.o_late .o_plan_when b, .o_plan_all & .o_plan_when b { display: inline; }
+    }
+}
+.o_plan_tick {
+    display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: white;
+    .oi { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border: 2px solid $o-gray-500; border-radius: 50%; font-size: 1.05rem; font-weight: 700; }
+    &:hover .oi { border-color: $plan-teal; background: rgba($plan-teal, .12); }
+    &[aria-checked="true"] .oi { border-color: $plan-green; background: $plan-green; }
+    &.o_plan_phone { color: $plan-teal; .oi { border: 0; background: none; font-size: 1.4rem; } }
+}
+.o_plan_task_text, .o_plan_name {
+    display: flex; flex-direction: column; min-width: 0; padding: .6rem 0; border: 0; background: none; color: inherit; line-height: 1.32; text-align: left; overflow-wrap: anywhere;
+    strong { font-weight: 600; }
+    span { color: $o-gray-700; font-size: .93rem; }
+    &:hover strong { color: $plan-teal; }
+}
+.o_plan_area, .o_plan_event_name {
+    justify-self: start; max-width: 100%; padding: .15rem .6rem; border-radius: 1rem; background: $o-gray-200; font-size: .88rem; font-weight: 600; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.o_plan_who { display: flex; align-items: center; gap: .4rem; min-width: 0; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: mix($plan-teal, $o-white, 16%); color: mix($plan-teal, $o-gray-900, 70%); font-size: .74rem; font-style: normal; font-weight: 700; } }
+.o_plan_when { display: flex; flex-direction: column; color: $o-gray-700; font-size: .93rem; line-height: 1.3; white-space: nowrap; b { color: $o-gray-900; font-weight: 600; } .o_late & b { color: inherit; } }
+@each $number, $color in $plan-colors {
+    .o_plan_area[data-color="#{$number}"], .o_plan_event_name[data-color="#{$number}"] { background: mix($color, $o-white, 14%); color: mix($color, $o-gray-900, 72%); }
+    .o_plan_dot[data-color="#{$number}"] { background: $color; }
+    .o_plan_event[data-color="#{$number}"] { border-top-color: $color; }
+}
+[data-group="day"] h3 { width: fit-content; padding: .25rem .8rem; border-radius: 1rem; background: $plan-warm; color: #2b1a08; > span { color: inherit; } }
+.o_plan [data-group="late"] h3 { color: $plan-red; > span { color: inherit; } }
+
+.o_plan_side {
+    position: sticky; top: 1rem; display: flex; flex-direction: column; padding-top: 3.1rem;
+    h4 { margin: .9rem 0 .25rem; font: 600 .95rem/1.3 #{$o-headings-font-family}; color: $o-gray-700; &:first-child { margin-top: 0; } }
+    button { display: flex; align-items: center; gap: .5rem; min-height: 38px; padding: .2rem .7rem; border: 0; border-radius: 9px; background: none; color: inherit; text-align: left; }
+    button:hover { background: $o-gray-200; }
+    button.o_on { background: mix($plan-teal, $o-white, 14%); font-weight: 600; }
+    button > span { margin-left: auto; color: $o-gray-700; font-variant-numeric: tabular-nums; }
+    @include media-breakpoint-down(lg) {
+        order: -1; position: static; flex-direction: row; flex-wrap: nowrap; gap: .35rem; margin: 0 -.9rem; padding: 0 .9rem; overflow-x: auto; scrollbar-width: none;
+        h4 { display: none; }
+        button { flex: none; min-height: 44px; border: 1px solid $o-gray-300; background: $o-white; }
+        h4 + button:not(:nth-child(2)) { margin-left: .8rem; }
+    }
+}
+.o_plan_dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: $o-gray-500; }
+
+// ---- no plan yet: choose, and see what comes out ----
+.o_plan_start { display: grid; grid-template-columns: 380px minmax(0, 1fr); align-items: start; gap: 2rem; margin-top: -2.9rem; padding-bottom: 4rem; @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } }
+.o_plan_from {
+    display: flex; flex-direction: column; gap: .55rem; padding: 1.1rem; border: 1px solid $o-gray-300; border-radius: 16px; background: $o-white;
+    h2 { margin: .2rem 0 .1rem; font-size: 1.08rem; }
+    h2:not(:first-child) { margin-top: .9rem; }
+}
+.o_plan_choice, .o_plan_choices button {
+    position: relative; display: flex; flex-direction: column; min-height: 58px; padding: .65rem .9rem; border: 1px solid $o-gray-300; border-radius: 12px; background: $o-white; color: inherit; line-height: 1.35; text-align: left;
+    strong { font-weight: 600; }
+    span { color: $o-gray-700; font-size: .93rem; }
+    b { margin-top: .2rem; font-size: .93rem; font-weight: 600; }
+    &:hover { border-color: $o-gray-600; }
+    &.o_on { border-color: $plan-teal; background: mix($plan-teal, $o-white, 7%); box-shadow: inset 4px 0 0 $plan-teal; }
+}
+.o_plan_choices { display: flex; flex-direction: column; gap: .55rem; h2 { margin: .4rem 0 0; font: 600 1.02rem/1.3 #{$o-headings-font-family}; } }
+.o_plan_quiet_button { align-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: $plan-teal; font-weight: 600; &:hover { text-decoration: underline; } }
+.o_plan_preview {
+    border: 1px solid $o-gray-300; border-radius: 16px; background: $o-white;
+    ol { padding: .4rem 1.3rem 1.2rem; }
+    li { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto; align-items: center; gap: .8rem; padding: .5rem 0; border-top: 1px solid $o-gray-200; &:first-child { border-top: 0; } strong { font-weight: 550; line-height: 1.3; } }
+    @include media-breakpoint-down(md) { ol { padding: .3rem .9rem 1rem; } li { grid-template-columns: 104px minmax(0, 1fr); .o_plan_area { grid-column: 2; } } }
+}
+.o_plan_preview_top {
+    position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.3rem; border-bottom: 1px solid $o-gray-300; border-radius: 16px 16px 0 0; background: $o-white;
+    p { margin-top: .2rem; color: $o-gray-700; b { color: $o-gray-900; } }
+    .oi { margin-right: .3rem; vertical-align: -3px; font-size: 1.15rem; }
+    .o_plan_make { flex: none; min-height: 52px; padding: 0 1.5rem; font-size: 1.08rem; }
+    @include media-breakpoint-down(md) { flex-direction: column; align-items: stretch; padding: .9rem; }
+}
+
+// ---- partners ----
+.o_plan_columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 1.1rem; @include media-breakpoint-down(md) { grid-auto-flow: row; gap: 0; } h3 { margin-top: 1rem; } }
+.o_plan_state { width: 13px; height: 13px; border: 2px solid $o-gray-500; border-radius: 50%; [data-state="asked"] > h3 > & { border-color: $plan-warm; background: $plan-warm; } [data-state="agreed"] > h3 > & { border-color: $plan-green; background: $plan-green; } [data-state="no"] > h3 > & { background: $o-gray-500; } }
+.o_plan_partner {
+    margin-bottom: .7rem; padding: .35rem .5rem .9rem 1rem; border: 1px solid $o-gray-300; border-radius: 14px; background: $o-white;
+    p { display: flex; align-items: center; gap: .4rem; margin-top: .15rem; line-height: 1.35; .oi { flex: none; color: $o-gray-600; font-size: 1.1rem; } a { color: $plan-teal; font-weight: 600; white-space: nowrap; } }
+    .o_plan_name strong { font-size: 1.06rem; }
+}
+.o_plan_partner_top { display: flex; align-items: flex-start; .o_plan_name { flex: 1 1 auto; } }
+.o_plan_steps { display: flex; gap: .5rem; margin-top: .7rem; }
+
+// ---- budget ----
+.o_plan_sum { margin-bottom: 1.6rem; padding: 1.1rem 1.3rem; border: 1px solid $o-gray-300; border-radius: 16px; background: $o-white; .o_plan_quiet { margin-top: .3rem; b { color: $o-gray-900; } } }
+.o_plan_says_it { font-size: 1.45rem; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; .o_over, .o_fine { font-weight: 600; } .o_fine { color: $plan-green; } @include media-breakpoint-down(md) { font-size: 1.2rem; } }
+.o_plan_moneys { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 0 1.6rem; @include media-breakpoint-down(xl) { grid-template-columns: minmax(0, 1fr); } }
+.o_plan_money {
+    margin-bottom: 2rem;
+    table { width: 100%; margin-top: .6rem; border: 1px solid $o-gray-300; border-collapse: separate; border-spacing: 0; border-radius: 14px; background: $o-white; }
+    th, td { height: 56px; padding: 0 .9rem; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; &:first-child { width: 55%; text-align: left; white-space: normal; } &:last-child { width: 76px; padding: 0 .6rem; text-align: center; } }
+    th { height: 42px; color: $o-gray-700; font-size: .93rem; font-weight: 600; }
+    tbody td, tfoot td { border-top: 1px solid $o-gray-200; }
+    tfoot td { font-weight: 650; }
+    input { display: block; width: 104px; min-height: 42px; margin-left: auto; padding: .3rem .7rem; border: 1px solid $o-gray-300; border-radius: 9px; background: $o-white; color: inherit; text-align: right; font-variant-numeric: tabular-nums; &:hover { border-color: $o-gray-500; } &::placeholder { color: $o-gray-600; } }
+    @include media-breakpoint-down(md) { th, td { padding: 0 .4rem; &:first-child { width: auto; padding-left: .8rem; } &:last-child { width: 54px; padding: 0; } } input { width: 82px; font-size: 1rem; } }
+}
+
+// ---- the day ----
+.o_plan_day { grid-template-columns: minmax(0, 1fr) 290px; @include media-breakpoint-down(lg) { grid-template-columns: minmax(0, 1fr); } }
+.o_plan_late { position: sticky; top: .5rem; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .9rem; padding: .7rem 1rem; border-radius: 14px; background: $plan-warm; color: #2b1a08; > p { flex: 1 1 260px; line-height: 1.35; span { display: block; } } .o_plan_button { min-width: 88px; border-color: transparent; background: white; color: #10262b; } }
+.o_plan_line { padding-top: .9rem !important; }
+.o_plan_line li {
+    position: relative; display: grid; grid-template-columns: 84px 16px minmax(0, 1fr) auto; align-items: start; gap: .9rem; padding-bottom: .65rem;
+    > time { padding-top: .78rem; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    &::before { content: ""; position: absolute; top: 1.3rem; bottom: -1.3rem; left: calc(84px + .9rem + 7px); width: 2px; background: $o-gray-300; }
+    &:last-child::before { display: none; }
+    &.o_past { > time, .o_plan_moment strong, .o_plan_facts, .o_plan_note { color: $o-gray-600; } }
+    @include media-breakpoint-down(md) { grid-template-columns: 68px 14px minmax(0, 1fr) auto; gap: .5rem; &::before { left: calc(68px + .5rem + 6px); } > time { font-size: .92rem; } .o_plan_later { padding: 0 .5rem; span { display: none; } } }
+}
+.o_plan_node { position: relative; width: 16px; height: 16px; margin-top: .95rem; border: 3px solid $plan-teal; border-radius: 50%; background: $o-white; .o_team & { border-color: $o-gray-500; } .o_now & { background: $plan-warm; border-color: $plan-warm; box-shadow: 0 0 0 5px rgba($plan-warm, .3); } @include media-breakpoint-down(md) { width: 14px; height: 14px; } }
+.o_plan_moment {
+    display: flex; flex-direction: column; gap: .12rem; min-width: 0; padding: .65rem 1rem .75rem; border: 1px solid $o-gray-300; border-radius: 12px; background: $o-white; color: inherit; line-height: 1.35; text-align: left; overflow-wrap: anywhere;
+    strong { font-size: 1.05rem; font-weight: 600; }
+    &:hover { border-color: $o-gray-500; }
+    .o_team & { border-style: dashed; background: none; }
+    .o_now & { border-color: $plan-warm; box-shadow: inset 4px 0 0 $plan-warm; }
+}
+.o_plan_on { margin-left: .6rem; padding: .1rem .6rem; border-radius: 1rem; background: $plan-warm; color: #2b1a08; font-size: .85rem; }
+.o_plan_facts { display: flex; flex-wrap: wrap; gap: .1rem 1rem; color: $o-gray-700; .oi { margin-right: .25rem; font-size: 1.05rem; vertical-align: -2px; } }
+.o_plan_note { font-weight: 500; }
+.o_plan_only { color: $o-gray-700; font-size: .9rem; .oi { margin-right: .3rem; font-size: 1rem; vertical-align: -2px; } }
+.o_plan_later { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; margin-top: .15rem; padding: 0 .7rem; border: 0; border-radius: 10px; background: none; color: $o-gray-700; font-weight: 600; .oi { font-size: 1.2rem; } &:hover, .o_plan_line li:hover & { color: $plan-teal; } &:hover { background: $o-gray-200; } &.o_gone { visibility: hidden; /* keeps its place, so that all lines are equally wide */ } }
+.o_plan_menu_title { padding: .5rem 1rem .3rem; color: $o-gray-700; font-size: .92rem; font-weight: 600; }
+.o_plan_share {
+    position: sticky; top: 1rem; display: flex; flex-direction: column; gap: .6rem; margin-top: .2rem; padding: 1.2rem; border: 1px solid $o-gray-300; border-radius: 16px; background: $o-white;
+    h4 { font: 600 1.08rem/1.3 #{$o-headings-font-family}; }
+    p { color: $o-gray-700; font-size: .96rem; b { color: $o-gray-900; } }
+    img { width: 176px; align-self: center; margin: .3rem 0; padding: 12px; border-radius: 12px; background: white; }
+    .o_plan_share_icon { color: $plan-teal; font-size: 2rem; }
+    @include media-breakpoint-down(lg) { position: static; }
+}
+.o_plan_small_buttons { display: flex; justify-content: space-between; button { min-height: 40px; padding: 0 .3rem; border: 0; background: none; color: $o-gray-700; font-weight: 600; &:hover { text-decoration: underline; } } }
+
+// ---- all events ----
+.o_plan_all .o_plan_top { padding-bottom: 4.6rem; }
+.o_plan_events {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: .9rem; margin-top: -3.3rem; + p { margin-top: .9rem; }
+    @include media-breakpoint-down(md) { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: .9rem; padding-bottom: .3rem; scrollbar-width: none; > button { flex: 0 0 78%; scroll-snap-align: start; } }
+}
+.o_plan_event {
+    display: flex; flex-direction: column; align-items: stretch; gap: .2rem; padding: .8rem 1.05rem 1rem; border: 1px solid $o-gray-300; border-top: 5px solid $o-gray-500; border-radius: 14px; background: $o-white; color: inherit; line-height: 1.35; text-align: left;
+    &:hover { border-color: $o-gray-500; }
+    strong { font-size: 1.15rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+    .o_plan_bar { margin: .5rem 0 .2rem; }
+    .o_plan_quiet { font-size: .93rem; }
+    &.o_off { border-top-color: $o-gray-500; background: $o-gray-200; color: $o-gray-700; strong { text-decoration: line-through; } .o_plan_stands { display: none; } }
+}
+.o_plan_event_top { display: flex; justify-content: space-between; color: $o-gray-700; font-size: .93rem; b { color: $o-gray-900; font-weight: 600; } }
+.o_plan_event_count { font-size: .95rem; b { font-weight: 600; } }
+.o_plan_stands { font-size: .95rem; &.o_none { color: $plan-teal; font-weight: 600; } }
+.o_plan_all .o_plan_task { grid-template-columns: 52px minmax(0, 1fr) 190px 190px 92px; @include media-breakpoint-down(md) { grid-template-columns: 50px auto auto minmax(0, 1fr); } }
+
+// ---- small windows ----
+.o_plan_form {
+    display: flex; flex-direction: column; gap: .4rem;
+    label { margin: .45rem 0 0; font-weight: 600; }
+    input:not([type="checkbox"]), select, textarea { width: 100%; min-height: 46px; padding: .5rem .75rem; border: 1px solid $o-gray-400; border-radius: 10px; background: $o-white; color: $o-gray-900; font-size: 1rem; }
+    select { appearance: auto; }
+    input::placeholder { color: $o-gray-600; }
+    p { margin: .4rem 0 0; }
+}
+.o_plan_half, .o_plan_three { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; > div { display: flex; flex-direction: column; gap: .4rem; min-width: 0; } }
+.o_plan_three { grid-template-columns: 1.15fr .8fr 1.25fr; @include media-breakpoint-down(sm) { grid-template-columns: 1fr 1fr; > div:last-child { grid-column: 1 / -1; } } }
+.o_plan_together { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; input { width: 84px !important; } select { width: auto !important; flex: 1 1 190px; } }
+.o_plan_date { color: $o-gray-700; }
+.o_plan_fixed { padding: .5rem .75rem; border-radius: 10px; background: $o-gray-200; white-space: pre-line; overflow-wrap: anywhere; }
+.o_plan_open_task { min-height: 44px; margin-left: .35rem; padding: 0; border: 0; background: none; color: $plan-teal; font-weight: 600; text-decoration: underline; }
+.o_plan_says { margin: .6rem 0 0; padding: .8rem 1rem .8rem 2rem; border-radius: 12px; background: mix($plan-warm, $o-white, 22%); li + li { margin-top: .25rem; } }
+.o_plan_names { display: flex; flex-wrap: wrap; gap: .4rem; button { min-height: 38px; padding: 0 .8rem; border: 1px solid $o-gray-300; border-radius: 1.2rem; background: $o-white; color: inherit; } }
+.o_plan_form label.o_plan_switch { display: flex; align-items: center; gap: .8rem; min-height: 52px; margin-top: .7rem; padding: .4rem .9rem; border: 1px solid $o-gray-400; border-radius: 10px; cursor: pointer; input { width: 22px; height: 22px; accent-color: $plan-teal; } span { display: flex; flex-direction: column; line-height: 1.3; } small { color: $o-gray-700; font-weight: 400; } }

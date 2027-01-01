@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_all" model="ir.actions.client">
+        <field name="name">Event plans</field>
+        <field name="tag">event_plan.all</field>
+        <field name="path">event-plans</field>
+    </record>
+    <record id="action_plan" model="ir.actions.client">
+        <field name="name">Plan</field>
+        <field name="tag">event_plan.plan</field>
+        <field name="path">event-plan</field>
+    </record>
+
+    <menuitem id="menu_all" name="Plans" parent="event.event_main_menu" action="action_all" sequence="2" groups="event.group_event_user"/>
+    <menuitem id="menu_checklists" name="Checklists" parent="event.menu_event_configuration" action="checklist_action" sequence="5" groups="event.group_event_user"/>
+</odoo>
