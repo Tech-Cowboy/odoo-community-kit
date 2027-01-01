@@ -1,0 +1,22 @@
+{
+    "name": "Notices",
+    "version": "20.0.1.0.0",
+    "summary": "Write once what everybody has to know. They tap \"I've read this\", and you see who hasn't yet",
+    "author": "Kavalo",
+    "website": "https://www.kavalo.ai",
+    "license": "LGPL-3",
+    "category": "Human Resources",
+    "depends": ["hr", "sms"],
+    "data": [
+        "security/ir.access.csv",
+        "data/cron.xml",
+        "views/notice.xml",
+        "views/reader.xml",
+        "views/texts.xml",
+        "views/settings.xml",
+        "views/page.xml",
+    ],
+    "assets": {"web.assets_backend": ["staff_notices/static/src/*"]},
+    "uninstall_hook": "uninstall_hook",
+    "application": True,
+}

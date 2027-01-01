@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- What a manager sees. Before sending: the words and whom they reach. Afterwards: who has read them. On the right always what people see. -->
+    <record id="notice_form" model="ir.ui.view">
+        <field name="name">staff.notice.form</field>
+        <field name="model">staff.notice</field>
+        <field name="arch" type="xml">
+            <form string="Notice" class="o_notice_form" disable_autofocus="1">
+                <header>
+                    <button name="action_send_change" type="object" string="Send the change" class="btn-primary" invisible="not changing"/>
+                    <button name="action_keep" type="object" string="Leave it as it was" class="btn-secondary" invisible="not changing"/>
+                    <button name="action_change" type="object" string="Change the words" class="btn-secondary" invisible="changing or status not in ('planned', 'out')"/>
+                    <button name="action_end" type="object" string="Take it down" class="btn-secondary" invisible="changing or status != 'out'"
+                            confirm="Nobody is asked to read it any more, and the links in emails and texts stop working. The list of who has read it stays."
+                            confirm-title="Take it down?" confirm-label="Take it down" cancel-label="Leave it up"/>
+                    <button name="action_end" type="object" string="Back to a draft" class="btn-secondary" invisible="changing or status != 'planned'"/>
+                    <field name="status" widget="statusbar" statusbar_visible="draft,out,over"/>
+                </header>
+                <sheet>
+                    <field name="state" invisible="1"/><field name="changing" invisible="1"/><field name="asked" invisible="1"/><field name="done" invisible="1"/><field name="missing" invisible="1"/>
+                    <field name="company_id" invisible="1"/><field name="company_name" invisible="1"/><field name="texts_mode" invisible="1"/><field name="only_here" invisible="1"/>
+                    <div class="o_notice_two">
+                        <div class="o_notice_main">
+                            <p class="o_notice_hint" invisible="not changing">People keep seeing the old words until you send the change. Then everybody is asked to read it again, also those who had confirmed it.</p>
+                            <h1><field name="name" widget="text" options="{'line_breaks': False}" placeholder="What is it about?" readonly="state != 'draft' and not changing"/></h1>
+                            <p class="o_notice_by" invisible="state == 'draft'">
+                                <field name="author_id" class="d-inline" readonly="1" options="{'no_open': true}"/> · for <field name="for_whom" class="d-inline"/> · <field name="start" id="start_after" class="d-inline" readonly="1"/><span invisible="not until"> until <field name="until" id="until_shown" class="d-inline" readonly="1"/></span>
+                            </p>
+
+                            <div class="o_notice_words" invisible="state != 'draft' and not changing">
+                                <field name="body" placeholder="Two or three lines are enough: what happens, until when, and what they should do." nolabel="1"/>
+                                <group>
+                                    <group><field name="picture" widget="image" options="{'size': [0, 70]}"/></group>
+                                    <group><field name="file" widget="binary" options="{'accepted_file_extensions': '.pdf'}"/></group>
+                                </group>
+                            </div>
+
+                            <div class="o_notice_for" invisible="state != 'draft'">
+                                <group>
+                                    <field name="who" widget="radio" options="{'horizontal': true}"/>
+                                    <field name="department_ids" widget="many2many_tags" invisible="who != 'departments'" required="who == 'departments'" options="{'no_create': true}" string="Which ones"/>
+                                    <field name="employee_ids" widget="many2many_tags" invisible="who != 'some'" required="who == 'some'" options="{'no_create': true}" string="Who"/>
+                                    <field name="start" placeholder="As soon as you send it"/>
+                                    <field name="until" id="until_draft" placeholder="Until you take it down"/>
+                                    <field name="by_email"/>
+                                    <field name="by_text" invisible="texts_mode == 'off'"/>
+                                    <field name="company_id" groups="base.group_multi_company"/>
+                                </group>
+                            </div>
+
+                            <section class="o_notice_reach" invisible="state != 'draft'">
+                                <div class="o_notice_line">
+                                    <h2>Whom it reaches</h2>
+                                    <button name="action_send" type="object" class="btn btn-primary btn-lg" data-hotkey="s"><span>Send it to <field name="people" id="people_send"/> <span invisible="people == 1">people</span><span invisible="people != 1">person</span></span></button>
+                                </div>
+                                <div class="o_notice_tiles">
+                                    <div class="o_first"><field name="people"/><span>people get it</span></div>
+                                    <div><field name="with_login"/><span>at the top of Odoo</span></div>
+                                    <div invisible="not by_email"><field name="emails"/><span>by email</span></div>
+                                    <div invisible="not by_text or texts_mode == 'off'"><field name="texts"/><span>by text, to <field name="text_people" class="d-inline"/> who said yes</span></div>
+                                </div>
+                                <p class="o_notice_money" invisible="not texts or texts_mode != 'on'">Every text costs money: Odoo charges you for it, or Twilio if you have connected that.</p>
+                                <p class="o_notice_small" invisible="not texts or texts_mode != 'practice'">Texts are on practice, so nothing really goes out. If they were on, Odoo or Twilio would charge you for every one.</p>
+                                <p class="o_notice_warning" invisible="not unreached">Nothing reaches <b><field name="unreached" class="d-inline"/></b>. No login, no email address, no yes to texts: tell them yourself.</p>
+                                <p class="o_notice_warning" invisible="not too_late">The text to <b><field name="too_late" class="d-inline"/></b> has to wait until the morning, and the notice is over by then. Choose a later end, or tell them yourself.</p>
+                                <p class="o_notice_warning" invisible="not only_here">The links in emails and texts would start with "localhost". They open on this computer, but on no phone. Your Odoo needs a real address first.</p>
+                            </section>
+
+                            <section class="o_notice_read" invisible="state == 'draft' or changing">
+                                <widget name="notice_score"/>
+                                <div class="o_notice_missing" invisible="not missing">
+                                    <div class="o_notice_line">
+                                        <h2><field name="missing" id="missing_shown" class="d-inline"/> missing</h2>
+                                        <button name="action_remind" type="object" string="Remind them" class="btn btn-primary" invisible="status != 'out'"/>
+                                    </div>
+                                    <p class="o_notice_small" invisible="not texts or status != 'out'">A reminder also sends texts: <field name="texts" id="texts_again" class="d-inline"/>. <span invisible="texts_mode != 'on'">Every one costs money.</span><span invisible="texts_mode != 'practice'">They are on practice, so nothing really goes out.</span></p>
+                                    <field name="missing_ids" nolabel="1" mode="list,kanban">
+                                        <list create="0" delete="0" edit="0" no_open="1" limit="40" decoration-danger="trouble">
+                                            <field name="employee_id" string="Who" widget="many2one_avatar_employee" options="{'no_open': true}" width="150px"/>
+                                            <field name="told_how" string="Told" width="205px"/>
+                                            <field name="told_on" string="Last time" invisible="not told_how" width="130px"/>
+                                            <field name="reminders" optional="hide"/>
+                                            <field name="trouble" string="What didn't work"/>
+                                            <field name="link_sent" column_invisible="1"/>
+                                            <button name="action_new_link" type="object" string="Stop link" title="For a link that got into the wrong hands. The next reminder brings a new one." class="btn-link p-0"
+                                                    column_invisible="parent.status != 'out'" invisible="not link_sent"
+                                                    confirm="The link they got by email or text stops working at once. The next reminder brings a new one." confirm-title="Did this link get into the wrong hands?" confirm-label="Stop the link" cancel-label="Leave it"/>
+                                        </list>
+                                        <kanban create="0" delete="0" edit="0" can_open="0">
+                                            <field name="link_sent"/>
+                                            <templates><t t-name="card">
+                                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                                    <field name="employee_id" widget="many2one_avatar_employee" options="{'display_avatar_name': True, 'no_open': True}"/>
+                                                    <button name="action_new_link" type="object" class="btn btn-link p-0" invisible="not link_sent or parent.status != 'out'"
+                                                            confirm="The link they got by email or text stops working at once. The next reminder brings a new one." confirm-title="Did this link get into the wrong hands?" confirm-label="Stop the link" cancel-label="Leave it">Stop link</button>
+                                                </div>
+                                                <span class="text-muted" t-if="record.told_how.raw_value"><field name="told_how"/> · <field name="told_on"/></span>
+                                                <field name="trouble" class="text-danger"/>
+                                            </t></templates>
+                                        </kanban>
+                                    </field>
+                                </div>
+                                <div invisible="not done">
+                                    <h2>Have read it</h2>
+                                    <field name="done_ids" nolabel="1" mode="list,kanban">
+                                        <list create="0" delete="0" edit="0" no_open="1" limit="40">
+                                            <field name="employee_id" string="Who" widget="many2one_avatar_employee" options="{'no_open': true}"/>
+                                            <field name="read_where" string="How"/>
+                                            <field name="read_on" string="When"/>
+                                        </list>
+                                        <kanban create="0" delete="0" edit="0" can_open="0">
+                                            <templates><t t-name="card">
+                                                <div class="d-flex justify-content-between align-items-center gap-2">
+                                                    <field name="employee_id" widget="many2one_avatar_employee" options="{'display_avatar_name': True, 'no_open': True}"/>
+                                                    <field name="read_on" class="text-muted"/>
+                                                </div>
+                                                <field name="read_where" class="text-muted"/>
+                                            </t></templates>
+                                        </kanban>
+                                    </field>
+                                </div>
+                                <div invisible="version_number &lt; 2">
+                                    <h2>Versions</h2>
+                                    <field name="version_number" invisible="1"/>
+                                    <field name="version_ids" string="Version" nolabel="1" mode="list">
+                                        <list create="0" delete="0" edit="0" limit="20">
+                                            <field name="number"/>
+                                            <field name="name"/>
+                                            <field name="create_date" string="Sent"/>
+                                            <field name="done" string="Had read it" width="110px"/>
+                                        </list>
+                                    </field>
+                                </div>
+                                <group class="o_notice_facts">
+                                    <field name="until" string="It counts until" placeholder="Until you take it down"/>
+                                </group>
+                                <p class="o_notice_small" invisible="status != 'over'">With a later end, it runs again: it is back at the top of Odoo for whoever is missing, and the links they have work again.</p>
+                            </section>
+                        </div>
+                        <widget name="notice_phone"/>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="notice_kanban" model="ir.ui.view">
+        <field name="name">staff.notice.kanban</field>
+        <field name="model">staff.notice</field>
+        <field name="arch" type="xml">
+            <kanban class="o_notice_cards">
+                <field name="asked"/><field name="done"/><field name="missing"/><field name="state"/>
+                <templates><t t-name="card" class="o_notice_card">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <field name="name" class="fs-5 fw-bold o_notice_title"/>
+                        <field name="status" widget="badge" decoration-warning="status == 'planned'" decoration-success="status == 'out'" decoration-muted="status in ('draft', 'over')"/>
+                    </div>
+                    <span class="text-muted"><field name="for_whom"/><t t-if="record.start.raw_value"> · <field name="start"/></t></span>
+                    <div class="mt-auto pt-3" t-if="record.asked.raw_value">
+                        <div class="o_notice_track"><div t-attf-class="{{record.missing.raw_value ? '' : 'o_all'}}" t-attf-style="width: {{100 * record.done.raw_value / record.asked.raw_value}}%"/></div>
+                        <b><t t-out="record.done.value"/> of <t t-out="record.asked.value"/></b> have read it
+                    </div>
+                </t></templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="notice_list" model="ir.ui.view">
+        <field name="name">staff.notice.list</field>
+        <field name="model">staff.notice</field>
+        <field name="arch" type="xml">
+            <list string="Notices">
+                <field name="name"/>
+                <field name="author_id" widget="many2one_avatar_user"/>
+                <field name="for_whom"/>
+                <field name="start"/>
+                <field name="until"/>
+                <field name="done"/>
+                <field name="missing"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="status" widget="badge" decoration-warning="status == 'planned'" decoration-success="status == 'out'" decoration-muted="status in ('draft', 'over')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="notice_search" model="ir.ui.view">
+        <field name="name">staff.notice.search</field>
+        <field name="model">staff.notice</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('body', 'ilike', self)]"/>
+                <field name="author_id"/>
+                <field name="reader_ids" string="Person" filter_domain="[('reader_ids.employee_id', 'ilike', self)]"/>
+                <filter name="running" string="Running" domain="[('state', '=', 'out'), ('start', '&lt;=', 'now'), '|', ('until', '=', False), ('until', '&gt;', 'now')]"/>
+                <filter name="planned" string="Planned" domain="[('state', '=', 'out'), ('start', '&gt;', 'now')]"/>
+                <filter name="draft" string="Drafts" domain="[('state', '=', 'draft')]"/>
+                <filter name="over" string="Over" domain="[('state', '=', 'out'), ('until', '&lt;=', 'now')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="version_form" model="ir.ui.view">
+        <field name="name">staff.notice.version.form</field>
+        <field name="model">staff.notice.version</field>
+        <field name="arch" type="xml">
+            <form string="Version" class="o_notice_old" create="0" edit="0" delete="0">
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <p class="o_notice_by"><field name="written_by_id" class="d-inline" options="{'no_open': true}"/> · <field name="create_date" class="d-inline"/></p>
+                    <field name="body" class="o_notice_text"/>
+                    <field name="picture" widget="image" invisible="not picture"/>
+                    <field name="file" widget="binary" invisible="not file"/>
+                    <h2>Who has confirmed these words</h2>
+                    <field name="reader_ids" domain="[('read_on', '!=', False)]" nolabel="1">
+                        <list create="0" delete="0" edit="0" no_open="1">
+                            <field name="employee_id" string="Who" widget="many2one_avatar_employee" options="{'no_open': true}"/>
+                            <field name="read_where" string="How"/>
+                            <field name="read_on" string="When"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_notices" model="ir.actions.act_window">
+        <field name="name">All notices</field>
+        <field name="res_model">staff.notice</field>
+        <field name="path">notices</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">What does everybody have to know?</p>
+            <p>Write it once. It stays at the top of Odoo until they have read it, and you see who hasn't yet.</p>
+        </field>
+    </record>
+</odoo>

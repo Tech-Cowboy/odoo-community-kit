@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- What everybody else sees: their own notices, and nothing of the others. -->
+    <record id="reader_form" model="ir.ui.view">
+        <field name="name">staff.notice.reader.form</field>
+        <field name="model">staff.notice.reader</field>
+        <field name="arch" type="xml">
+            <form string="Notice" class="o_notice_mine" create="0" edit="0" delete="0">
+                <sheet>
+                    <field name="number" invisible="1"/><field name="changed" invisible="1"/><field name="current" invisible="1"/><field name="state" invisible="1"/>
+                    <p class="o_notice_hint" invisible="not changed or state != 'open'">This changed. Please read it again.</p>
+                    <p class="o_notice_hint" invisible="current">These are the old words. The notice was changed after you had confirmed it.</p>
+                    <h1><field name="name"/></h1>
+                    <p class="o_notice_by"><field name="author" class="d-inline"/> · <field name="since" class="d-inline"/><span invisible="not until"> until <field name="until" class="d-inline"/></span></p>
+                    <field name="body" class="o_notice_text"/>
+                    <field name="picture" widget="image" class="o_notice_picture" invisible="not picture"/>
+                    <field name="file" widget="binary" invisible="not file"/>
+                    <button name="action_confirm" type="object" string="I've read this" class="btn btn-primary btn-lg o_notice_yes" context="{'seen': number}" invisible="state != 'open'"/>
+                    <p class="o_notice_done" invisible="not read_on">You confirmed this on <field name="read_on" class="d-inline"/></p>
+                    <p class="o_notice_small" invisible="state != 'over'">This notice is over. You don't have to confirm it any more.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="reader_kanban" model="ir.ui.view">
+        <field name="name">staff.notice.reader.kanban</field>
+        <field name="model">staff.notice.reader</field>
+        <field name="arch" type="xml">
+            <kanban class="o_notice_cards" create="0" edit="0" delete="0" default_order="id desc">
+                <templates><t t-name="card" class="o_notice_card">
+                    <t t-set="old" t-value="record.state.raw_value === 'old'"/>
+                    <div class="d-flex justify-content-between align-items-start gap-2" t-att-class="{'text-muted': old}">
+                        <field name="name" class="fs-5 fw-bold o_notice_title"/>
+                        <field name="state" widget="badge" decoration-warning="state == 'open'" decoration-success="state == 'read'" decoration-muted="state in ('old', 'over')"/>
+                    </div>
+                    <span class="text-muted"><field name="author"/> · <field name="since"/></span>
+                    <div class="o_notice_lines mt-2" t-att-class="{'text-muted': old}"><field name="body"/></div>
+                    <span class="text-muted mt-2" t-if="record.read_on.raw_value">You confirmed this on <field name="read_on"/></span>
+                </t></templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="reader_list" model="ir.ui.view">
+        <field name="name">staff.notice.reader.list</field>
+        <field name="model">staff.notice.reader</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" default_order="id desc" decoration-bf="state == 'open'" decoration-muted="state == 'old'">
+                <field name="name"/>
+                <field name="author"/>
+                <field name="since"/>
+                <field name="read_on" string="You confirmed it"/>
+                <field name="state" widget="badge" decoration-warning="state == 'open'" decoration-success="state == 'read'" decoration-muted="state in ('old', 'over')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="reader_search" model="ir.ui.view">
+        <field name="name">staff.notice.reader.search</field>
+        <field name="model">staff.notice.reader</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="version_id" string="Notice" filter_domain="['|', ('version_id.name', 'ilike', self), ('version_id.body', 'ilike', self)]"/>
+                <filter name="read" string="I have read" domain="[('read_on', '!=', False)]"/>
+                <filter name="unread" string="Not read yet" domain="[('read_on', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_mine" model="ir.actions.act_window">
+        <field name="name">For you</field>
+        <field name="res_model">staff.notice.reader</field>
+        <field name="path">my-notices</field>
+        <field name="view_mode">kanban,list,form</field>
+        <!-- Managers may see everybody's lines, but here they look for their own -->
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing you have to know right now</p>
+            <p>A new notice shows up at the top of the page, wherever you are. What you have confirmed stays here to look up.</p>
+        </field>
+    </record>
+
+    <!-- Behind "Employees": the first app in the list is where people land after they sign in, and that stays as it was -->
+    <menuitem id="menu_notices" name="Notices" sequence="186" web_icon="staff_notices,static/description/icon.png"/>
+    <menuitem id="menu_all" name="All notices" parent="menu_notices" action="action_notices" sequence="1" groups="hr.group_hr_user"/>
+    <menuitem id="menu_mine" name="For you" parent="menu_notices" action="action_mine" sequence="2"/>
+</odoo>

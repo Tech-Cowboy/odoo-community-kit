@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="frame" name="Notice: around the small page">
+        <html t-att-lang="html_lang">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta name="robots" content="noindex, nofollow"/>
+                <meta name="color-scheme" content="light"/>
+                <title><t t-out="title or 'Notice'"/></title>
+                <link rel="stylesheet" href="/staff_notices/static/page.css"/>
+            </head>
+            <body><main><t t-out="0"/></main></body>
+        </html>
+    </template>
+
+    <template id="page" name="Notice: the small page">
+        <t t-call="staff_notices.frame">
+            <header>
+                <p class="company" t-out="company"/>
+                <p class="person">For <b t-out="person"/></p>
+            </header>
+            <p t-if="said == 'stopped'" class="hint good" role="status">No more texts. You still get notices by email, and in Odoo if you have a login.</p>
+            <p t-if="said == 'changed' and not read_on" class="hint" role="status">The notice was changed while you were reading. This is the new wording. Please read it again.</p>
+            <p t-elif="reader.changed and not read_on" class="hint" role="status">This changed. Please read it again.</p>
+            <article>
+                <h1 t-out="title"/>
+                <p class="by"><t t-out="author"/><t t-if="author"> · </t><t t-out="since"/></p>
+                <p class="words" t-if="pieces"><t t-foreach="pieces" t-as="piece"><a t-if="piece['url']" t-att-href="piece['url']" t-out="piece['text']" rel="noopener noreferrer"/><t t-else="" t-out="piece['text']"/></t></p>
+                <img t-if="reader.picture" t-attf-src="/notice/{{key}}/picture?v={{reader.number}}" alt="The picture that goes with this notice"/>
+                <a t-if="reader.file" class="file" t-attf-href="/notice/{{key}}/file?v={{reader.number}}">Open the PDF</a>
+                <p t-if="until" class="by">This counts until <t t-out="until"/>.</p>
+            </article>
+            <div t-if="read_on" class="done" role="status">
+                <b>Thank you. You have confirmed this.</b>
+                <span t-out="read_on"/>
+            </div>
+            <form t-else="" t-attf-action="/notice/{{key}}/confirm" method="post" class="confirm">
+                <input type="hidden" name="seen" t-att-value="reader.number"/>
+                <button type="submit">I've read this</button>
+            </form>
+            <footer t-if="texts">
+                <form t-attf-action="/notice/{{key}}/stop" method="post"><button type="submit" class="quiet">No more texts to my phone</button></form>
+            </footer>
+        </t>
+    </template>
+
+    <template id="over" name="Notice: nothing here any more">
+        <t t-call="staff_notices.frame">
+            <t t-set="title">Notice</t>
+            <article class="over">
+                <h1>This notice is over</h1>
+                <p class="words">It was taken down, its time has passed, or the link isn't complete. There is nothing you have to do. If you are not sure, ask your manager.</p>
+            </article>
+        </t>
+    </template>
+
+    <!-- The email. Mail programs know no stylesheet, so everything stands on the lines themselves. -->
+    <template id="email" name="Notice: the email">
+        <div style="margin:0;padding:24px 12px;background:#f3f1ec;font-family:Arial,Helvetica,sans-serif;color:#1f2f33">
+            <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px 28px 32px">
+                <p style="margin:0 0 20px;font-size:14px;color:#55666a"><t t-out="company"/> · for <t t-out="person"/></p>
+                <p t-if="reader.changed" style="margin:0 0 16px;padding:10px 14px;background:#fdf1e1;border-radius:8px;font-size:15px">This changed. Please read it again.</p>
+                <h1 style="margin:0 0 6px;font-size:24px;line-height:1.25" t-out="title"/>
+                <p style="margin:0 0 18px;font-size:14px;color:#55666a"><t t-out="author"/><t t-if="author"> · </t><t t-out="since"/></p>
+                <p style="margin:0 0 22px;font-size:16px;line-height:1.55"><t t-foreach="pieces" t-as="piece"><a t-if="piece['url']" t-att-href="piece['url']" t-out="piece['text']" style="color:#155e6b"/><t t-else="" t-foreach="piece['text'].split('\n')" t-as="line"><br t-if="line_index"/><t t-out="line"/></t></t></p>
+                <p t-if="reader.picture or reader.file" style="margin:0 0 22px;font-size:15px;color:#55666a"><t t-if="reader.picture and reader.file">A picture and a PDF go with this. You see them on the page behind the button.</t><t t-elif="reader.picture">A picture goes with this. You see it on the page behind the button.</t><t t-else="">A PDF goes with this. You find it on the page behind the button.</t></p>
+                <p style="margin:0"><a t-att-href="link" style="display:inline-block;padding:14px 26px;background:#155e6b;color:#ffffff;text-decoration:none;border-radius:8px;font-size:17px;font-weight:bold">Read and confirm</a></p>
+                <p t-if="until" style="margin:22px 0 0;font-size:14px;color:#55666a">This counts until <t t-out="until"/>.</p>
+            </div>
+            <p style="max-width:560px;margin:14px auto 0;font-size:13px;color:#55666a">The link is only for you. Please don't pass this email on.</p>
+        </div>
+    </template>
+</odoo>

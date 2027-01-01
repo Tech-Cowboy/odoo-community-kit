@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="texts_form" model="ir.ui.view">
+        <field name="name">staff.notice.texts.form</field>
+        <field name="model">staff.notice.texts</field>
+        <field name="arch" type="xml">
+            <form string="Notices as texts">
+                <field name="on" invisible="1"/><field name="mine" invisible="1"/><field name="mode" invisible="1"/>
+                <div class="o_notice_check" invisible="not shown">
+                    <p invisible="not mine">Texts go to</p>
+                    <p invisible="mine">Texts for <b><field name="who" id="who_3" class="d-inline"/></b> go to</p>
+                    <field name="shown" class="o_notice_number"/>
+                    <h2 invisible="not mine">Is this your phone?</h2>
+                    <h2 invisible="mine">Is this their phone?</h2>
+                    <p class="text-muted" invisible="not mine">Please look at every digit. With a wrong one, a stranger gets your texts, and can confirm notices as you.</p>
+                    <p class="text-muted" invisible="mine">Please read it out to them. With a wrong digit, a stranger gets their texts, and can confirm notices as them.</p>
+                </div>
+                <div invisible="shown">
+                    <p class="alert alert-info" role="status" invisible="mode != 'off'"><field name="company" class="d-inline"/> doesn't send notices as texts at the moment. A yes counts as soon as that is switched on.</p>
+                    <p invisible="on or not mine">Would you like notices from <b><field name="company" id="company_2" class="d-inline"/></b> also as a text? Only the title and a link, and never at night. You can say no again at any time.</p>
+                    <p invisible="on or mine"><b><field name="who" class="d-inline"/></b> can't log in to Odoo. Ask them whether they want notices as a text, and only save it if they said yes. Your name and today's date are kept with it.</p>
+                    <p invisible="not on or not mine">You get notices also as a text.</p>
+                    <p invisible="not on or mine"><b><field name="who" id="who_2" class="d-inline"/></b> gets notices also as a text.</p>
+                    <group><field name="number" widget="phone" options="{'enable_sms': false}"/></group>
+                    <p class="text-muted" invisible="not mine">Your phone company may charge you for texts, depending on your plan.</p>
+                    <p class="text-muted" invisible="mine">Their phone company may charge them for texts, depending on their plan. Tell them that, too.</p>
+                </div>
+                <footer>
+                    <button name="action_right" type="object" string="Yes, this is my phone" class="btn-primary" invisible="not shown or not mine"/>
+                    <button name="action_right" type="object" string="Yes, this is their phone" class="btn-primary" invisible="not shown or mine"/>
+                    <button name="action_wrong" type="object" string="No, change it" class="btn-secondary" invisible="not shown"/>
+                    <button name="action_yes" type="object" string="Yes, send me texts" class="btn-primary" invisible="shown or on or not mine"/>
+                    <button name="action_yes" type="object" string="They said yes" class="btn-primary" invisible="shown or on or mine"/>
+                    <button name="action_yes" type="object" string="Save this number" class="btn-primary" invisible="shown or not on"/>
+                    <button name="action_no" type="object" string="No more texts" class="btn-secondary" invisible="shown or not on"/>
+                    <button special="cancel" string="Close" class="btn-secondary" invisible="shown"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_texts" model="ir.actions.server">
+        <field name="name">Notices as texts</field>
+        <field name="model_id" ref="model_staff_notice_texts"/>
+        <field name="group_ids" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_mine()</field>
+    </record>
+    <menuitem id="menu_texts" name="Notices as texts" parent="menu_notices" action="action_texts" sequence="9"/>
+
+    <!-- On the page of an employee: whether they said yes, and the way to write it down for somebody who can't log in -->
+    <record id="employee_form" model="ir.ui.view">
+        <field name="name">hr.employee.form.notices</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='hr_settings']/group" position="inside">
+                <group string="Notices as texts" name="notice_texts">
+                    <field name="notice_number" string="Said yes for" invisible="not notice_yes"/>
+                    <field name="notice_yes_on" string="On" invisible="not notice_yes"/>
+                    <field name="notice_yes_by_id" string="Written down by" invisible="not notice_yes"/>
+                    <span class="text-muted" colspan="2" invisible="notice_yes or not notice_login">They haven't said yes. They can do it themselves under Notices &gt; Notices as texts.</span>
+                    <button name="action_notice_texts" type="object" string="Ask them, and write it down" class="btn-link p-0 text-start" colspan="2" invisible="notice_login or not id or notice_yes"/>
+                    <button name="action_notice_texts" type="object" string="Another number, or no more texts" class="btn-link p-0 text-start" colspan="2" invisible="notice_login or not notice_yes"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

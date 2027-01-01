@@ -1,0 +1,442 @@
+// The colors of the strip, the same in light and dark mode: it has to stand out in both.
+$notice-main: #155e6b;
+$notice-accent: #e7a45f;
+
+.o_notice_bar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: .75rem;
+    min-height: 3rem;
+    padding: .4rem 1rem;
+    background: $notice-main;
+    color: #fff;
+
+    > .oi {
+        font-size: 1.5rem;
+        color: $notice-accent;
+    }
+
+    .o_notice_open {
+        display: flex;
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 .75rem;
+        min-width: 0;
+        padding: .25rem 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font-size: 1rem;
+        text-align: start;
+
+        // Two lines at most, however long somebody makes a title. The whole of it is in the window
+        b {
+            display: -webkit-box;
+            overflow: hidden;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+    }
+
+    .o_notice_from, .o_notice_count {
+        color: #d5e4e6;
+        white-space: nowrap;
+    }
+
+    .o_notice_chip {
+        padding: 0 .5rem;
+        border-radius: 1rem;
+        background: $notice-accent;
+        color: #1f2f33;
+        font-size: .85rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .o_notice_go {
+        flex: none;
+        min-height: 2.25rem;
+        padding: 0 1.1rem;
+        border: 0;
+        border-radius: .5rem;
+        background: #f7f2e8;
+        color: #123f48;
+        font-weight: 600;
+
+        &:hover {
+            background: #fff;
+        }
+    }
+
+    button:focus-visible {
+        outline: 2px solid $notice-accent;
+        outline-offset: 2px;
+    }
+
+    @include media-breakpoint-down(md) {
+        gap: .6rem;
+        padding: .5rem .75rem;
+
+        .o_notice_from {
+            display: none;
+        }
+
+        .o_notice_go {
+            min-height: 2.75rem;
+        }
+    }
+}
+
+// Words of a notice, wherever they are read: as large as in a letter, with their own line breaks.
+.o_notice_text, .o_notice_text.o_field_widget {
+    margin: .75rem 0 1rem;
+    font-size: 1.1rem;
+    line-height: 1.55;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.o_notice_by, .o_notice_small {
+    margin: 0;
+    color: $o-gray-700;
+}
+
+// Fields of a form are blocks. Here they are part of one line.
+.o_notice_by:has(.o_field_widget), .o_notice_by > span:has(.o_field_widget), .o_notice_done {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 .35rem;
+
+    .o_field_widget {
+        margin: 0;
+    }
+}
+
+.o_notice_hint {
+    max-width: 48rem;
+    margin: 0 0 1rem;
+    padding: .65rem .9rem;
+    border-radius: $o-border-radius-lg;
+    background: rgba($notice-accent, .25);
+}
+
+.o_notice_dialog {
+    .modal-title {
+        font-size: 1.4rem;
+        white-space: normal;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        border-radius: .5rem;
+    }
+
+    @include media-breakpoint-down(md) {
+        .modal-footer .btn {
+            flex: 1 1 100%;
+            min-height: 3.25rem;
+        }
+    }
+}
+
+// ---- the page of the manager --------------------------------------------------------------------------------------------------------------
+.o_notice_track {
+    overflow: hidden;
+    height: .6rem;
+    border-radius: 1rem;
+    background: $o-gray-300;
+
+    > div {
+        height: 100%;
+        border-radius: 1rem;
+        background: $notice-accent;
+        transition: width .6s ease;
+
+        &.o_all {
+            background: $o-success;
+        }
+    }
+}
+
+.o_notice_form {
+    h1 .o_field_widget {
+        width: 100%;
+        margin: 0;
+    }
+
+    .o_notice_two {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 19rem;
+        gap: 2.5rem;
+
+        @include media-breakpoint-down(lg) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .o_notice_words {
+        margin-top: .75rem;
+
+        .o_field_text textarea {
+            min-height: 7rem;
+            font-size: 1.1rem;
+            line-height: 1.55;
+        }
+    }
+
+    // Four numbers, the most important one first and largest
+    .o_notice_tiles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem;
+
+        > div {
+            flex: 1 1 8rem;
+            padding: .75rem 1rem;
+            border: 1px solid $o-gray-300;
+            border-radius: $o-border-radius-lg;
+        }
+
+        > div > .o_field_widget {
+            display: block;
+            margin: 0;
+            font-size: 1.9rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .o_first {
+            border-color: $notice-main;
+            background: $notice-main;
+            color: #fff;
+        }
+    }
+
+    .o_notice_money, .o_notice_warning {
+        margin: .75rem 0 0;
+    }
+
+    .o_notice_money {
+        font-weight: 600;
+    }
+
+    .o_notice_warning {
+        padding-left: .75rem;
+        border-left: 4px solid $o-warning;
+    }
+
+    .o_notice_reach .o_notice_small {
+        margin-top: .75rem;
+    }
+
+    .o_notice_score {
+        margin-top: 1rem;
+
+        p {
+            margin: 0 0 .5rem;
+            font-size: 1.25rem;
+        }
+
+        b {
+            font-size: 2.6rem;
+            line-height: 1.1;
+        }
+
+        .o_notice_track {
+            height: 1rem;
+        }
+    }
+
+    .o_notice_line {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 1rem;
+        margin: 1.75rem 0 .75rem;
+
+        h2 {
+            margin: 0;
+        }
+
+        .btn .o_field_widget {
+            display: inline;
+            margin: 0;
+        }
+    }
+
+    // What didn't work has to be readable in full, and so does an address that a link went to. The long selector is to be stronger than Odoo's
+    .o_notice_read .o_list_renderer .o_list_table .o_data_row:not(.o_selected_row) .o_data_cell:is([name="told_how"], [name="trouble"], [name="read_where"]) {
+        white-space: normal;
+        text-overflow: clip;
+    }
+
+    .o_notice_facts {
+        margin-top: 2rem;
+    }
+}
+
+.o_notice_form, .o_notice_old {
+    h2 {
+        margin: 1.75rem 0 .6rem;
+        font-size: 1.15rem;
+        font-weight: 600;
+    }
+
+    // Three people are missing, not three and an empty line
+    .o_list_table tbody > tr:not(.o_data_row), .o_list_table tfoot {
+        display: none;
+    }
+}
+
+.o_notice_phone {
+    .o_notice_screen {
+        position: sticky;
+        top: 1rem;
+        margin-top: .5rem;
+        padding: 1.25rem .85rem 1rem;
+        border: .5rem solid #1f2f33;
+        border-radius: 2rem;
+        background: #f3f1ec;
+        color: #1f2f33;
+    }
+
+    .o_notice_company {
+        margin: 0 0 .5rem;
+        color: $notice-main;
+        font-size: .85rem;
+        font-weight: 700;
+    }
+
+    .o_notice_sheet {
+        min-height: 13rem;
+        padding: .9rem;
+        border-radius: .75rem;
+        background: #fff;
+    }
+
+    h3 {
+        margin: 0;
+        color: inherit;
+        font-size: 1.2rem;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .o_notice_text {
+        margin: .6rem 0;
+        font-size: .95rem;
+    }
+
+    .o_empty {
+        color: #6b7a7e;
+        font-weight: 400;
+    }
+
+    img {
+        width: 100%;
+        border-radius: .5rem;
+    }
+
+    .o_notice_button, .o_notice_pdf {
+        display: block;
+        margin-top: .75rem;
+        padding: .6rem;
+        border-radius: .6rem;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .o_notice_button {
+        background: $notice-main;
+        color: #fff;
+    }
+
+    .o_notice_pdf {
+        border: 2px solid $notice-main;
+        color: $notice-main;
+        font-size: .9rem;
+    }
+}
+
+// ---- the pages everybody sees -------------------------------------------------------------------------------------------------------------
+.o_notice_mine, .o_notice_old {
+    .o_form_sheet {
+        max-width: 46rem;
+    }
+
+    .o_notice_picture img, .o_field_image img {
+        max-width: 100%;
+        height: auto !important;
+        max-height: none !important;
+        border-radius: .5rem;
+    }
+}
+
+.o_notice_yes {
+    min-height: 3rem;
+    font-weight: 600;
+}
+
+.o_notice_mine .o_notice_yes {
+    min-width: 16rem;
+    margin: 1rem 0;
+
+    @include media-breakpoint-down(md) {
+        width: 100%;
+        min-height: 3.5rem;
+    }
+}
+
+.o_notice_done {
+    margin: 1rem 0;
+    padding: .75rem 1rem;
+    border-radius: $o-border-radius-lg;
+    background: rgba($o-success, .15);
+}
+
+.o_notice_cards {
+    .o_notice_card {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .o_notice_title {
+        overflow-wrap: anywhere;
+    }
+
+    .o_notice_lines {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+    }
+}
+
+.o_field_widget.o_notice_hour {
+    display: inline-block;
+    width: 2.5rem !important;
+}
+
+// The number once more, before a yes to texts is saved. Large, so that a wrong digit is seen.
+.o_notice_check {
+    text-align: center;
+
+    .o_notice_number {
+        display: block;
+        width: 100%;
+        margin: 0 0 1rem;
+        font-size: 2rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    p {
+        margin-bottom: .25rem;
+    }
+}

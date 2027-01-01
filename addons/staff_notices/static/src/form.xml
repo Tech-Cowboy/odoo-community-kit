@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="staff_notices.Score">
+        <div t-if="this.data.asked" class="o_notice_score">
+            <p t-if="this.data.missing"><b><t t-out="this.data.done"/> of <t t-out="this.data.asked"/></b> have read it</p>
+            <p t-elif="this.data.asked > 1" class="o_all"><b>All <t t-out="this.data.asked"/></b> have read it</p>
+            <p t-else="" class="o_all"><b>Read</b> by the one person it is for</p>
+            <div class="o_notice_track" role="img" t-attf-aria-label="{{this.data.done}} of {{this.data.asked}}"><div t-att-class="{ o_all: !this.data.missing }" t-attf-style="width: {{this.share}}%"/></div>
+        </div>
+        <p t-elif="this.data.status === 'planned'" class="o_notice_hint">Nobody has it yet. It goes out by itself when its time has come.</p>
+    </t>
+
+    <!-- Drawn like the small page behind the link, so that a manager sees at once when a text gets too long for a phone. -->
+    <t t-name="staff_notices.Phone">
+        <aside class="o_notice_phone" aria-label="How it looks on a phone">
+            <p class="o_notice_small">On their phone</p>
+            <div class="o_notice_screen">
+                <p class="o_notice_company" t-out="this.data.company_name"/>
+                <div class="o_notice_sheet">
+                    <h3 t-out="this.typed.name || 'What is it about?'" t-att-class="{ o_empty: !this.typed.name }"/>
+                    <p t-if="this.typed.body or this.writing" class="o_notice_text" t-att-class="{ o_empty: !this.typed.body }" t-out="this.typed.body || 'Your words show up here while you write.'"/>
+                    <img t-if="this.picture" t-att-src="this.picture" alt=""/>
+                    <span t-if="this.data.file" class="o_notice_pdf">Open the PDF</span>
+                </div>
+                <span class="o_notice_button">I've read this</span>
+            </div>
+        </aside>
+    </t>
+</templates>

@@ -1,0 +1,12 @@
+id,name,model_id,group_id/id,operation,domain
+notice_manager,Managers write notices and see who has read them,staff.notice,hr.group_hr_user,crud,
+notice_company,Only in the chosen companies,staff.notice,,crud,"[('company_id', 'in', company_ids)]"
+version_manager,Managers read every wording,staff.notice.version,hr.group_hr_user,r,
+version_company,Only in the chosen companies,staff.notice.version,,crud,"[('notice_id.company_id', 'in', company_ids)]"
+reader_mine,Everybody reads the notices that were meant for them,staff.notice.reader,base.group_user,r,"[('employee_id.user_id', '=', user.id)]"
+reader_manager,Managers see who has read a notice,staff.notice.reader,hr.group_hr_user,r,
+reader_company,Only in the chosen companies,staff.notice.reader,,crud,"[('notice_id.company_id', 'in', company_ids)]"
+message_manager,Managers see what went out,staff.notice.message,hr.group_hr_user,r,
+message_company,Only in the chosen companies,staff.notice.message,,crud,"[('reader_id.notice_id.company_id', 'in', company_ids)]"
+texts_mine,Everybody opens their own page for texts,staff.notice.texts,base.group_user,crud,"[('create_uid', '=', user.id)]"
+notice_file,"The picture and the PDF are only changed on the notice, which looks whether they still may be",ir.attachment,,cud,"['|', ('res_model', 'not in', ('staff.notice', 'staff.notice.version')), ('res_field', '=', False)]"

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="staff_notices.WebClient" t-inherit="web.WebClient" t-inherit-mode="extension">
+        <xpath expr="//ActionContainer" position="before">
+            <NoticeBar t-if="!this.state.fullscreen"/>
+        </xpath>
+    </t>
+
+    <t t-name="staff_notices.Bar">
+        <div t-if="this.notice" class="o_notice_bar d-print-none" role="region" aria-label="Notices">
+            <i class="oi" data-icon="campaign" aria-hidden="true"/>
+            <button type="button" class="o_notice_open" t-on-click="() => this.read()">
+                <span t-if="this.notice.changed" class="o_notice_chip">This changed</span>
+                <span t-elif="this.notice.reminder" class="o_notice_chip">Reminder</span>
+                <b t-out="this.notice.title"/>
+                <span t-if="this.notice.author" class="o_notice_from" t-out="this.notice.author"/>
+            </button>
+            <span t-if="this.waiting.length > 1" class="o_notice_count">1 of <t t-out="this.waiting.length"/></span>
+            <button type="button" class="o_notice_go" t-on-click="() => this.read()">Read it</button>
+        </div>
+    </t>
+
+    <t t-name="staff_notices.Dialog">
+        <Dialog title="this.notice.title" size="'md'" contentClass="'o_notice_dialog'">
+            <p t-if="this.state.again" class="o_notice_hint" role="status">It was changed a moment ago. These are the new words. Please read them again.</p>
+            <p t-elif="this.notice.changed" class="o_notice_hint">This changed. Please read it again.</p>
+            <!-- Odoo puts the focus on the first thing in a window that can have it, and scrolls there. Without this, that is the PDF below the text -->
+            <p class="o_notice_by" tabindex="0"><t t-if="this.notice.author"><t t-out="this.notice.author"/> · </t><t t-out="this.notice.since"/></p>
+            <p class="o_notice_text"><t t-foreach="this.notice.pieces" t-as="piece" t-key="piece_index"><a t-if="piece.url" t-att-href="piece.url" target="_blank" rel="noopener noreferrer" t-out="piece.text"/><t t-else="" t-out="piece.text"/></t></p>
+            <img t-if="this.notice.picture" t-att-src="this.address('picture')" alt="The picture that goes with this notice"/>
+            <a t-if="this.notice.file" class="btn btn-secondary w-100 mt-3" t-att-href="this.address('file')" target="_blank">Open the PDF</a>
+            <p t-if="this.notice.until" class="o_notice_by mt-3 mb-0">This counts until <t t-out="this.notice.until"/>.</p>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary btn-lg o_notice_yes" t-att-disabled="this.state.sending" t-on-click="() => this.confirm()">I've read this</button>
+                <button type="button" class="btn btn-secondary btn-lg" t-on-click="() => this.props.close()">Later</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>
