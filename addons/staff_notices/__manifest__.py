@@ -1,6 +1,6 @@
 {
     "name": "Notices",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "summary": "Write once what everybody has to know. They tap \"I've read this\", and you see who hasn't yet",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

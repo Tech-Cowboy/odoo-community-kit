@@ -44,6 +44,7 @@
                                     <field name="until" id="until_draft" placeholder="Until you take it down"/>
                                     <field name="by_email"/>
                                     <field name="by_text" invisible="texts_mode == 'off'"/>
+                                    <field name="remind"/>
                                     <field name="company_id" groups="base.group_multi_company"/>
                                 </group>
                             </div>
@@ -60,6 +61,7 @@
                                     <div invisible="not by_text or texts_mode == 'off'"><field name="texts"/><span>by text, to <field name="text_people" class="d-inline"/> who said yes</span></div>
                                 </div>
                                 <p class="o_notice_money" invisible="not texts or texts_mode != 'on'">Every text costs money: Odoo charges you for it, or Twilio if you have connected that.</p>
+                                <p class="o_notice_money" invisible="not texts or texts_mode != 'on' or remind == 'no'">Each reminder is a text again, for whoever is still missing, at most five times.</p>
                                 <p class="o_notice_small" invisible="not texts or texts_mode != 'practice'">Texts are on practice, so nothing really goes out. If they were on, Odoo or Twilio would charge you for every one.</p>
                                 <p class="o_notice_warning" invisible="not unreached">Nothing reaches <b><field name="unreached" class="d-inline"/></b>. No login, no email address, no yes to texts: tell them yourself.</p>
                                 <p class="o_notice_warning" invisible="not too_late">The text to <b><field name="too_late" class="d-inline"/></b> has to wait until the morning, and the notice is over by then. Choose a later end, or tell them yourself.</p>
@@ -133,7 +135,9 @@
                                 </div>
                                 <group class="o_notice_facts">
                                     <field name="until" string="It counts until" placeholder="Until you take it down"/>
+                                    <field name="remind" id="remind_later" invisible="status == 'over'"/>
                                 </group>
+                                <p class="o_notice_small" invisible="remind == 'no' or status == 'over'">Whoever is missing gets a reminder by itself, by the same ways and only during the day, at most five times. Then they need a word from you.</p>
                                 <p class="o_notice_small" invisible="status != 'over'">With a later end, it runs again: it is back at the top of Odoo for whoever is missing, and the links they have work again.</p>
                             </section>
                         </div>

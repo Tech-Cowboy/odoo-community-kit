@@ -7,7 +7,7 @@ With this, you write it once, in free Odoo 20 Community. Everybody gets it at th
 - **You write it:** a title, a few lines, a picture or a PDF, for everybody, for departments or for some people, and until when. Before you send it, you see how it looks on a phone, how many people it reaches, and whom nothing reaches.
 - **They read it:** a line at the top of every page in Odoo, until they have confirmed. It covers nothing. The email has one button. A text only goes to people who said yes to texts.
 - **No login needed:** drivers, helpers and part-time staff get a link to a small page with this one notice, and nothing else.
-- **You see who is missing:** 9 of 12, who and when, and one button that reminds the other three.
+- **You see who is missing:** 9 of 12, who and when, and one button that reminds the other three. Or it reminds them by itself.
 - **It can change:** everybody is asked again, it says "This changed", and what people had confirmed before is kept.
 
 ![Who has read it, and who is missing](notices-gate.png)
@@ -97,7 +97,8 @@ If you write notices:
 | Send it tomorrow | Choose a day and an hour in **From**. It goes out by itself. |
 | Try it out | **For: Some people**, and choose yourself. Otherwise you don't get your own notices. |
 | See who is missing | Open the notice. The numbers move while you watch. |
-| Remind them | **Remind them**. Only those who are missing get it, and nobody more often than every four hours. An email or text that didn't get out doesn't count. |
+| Let it remind them by itself | **Remind whoever is missing: Every day**, every two days or every week. You can change it while the notice runs. It uses the same ways as the notice, never goes out at night, and stops after five reminders: then they need a word from you. Texts cost money each time. |
+| Remind them right now | **Remind them**. Only those who are missing get it, and nobody more often than every four hours. An email or text that didn't get out doesn't count. |
 | See how somebody confirmed | Under **Have read it**: in Odoo, or with the link, and to which address that link was sent |
 | Change it | **Change the words**, write, **Send the change**. Until then, people keep seeing the old words. Afterwards everybody is asked again. |
 | Look up an old wording | At the bottom of the notice, under **Versions**: the words, and who had confirmed them |
@@ -196,7 +197,9 @@ Texts at night, the two nights when the clocks change, two companies and two lan
 
 Not tested: real text messages, a real mail server and real mail programs like Outlook or Gmail, real phones, other browsers, a server that runs with `workers`, and other Odoo versions.
 
-What it doesn't have: answers and comments below a notice, reminders that go out by themselves, messages on a locked phone other than texts, and more than one picture.
+**New since January 2027:** a notice can remind whoever is missing by itself. If you installed Notices before, update it (see the front page, "Updating"). Nothing changes for the notices you have.
+
+What it doesn't have: answers and comments below a notice, messages on a locked phone other than texts, and more than one picture.
 
 ## Take it off again
 

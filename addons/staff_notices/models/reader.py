@@ -82,8 +82,9 @@ class StaffNoticeReader(models.Model):
     @api.depends("message_ids.state", "message_ids.at", "notice_id.until", "employee_id.user_id.active", "employee_id.user_id.share")
     def _compute_told(self):
         """For the manager: by which ways it went to this person, and what didn't work."""
+        zone = self._zone(self.env.user, self.env.company)
         for reader in self:
-            ways, trouble, zone = [], [], self._zone(self.env.user, self.env.company)
+            ways, trouble = [], []
             last = {message.way: message for message in reader._messages()}
             if reader._is_in_odoo():
                 ways.append(_("in Odoo"))

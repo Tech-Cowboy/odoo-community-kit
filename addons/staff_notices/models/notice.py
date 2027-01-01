@@ -14,6 +14,8 @@ from .version import WORDS
 _logger = logging.getLogger(__name__)
 FIXED = ("company_id", "who", "department_ids", "employee_ids", "start", "by_email", "by_text")  # once it is sent
 REMIND_EVERY = timedelta(hours=4)
+BY_ITSELF = {"day": 1, "two": 2, "week": 7}  # days between two reminders nobody has to press a button for
+MOST = 5  # of those to one person. Whoever hasn't read it by then needs a word from a human being
 
 
 class StaffNotice(models.Model):
@@ -40,6 +42,8 @@ class StaffNotice(models.Model):
     until = fields.Datetime("Until", copy=False, default=_in_a_week)
     by_email = fields.Boolean("Also by email", default=True)
     by_text = fields.Boolean("Also as a text")
+    remind = fields.Selection([("no", "Only when I press the button"), ("day", "Every day"), ("two", "Every two days"), ("week", "Every week")],
+                              "Remind whoever is missing", required=True, default="no", copy=True)
     state = fields.Selection([("draft", "Draft"), ("out", "Sent")], default="draft", required=True, readonly=True, copy=False, index=True)
     changing = fields.Boolean("Being changed", readonly=True, copy=False)
     version_id = fields.Many2one("staff.notice.version", "What people see", readonly=True, copy=False)
@@ -74,7 +78,7 @@ class StaffNotice(models.Model):
     def create(self, vals_list):
         """A new notice is a draft of whoever writes it. Also for a program that talks to Odoo directly."""
         if not self.env.su:
-            typed = {*WORDS, *FIXED, "until"}
+            typed = {*WORDS, *FIXED, "until", "remind"}
             vals_list = [{name: value for name, value in vals.items() if name in typed} for vals in vals_list]
             context = {key: value for key, value in self.env.context.items() if not key.startswith("default_") or key.removeprefix("default_") in typed}
             self = self.with_context(context)  # noqa: PLW0642
@@ -84,7 +88,7 @@ class StaffNotice(models.Model):
         """The page shows what can't be changed any more as fixed. This is for everything that doesn't go through the page."""
         if not self.env.su:
             for notice in self:
-                free = {"until"} | (set(WORDS) | set(FIXED) if notice.state == "draft" else set(WORDS) if notice.changing else set())
+                free = {"until", "remind"} | (set(WORDS) | set(FIXED) if notice.state == "draft" else set(WORDS) if notice.changing else set())
                 if fixed := set(vals) - free:
                     names = ", ".join(self._fields[name]._description_string(self.env) if name in self._fields else name for name in sorted(fixed))
                     raise UserError(_("This can't be changed any more, or not like this: %s", names))
@@ -307,16 +311,29 @@ class StaffNotice(models.Model):
         } for reader in done if reader.employee_id.active])
         ((before - done).filtered(lambda reader: reader.employee_id.active) + new)._tell()
 
+    def _remind_by_itself(self, now):
+        """Whoever is missing hears of it again after the days the manager chose, at about the same time of day and never at night. Who was
+        out of reach at first, and has an address by now, gets it here as well."""
+        self.ensure_one()
+        if not (days := BY_ITSELF.get(self.remind)):
+            return
+        missing = self.missing_ids.filtered(lambda reader: reader.reminders < MOST and (not reader.told_on or reader.told_on.replace(minute=0, second=0) + timedelta(days=days) <= now))
+        if missing:
+            nobody = self._ways(missing.employee_id)[-1]
+            missing.filtered(lambda reader: reader.employee_id not in nobody and self._daytime(now, self.company_id, self._zone(reader.employee_id, self.company_id, self.author_id)) == now)._tell(again=True)
+
     def _wake(self, when=None):
         self.env.ref("staff_notices.cron_notices").sudo()._trigger(when)
 
     @api.model
     def _cron_notices(self):
-        """Starts what was planned, finds whoever is new, and sends the emails and texts."""
+        """Starts what was planned, finds whoever is new, reminds whoever is missing, and sends the emails and texts."""
+        now = fields.Datetime.now()
         for notice in self.search(self._running()):
             try:
                 with self.env.cr.savepoint():
                     notice._give()
+                    notice._remind_by_itself(now)
             except OperationalError:  # a manager is changing it at this very moment. The emails still go out, and this one gets its turn right after
                 self._wake()
             except UserError:  # one notice that can't be given out must not stop the others

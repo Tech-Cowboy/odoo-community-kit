@@ -9,7 +9,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.tests import Form, TransactionCase, tagged
 from odoo.tools import mute_logger
 
-from .common import People
+from .common import NOON, People
 
 
 @tagged("post_install", "-at_install")
@@ -169,6 +169,38 @@ class TestNotice(People, TransactionCase):
         notice.invalidate_recordset()
         with self.assertRaisesRegex(UserError, "Everybody has read it"):
             notice.action_remind()
+
+    def test_it_reminds_by_itself(self):
+        """Every day at the same time, by email too, never at night, five times at most, and nobody who has read it."""
+        notice = self.sent_at(NOON + timedelta(minutes=10), until=NOON + timedelta(days=20), remind="day")
+        self.run_job(NOON + timedelta(minutes=10))
+        with self.at(NOON + timedelta(minutes=20)):
+            self.line(notice, self.owen_works).with_user(self.owen).confirm(1)
+        counts = lambda: [self.line(notice, person).reminders for person in (self.owen_works, self.lena_works, self.theo_works, self.caleb_works)]  # noqa: E731
+        self.run_job(NOON + timedelta(hours=20))
+        self.assertEqual(counts(), [0, 0, 0, 0], "Not before a day has passed")
+        self.run_job(NOON + timedelta(days=1, hours=11))
+        self.assertEqual(counts(), [0, 0, 0, 0], "Eleven at night is no time for it")
+        self.run_job(NOON + timedelta(days=1))
+        self.assertEqual(counts(), [0, 1, 1, 0], "Caleb can't be reached, so nobody counts him as reminded")
+        self.assertEqual(self.env["mail.mail"].search_count([("email_to", "like", "theo@"), ("subject", "like", "Reminder")]), 1)
+        self.caleb_works.work_email = "caleb@juniperlane.example"
+        for day in range(2, 12):
+            self.run_job(NOON + timedelta(days=day))
+            self.run_job(NOON + timedelta(days=day, minutes=5))
+        self.assertEqual(counts(), [0, 5, 5, 5])
+        self.assertEqual(self.env["mail.mail"].search_count([("email_to", "like", "caleb@")]), 6, "First the notice itself, then five reminders")
+
+    def test_how_often_can_be_changed_later(self):
+        notice = self.sent_at(NOON, until=NOON + timedelta(days=20))
+        self.run_job(NOON + timedelta(days=3))
+        self.assertEqual(self.line(notice, self.lena_works).reminders, 0, "Without the setting it only happens with the button")
+        notice.remind = "two"
+        self.run_job(NOON + timedelta(days=4))
+        self.run_job(NOON + timedelta(days=5))
+        self.assertEqual(self.line(notice, self.lena_works).reminders, 1)
+        with self.assertRaises(AccessError):
+            notice.with_user(self.lena).remind = "day"
 
     # ---- what stays as it was ----------------------------------------------------------------------------------------------------------
     def test_what_was_sent_does_not_change(self):
