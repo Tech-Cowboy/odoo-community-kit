@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="staff_own.Desk">
-        <Layout className="'o_staff_desk'">
+        <!-- o_action is what scrolls in Odoo. Without it, a small window hides the end of the page. -->
+        <div class="o_action"><Layout className="'o_staff_desk'">
             <div class="o_staff_page">
                 <div class="o_staff_start">
                     <h1>Waiting for you</h1>
@@ -33,6 +34,6 @@
                     </div>
                 </div>
             </div>
-        </Layout>
+        </Layout></div>
     </t>
 </templates>

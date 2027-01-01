@@ -164,6 +164,8 @@ What it doesn't have: approval in several steps, repeating reviews, ratings, boo
 
 ## What is new
 
+**December 27, 2026, version 20.0.1.0.2 of the desk (`staff_own`).** The desk scrolls, on a phone and in a small window too. Before, what was below the edge of the window couldn't be reached.
+
 **December 26, 2026, version 20.0.1.0.1. Please update if you use reviews or papers.**
 
 What it closes:
