@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_breaks" model="ir.actions.client">
+        <field name="name">Breaks</field>
+        <field name="tag">clock_breaks.page</field>
+        <field name="path">breaks</field>
+    </record>
+
+    <!-- Next to "Management" and not in it: whoever only approves the hours of a few people doesn't have that menu. -->
+    <menuitem id="menu_breaks" name="Breaks" parent="hr_attendance.menu_hr_attendance_root" action="action_breaks" sequence="7"
+              groups="hr_attendance.group_hr_attendance_officer"/>
+</odoo>

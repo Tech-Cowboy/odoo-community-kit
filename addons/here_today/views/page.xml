@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_page" model="ir.actions.client">
+        <field name="name">Here Today</field>
+        <field name="tag">here_today.page</field>
+        <field name="path">here-today</field>
+    </record>
+
+    <!-- Hidden from everybody who may not look, see models/menu.py. -->
+    <menuitem id="menu_root" name="Here Today" sequence="190" groups="base.group_user" web_icon="here_today,static/description/icon.png"/>
+    <menuitem id="menu_page" name="Today" parent="menu_root" action="action_page" sequence="1"/>
+</odoo>

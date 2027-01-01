@@ -1,0 +1,67 @@
+.o_break_running > .oi { display: none; } // Odoo's red or green dot
+
+.o_break_top {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .15rem .55rem;
+    border-radius: 1rem;
+    background: #fbe3c6;
+    color: #6b3a08;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+
+    &.o_over { background: #f6cfc4; color: #7c1f10; }
+}
+
+.o_break_hidden { display: none !important; }
+
+.o_break_two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: .5rem;
+}
+
+.o_break_start {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-height: 3.5rem;
+    padding: .5rem .75rem;
+    text-align: start;
+
+    .oi { flex: none; font-size: 1.35rem; opacity: .8; }
+    span { min-width: 0; line-height: 1.2; }
+    b { display: block; font-weight: 600; }
+    small { opacity: .85; }
+}
+
+.o_break_now {
+    padding: .9rem .75rem .5rem;
+    border-radius: .75rem;
+    background: #fdf1e2;
+    color: #3b2407;
+    text-align: center;
+
+    p { margin: 0; }
+    > b { display: block; font-size: 3rem; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .o_break_back { margin-bottom: .75rem; font-weight: 600; }
+    .o_break_ask { margin-bottom: .6rem; }
+    .o_break_button { width: 100%; min-height: 3.25rem; font-size: 1.15rem; font-weight: 600; }
+    .o_break_two .btn { min-height: 3.25rem; }
+    .o_break_home { min-height: 2.75rem; color: #6b3a08; }
+
+    &.o_over { background: #fbe4de; color: #54140a; .o_break_bar i { background: #b23a24; } }
+}
+
+.o_break_bar {
+    display: block;
+    height: .45rem;
+    margin: .35rem auto .5rem;
+    border-radius: 1rem;
+    background: rgba(59, 36, 7, .14);
+    overflow: hidden;
+
+    i { display: block; height: 100%; border-radius: 1rem; background: #c9762b; }
+}

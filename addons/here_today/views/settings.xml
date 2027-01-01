@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="settings_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.here</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_attendance.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block name="attendance_settings" position="before">
+                <block title="Here Today" name="here_settings">
+                    <setting id="here_everybody" string="Everybody sees who is here" company_dependent="1"
+                             help="They see who is here, on a break or off. Not since when, not who is late, and never why somebody is off. Without this, the page is for managers.">
+                        <field name="here_everybody"/>
+                    </setting>
+                    <setting id="here_late" string="Late" company_dependent="1" help="Late is whoever should be here and hasn't clocked in. Only managers see it.">
+                        <span>After </span><field name="here_late" style="width: 4rem;"/><span> minutes</span>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,70 @@
+// Light letters on a dark, calm ground: easy to read from across the room, and it doesn't glare in the evening.
+$wall-ground: #0e3f49;
+$wall-text: #f7f2e8;
+$wall-soft: #a9c6c9;
+$wall-orange: #f3b877;
+
+.o_here_wall_body { height: 100dvh; margin: 0; overflow: hidden; background: $wall-ground; }
+
+.o_wall {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: 3.2vh 3vw;
+    background: $wall-ground;
+    color: $wall-text;
+
+    p, h2 { margin: 0; }
+
+    header {
+        display: flex;
+        align-items: baseline;
+        gap: 2vw;
+        margin-bottom: 3vh;
+        color: $wall-soft;
+        font-size: 3.4vh;
+        line-height: 1;
+
+        b { color: $wall-text; font-size: 8vh; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        em { margin-inline-start: auto; font-style: normal; text-align: end; }
+    }
+    footer { margin-top: 2vh; padding: 1.2vh 2vw; border-radius: 1vh; background: #a32f22; color: #fff; font-size: 3vh; }
+}
+.o_wall_gone { margin: auto !important; max-width: 60vw; font-size: 4vh; text-align: center; }
+
+.o_wall_sides {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3.5vw;
+    min-height: 0;
+
+    &.o_two { grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr); }
+
+    main, aside { min-width: 0; min-height: 0; overflow: hidden; }
+    aside { padding-inline-start: 2.5vw; border-inline-start: 2px solid rgba(169, 198, 201, .35); color: $wall-soft; }
+
+    // The size of the letters comes from fit() in wall.js, everything here goes by it.
+    section + section { margin-top: .55em; }
+    h2 { color: $wall-soft; font-size: #{"max(2.6vh, .3em)"}; font-weight: 600; line-height: 1.6; }
+    p { display: flex; flex-wrap: wrap; gap: 0 .55em; line-height: 1.14; }
+    b { font-weight: 650; white-space: nowrap; }
+    i { color: $wall-soft; font-style: normal; }
+
+    [data-group=break] { h2, b { color: $wall-orange; } p { font-size: .72em; } }
+    aside {
+        h2 { font-size: #{"max(2.4vh, .55em)"}; }
+        b { font-weight: 600; }
+        [data-group=expected] b { color: $wall-text; }
+    }
+}
+
+// Held upright, or on a phone.
+@media (max-aspect-ratio: 1/1) {
+    .o_wall header { flex-wrap: wrap; gap: 1vh 3vw; font-size: 2.2vh; b { flex-basis: 100%; font-size: 6vh; } em { margin: 0; } }
+    .o_wall_sides.o_two {
+        grid-template: minmax(0, 1.7fr) minmax(0, 1fr) / minmax(0, 1fr);
+        gap: 2vh;
+        aside { padding: 2vh 0 0; border: 0; border-top: 2px solid rgba(169, 198, 201, .35); }
+    }
+}

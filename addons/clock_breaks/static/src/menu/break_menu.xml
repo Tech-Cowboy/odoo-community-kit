@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="clock_breaks.attendance_menu" t-inherit="hr_attendance.attendance_menu" t-inherit-mode="extension">
+        <!-- At the top of the screen: a break is neither green nor red, and it counts. -->
+        <xpath expr="//Dropdown/button" position="attributes">
+            <attribute name="t-att-class">{ o_break_running: this.onBreak }</attribute>
+        </xpath>
+        <xpath expr="//Dropdown/button" position="inside">
+            <span t-if="this.onBreak" class="o_break_top" t-att-class="{ o_over: this.onBreak.over }"><i class="oi" t-att-data-icon="this.onBreak.kind === 'meal' ? 'restaurant' : 'coffee'" aria-label="On a break"/><t t-out="this.onBreak.counter"/></span>
+        </xpath>
+        <xpath expr="//div[hasclass('o_wrap_btn_sign_out')]" position="before">
+            <div t-if="this.onBreak" class="o_break_now mx-2 mb-1" t-att-class="{ o_over: this.onBreak.over }">
+                <p t-out="this.breakText"/>
+                <b t-out="this.onBreak.counter"/>
+                <span class="o_break_bar" aria-hidden="true"><i t-attf-style="width: {{ this.onBreak.share * 100 }}%"/></span>
+                <p class="o_break_back" t-out="this.onBreak.text"/>
+                <t t-if="this.state.breakSure">
+                    <p class="o_break_ask" role="alert">Back already? That was <t t-out="this.onBreak.minutes"/> of <t t-out="this.state.breaks.on.minutes"/> minutes.</p>
+                    <div class="o_break_two">
+                        <button type="button" class="btn btn-primary" name="stay" t-on-click="() => this.state.breakSure = false">Stay on my break</button>
+                        <button type="button" class="btn btn-secondary" name="sure" t-att-disabled="this.state.breakBusy" t-on-click="() => this.pressBreak('back')">Yes, I'm back</button>
+                    </div>
+                </t>
+                <button t-else="" type="button" class="btn btn-primary o_break_button" name="back" t-att-disabled="this.state.breakBusy" t-on-click="() => this.back()">I'm back</button>
+                <button t-if="this.onBreak.kind === 'meal' and !this.state.breakSure" type="button" class="btn btn-link o_break_home" name="home" t-att-disabled="this.state.breakBusy" t-on-click="() => this.pressBreak('home')">I'm not coming back today</button>
+            </div>
+            <div t-elif="this.breakButtons.length" class="o_break_two px-2 pb-1">
+                <button t-foreach="this.breakButtons" t-as="one" t-key="one.kind" type="button" class="btn btn-secondary o_break_start" t-att-name="one.kind" t-att-disabled="this.state.breakBusy" t-on-click="() => this.pressBreak(one.kind)">
+                    <i class="oi" t-att-data-icon="one.icon" aria-hidden="true"/>
+                    <span><b t-out="one.name"/><small t-out="one.text"/></span>
+                </button>
+            </div>
+        </xpath>
+        <!-- "I'm back" is the only way in during a meal break. Two buttons that do the same would only make people wonder. -->
+        <xpath expr="//div[hasclass('o_wrap_btn_sign_out')]" position="attributes">
+            <attribute name="t-att-class">{ o_break_hidden: this.onBreak and this.onBreak.kind === 'meal' }</attribute>
+        </xpath>
+    </t>
+</templates>

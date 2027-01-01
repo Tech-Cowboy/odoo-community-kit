@@ -1,0 +1,31 @@
+// The colors of the tablet: orange for a break, as in the menu of the phones.
+.o_tablet {
+    .o_tablet_name.o_tablet_name[data-break] { background: #fdeedb; box-shadow: 0 0 0 2px #d08a3e; }
+    .o_tablet_name em.o_on_break { color: #7a430c; }
+
+    .o_tablet_breaks {
+        display: grid;
+        grid-auto-columns: 1fr;
+        grid-auto-flow: column;
+        gap: .8rem;
+
+        button {
+            min-height: 8rem;
+            padding: .9rem .75rem;
+            border-radius: 1.25rem;
+            background: #fdeedb;
+            box-shadow: 0 0 0 1px #d9a467;
+            color: #3b2407;
+            line-height: 1.25;
+
+            &:disabled { opacity: .4; }
+            &:active:not(:disabled) { filter: brightness(.92); }
+            .oi { font-size: 2rem; }
+            b { display: block; font-size: 1.3rem; font-weight: 650; }
+            span { font-size: 1.05rem; }
+        }
+    }
+
+    .o_done_break { background: #f0c18f; color: #2b1a08; }
+    .o_ask { text-wrap: balance; }
+}

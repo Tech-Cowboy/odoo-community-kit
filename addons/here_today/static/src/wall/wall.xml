@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="here_today.Wall">
+        <div class="o_wall">
+            <header>
+                <b t-out="this.time"/>
+                <span><t t-out="this.day"/></span>
+                <em t-out="this.props.info.company"/>
+            </header>
+            <p t-if="this.state.gone" class="o_wall_gone">This address isn't valid any more. A manager can make a new one on the page "Here Today".</p>
+            <div t-elif="this.state.people" class="o_wall_sides" t-att-class="{ o_two: this.others.length }">
+                <main t-ref="this.main">
+                    <section t-foreach="this.here" t-as="group" t-key="group.key" t-att-data-group="group.key">
+                        <h2 t-out="group.name"/>
+                        <p><b t-foreach="group.people" t-as="one" t-key="one_index" t-out="one.name"/><i t-if="!group.people.length">Nobody right now</i></p>
+                    </section>
+                </main>
+                <aside t-if="this.others.length" t-ref="this.side">
+                    <section t-foreach="this.others" t-as="group" t-key="group.key" t-att-data-group="group.key">
+                        <h2 t-out="group.name"/>
+                        <p><b t-foreach="group.people" t-as="one" t-key="one_index" t-out="one.name"/></p>
+                    </section>
+                </aside>
+            </div>
+            <footer t-if="!this.state.online" role="alert">No internet right now. This is how it was a moment ago.</footer>
+        </div>
+    </t>
+</templates>

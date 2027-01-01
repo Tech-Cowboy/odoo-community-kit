@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="here_today.Page">
+        <div class="o_action">
+            <Layout className="'o_here_scroll'">
+                <div class="o_here" t-att-class="{ o_roomy: this.roomy }">
+                    <header>
+                        <div>
+                            <h1><b t-out="this.count"/> here now</h1>
+                            <p t-out="this.day"/>
+                        </div>
+                        <div t-if="this.state.data.wall" class="o_here_tools">
+                            <button type="button" class="btn btn-secondary o_here_wall" title="Screen on the wall" t-on-click="() => this.openWall()"><i class="oi" data-icon="tv" aria-hidden="true"/> <span>Screen on the wall</span></button>
+                            <button type="button" class="btn btn-secondary o_here_settings" title="Who may see this" aria-label="Who may see this" t-on-click="() => this.openSettings()"><i class="oi" data-icon="settings"/></button>
+                        </div>
+                    </header>
+                    <p t-if="this.old" class="o_here_old" role="alert" t-out="this.old"/>
+                    <div class="o_here_sides" t-att-class="{ o_two: this.others.length }">
+                        <main>
+                            <section t-foreach="this.here" t-as="group" t-key="group.key" t-att-data-group="group.key">
+                                <h2 t-if="group.key !== 'here'"><t t-out="group.name"/> <b t-out="group.people.length"/></h2>
+                                <div class="o_here_cards">
+                                    <button t-foreach="group.people" t-as="one" t-key="one.id" type="button" class="o_here_card" t-att-data-name="one.name" t-att-class="{ o_new: this.isNew(one), o_over: this.isOver(one), o_still: !one.full || !this.state.data.boss }" t-on-click="() => this.open(one)">
+                                        <img alt="" loading="lazy" t-attf-src="/web/image/hr.employee.public/{{ one.id }}/avatar_128"/>
+                                        <span><b t-out="one.name"/><t t-if="this.text(one)" t-out="this.text(one)"/></span>
+                                    </button>
+                                </div>
+                                <p t-if="!group.people.length" class="o_here_nobody">Nobody is here right now. As soon as somebody clocks in, they show up here.</p>
+                            </section>
+                        </main>
+                        <aside t-if="this.others.length">
+                            <section t-foreach="this.others" t-as="group" t-key="group.key" t-att-data-group="group.key">
+                                <h2><t t-out="group.name"/> <b t-out="group.people.length"/></h2>
+                                <div t-foreach="group.people" t-as="one" t-key="one.id" class="o_here_line" t-att-data-name="one.name" t-att-class="{ o_new: this.isNew(one) }">
+                                    <button type="button" t-att-class="{ o_still: !one.full || !this.state.data.boss }" t-on-click="() => this.open(one)">
+                                        <img alt="" loading="lazy" t-attf-src="/web/image/hr.employee.public/{{ one.id }}/avatar_128"/>
+                                        <span><b t-out="one.name"/><t t-if="this.text(one)" t-out="this.text(one)"/></span>
+                                    </button>
+                                    <a t-if="one.phone" class="btn btn-secondary" t-attf-href="tel:{{ one.phone }}" t-attf-title="Call {{ one.phone }}" t-attf-aria-label="Call {{ one.name }}, {{ one.phone }}"><i class="oi" data-icon="phone"/></a>
+                                </div>
+                            </section>
+                            <t t-call="here_today.Rest"/>
+                        </aside>
+                    </div>
+                    <t t-if="!this.others.length" t-call="here_today.Rest"/>
+                </div>
+            </Layout>
+        </div>
+    </t>
+
+    <t t-name="here_today.Rest">
+        <p t-if="this.state.data.rest" class="o_here_rest"><t t-if="this.state.data.rest === 1">One more has nothing planned today.</t><t t-else=""><t t-out="this.state.data.rest"/> more have nothing planned today.</t></p>
+    </t>
+
+    <t t-name="here_today.WallDialog">
+        <Dialog title.translate="Screen on the wall" size="'md'">
+            <t t-if="this.state.address">
+                <p>Open this address on the screen at the wall. It needs no login, and it only shows first names: who is here, on a break, not here yet, off or gone.</p>
+                <div class="o_here_address"><input type="text" class="form-control" readonly="" aria-label="Address" t-att-value="this.state.address" t-on-focus="(ev) => ev.target.select()"/><button type="button" class="btn btn-secondary" name="copy" t-on-click="() => this.copy()">Copy</button></div>
+                <p class="text-muted mb-0">Whoever has the address sees the names. If it got into the wrong hands, make a new one: the old one stops working at once.</p>
+            </t>
+            <p t-else="" class="mb-0">A big screen in the break room can show who is here, without a login. It only shows first names, and only to whoever has the address.</p>
+            <t t-set-slot="footer">
+                <t t-if="this.state.address">
+                    <a class="btn btn-primary" target="_blank" t-att-href="this.state.address">Open</a>
+                    <button type="button" class="btn btn-secondary" name="new" t-att-disabled="this.state.busy" t-on-click="() => this.change('new')">New address</button>
+                    <button type="button" class="btn btn-secondary" name="off" t-att-disabled="this.state.busy" t-on-click="() => this.change('off')">Switch off</button>
+                </t>
+                <button t-else="" type="button" class="btn btn-primary" name="new" t-att-disabled="this.state.busy" t-on-click="() => this.change('new')">Make an address</button>
+                <button type="button" class="btn btn-secondary ms-auto" t-on-click="() => this.props.close()">Close</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+rest_own,Short breaks: read your own,clock.rest,hr_attendance.group_hr_attendance_own_reader,r,"[('employee_id.user_id', '=', user.id)]"
+rest_approver,Short breaks: approvers for their people,clock.rest,hr_attendance.group_hr_attendance_officer,crud,"[('employee_id.attendance_manager_id', '=', user.id)]"
+rest_all,Short breaks: whoever manages all attendances,clock.rest,hr_attendance.group_hr_attendance_user,crud,
+rest_company,Short breaks: only of the chosen companies,clock.rest,,crud,"[('company_id', 'in', company_ids)]"

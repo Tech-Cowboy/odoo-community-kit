@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="clock_breaks.Page">
+        <div class="o_action">
+            <Layout className="'o_breaks_scroll'">
+                <div class="o_breaks" t-att-class="{ o_small: this.ui.isSmall }">
+                    <header>
+                        <h1 t-out="this.title"/>
+                        <div class="o_breaks_turn">
+                            <button type="button" class="btn btn-secondary" name="before" title="The week before" aria-label="The week before" t-on-click="() => this.turn(-1)"><i class="oi" data-icon="chevron_left"/></button>
+                            <button type="button" class="btn btn-secondary" name="now" t-att-disabled="this.isNow" t-on-click="() => this.load()">This week</button>
+                            <button type="button" class="btn btn-secondary" name="after" title="The week after" aria-label="The week after" t-on-click="() => this.turn(1)"><i class="oi" data-icon="chevron_right"/></button>
+                        </div>
+                        <button t-if="this.wrong and !this.ui.isSmall" type="button" class="btn o_breaks_only" t-att-class="this.state.only ? 'btn-primary' : 'btn-secondary'" t-att-aria-pressed="this.state.only" t-on-click="() => this.state.only = !this.state.only"><b t-out="this.wrong"/> to look at</button>
+                        <p t-if="this.state.week.meal">
+                            A meal break of <t t-out="this.state.week.minutes"/> minutes, after <t t-out="this.due"/> hours of work at the latest.
+                            <button t-if="this.state.week.settings" type="button" class="btn btn-link" t-on-click="() => this.openSettings()">Change</button>
+                        </p>
+                    </header>
+
+                    <section t-if="this.state.week.missing.length" class="o_breaks_missing">
+                        <h2>Not back from a break</h2>
+                        <article t-foreach="this.state.week.missing" t-as="one" t-key="one.entry" t-att-data-name="one.name">
+                            <div><b t-out="one.name"/><span t-out="this.since(one)"/></div>
+                            <form t-if="this.state.back?.entry === one.entry" t-on-submit.prevent="() => this.sayBack(one)">
+                                <t t-set="typed" t-value="this.typed(one)"/>
+                                <label>Back at <small t-out="typed.cameDay"/><input type="time" name="came" class="form-control" required="" t-model.proxy="this.state.back.came"/></label>
+                                <label>Left at <small t-out="typed.leftDay"/><input type="time" name="left" class="form-control" required="" t-model.proxy="this.state.back.left"/></label>
+                                <button type="submit" class="btn btn-primary" name="save" t-att-disabled="this.state.busy">Save</button>
+                                <button type="button" class="btn btn-link" t-on-click="() => this.state.back = null">Cancel</button>
+                            </form>
+                            <div t-else="" class="o_breaks_say">
+                                <button type="button" class="btn btn-secondary" name="home" t-att-disabled="this.state.busy" t-on-click="() => this.wentHome(one)">Went home</button>
+                                <button type="button" class="btn btn-primary" name="back" t-att-disabled="this.state.busy" t-on-click="() => this.askBack(one)">Came back</button>
+                            </div>
+                        </article>
+                    </section>
+
+                    <div t-if="!this.state.week.people.length" class="o_breaks_empty">
+                        <i class="oi" data-icon="restaurant" aria-hidden="true"/>
+                        <b>No hours in this week</b>
+                        <span>As soon as people clock in, their work and their breaks are here, day by day.</span>
+                    </div>
+                    <t t-elif="this.ui.isSmall">
+                        <nav class="o_breaks_days">
+                            <button t-foreach="this.days" t-as="day" t-key="day.iso" type="button" t-att-data-day="day.iso" t-att-class="{ o_active: day.iso === this.state.day, o_today: day.today }" t-att-aria-pressed="day.iso === this.state.day" t-on-click="() => this.state.day = day.iso">
+                                <span t-out="day.name"/><b t-out="day.number"/><i t-if="day.wrong" t-att-title="day.wrong + ' to look at'"/>
+                            </button>
+                        </nav>
+                        <h2 t-out="this.dayName"/>
+                        <button t-foreach="this.people" t-as="person" t-key="person.id" type="button" class="o_breaks_line" t-on-click="() => this.open(person, this.state.day)" t-att-aria-label="this.describe(person, this.state.day)">
+                            <b t-out="person.name"/>
+                            <t t-call="clock_breaks.Cell" cell="person.days[this.state.day]"/>
+                        </button>
+                        <p t-if="!this.people.length" class="o_breaks_none">Nobody worked on this day.</p>
+                    </t>
+                    <table t-else="">
+                        <thead>
+                            <tr>
+                                <th/>
+                                <th t-foreach="this.days" t-as="day" t-key="day.iso" t-att-class="{ o_today: day.today }"><span t-out="day.name"/><b t-out="day.number"/></th>
+                                <th class="o_sum">Week</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="this.people" t-as="person" t-key="person.id" t-att-data-name="person.name">
+                                <th t-out="person.name"/>
+                                <td t-foreach="this.days" t-as="day" t-key="day.iso" t-att-data-day="day.iso" t-att-class="{ o_today: day.today }">
+                                    <button t-if="person.days[day.iso]" type="button" t-att-aria-label="this.describe(person, day.iso)" t-att-title="this.describe(person, day.iso)" t-on-click="() => this.open(person, day.iso)">
+                                        <t t-call="clock_breaks.Cell" cell="person.days[day.iso]"/>
+                                    </button>
+                                </td>
+                                <td class="o_sum" t-out="this.clock(this.total(person))"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </Layout>
+        </div>
+    </t>
+
+    <t t-name="clock_breaks.Cell">
+        <span class="o_breaks_cell" t-att-class="{ o_running: cell.running }" aria-hidden="true">
+            <strong t-out="this.clock(cell.work)"/>
+            <span t-if="cell.away" class="o_away"><i class="oi" data-icon="restaurant"/><t t-out="this.clock(cell.away)"/></span>
+            <span t-if="cell.rest" class="o_rest"><i class="oi" data-icon="coffee"/><t t-out="this.clock(cell.rest)"/></span>
+            <em t-if="cell.mark" t-att-data-mark="cell.mark" t-out="this.mark(cell)"/>
+        </span>
+    </t>
+</templates>

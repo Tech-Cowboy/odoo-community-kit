@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="settings_form" model="ir.ui.view">
+        <field name="name">res.config.settings.form.breaks</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_attendance.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block name="attendance_settings" position="before">
+                <block title="Breaks" name="break_settings">
+                    <setting id="break_meal" string="Meal break" company_dependent="1"
+                             help="“Start my break” stops the clock, “I'm back” starts it again. Not together with Odoo's “Break Management on Checkout” below: a break would count twice.">
+                        <field name="break_meal"/>
+                        <div invisible="not break_meal" class="mt-2">
+                            <field name="break_meal_minutes" style="width: 4rem;"/><span> minutes, off the clock</span>
+                        </div>
+                    </setting>
+                    <setting id="break_rest" string="Short break" company_dependent="1" help="It's only written down. The hours stay as they are.">
+                        <field name="break_rest"/>
+                        <div invisible="not break_rest" class="mt-2">
+                            <field name="break_rest_minutes" style="width: 4rem;"/><span> minutes, paid</span>
+                        </div>
+                    </setting>
+                    <setting id="break_due" string="When a meal break is due" company_dependent="1" invisible="not break_meal"
+                             help="Rules for breaks differ from place to place, and sometimes from job to job. These numbers are only a start: please look up what applies to you.">
+                        <span>After </span><field name="break_due" widget="float_time" style="width: 4rem;"/><span> of work without one</span>
+                        <div class="mt-2">
+                            <field name="break_remind" class="oe_inline"/><label for="break_remind" string="Remind people"/>
+                            <span invisible="not break_remind"><field name="break_ahead" style="width: 4rem;"/> minutes before</span>
+                        </div>
+                    </setting>
+                    <setting id="break_gone" string="Not back from a break" company_dependent="1" invisible="not break_meal" help="Whoever isn't back by then has gone home. Attendances, Breaks shows them, and a manager can put it right there.">
+                        <span>Gone home after </span><field name="break_gone" style="width: 4rem;"/><span> hours</span>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>

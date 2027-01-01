@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="clock_breaks.TabletNames" t-inherit="clock_in_tablet.Names" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('o_tablet_name')]" position="attributes">
+            <attribute name="t-att-data-break">this.breakOf(person) and this.breakOf(person).kind</attribute>
+        </xpath>
+        <xpath expr="//button[hasclass('o_tablet_name')]//em" position="replace">
+            <em t-if="this.breakOf(person)" class="o_on_break" t-out="this.breakText(person)"/>
+            <em t-elif="person.since" t-out="this.sinceText(person)"/>
+        </xpath>
+    </t>
+
+    <t t-name="clock_breaks.TabletWho" t-inherit="clock_in_tablet.Who" t-inherit-mode="extension">
+        <xpath expr="//p[@t-if='this.state.person.since']" position="replace">
+            <p t-if="this.theirBreak" t-out="this.breakText(this.state.person)"/>
+            <p t-elif="this.state.person.since" t-out="this.sinceText(this.state.person)"/>
+        </xpath>
+    </t>
+
+    <t t-name="clock_breaks.TabletPerson" t-inherit="clock_in_tablet.Person" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='this.forgot']" position="before">
+            <t t-if="this.theirBreak">
+                <t t-if="this.state.breakSure">
+                    <p class="o_ask">Back already? That was <t t-out="this.theirBreak.minutes"/> min.</p>
+                    <button type="button" class="o_big o_in" name="sure" t-att-disabled="!this.ready" t-on-click="() => this.pressBreak('back')">Yes, I'm back</button>
+                    <button type="button" class="o_small" name="stay" t-on-click="() => this.back()">Stay on my break</button>
+                </t>
+                <t t-else="">
+                    <button type="button" class="o_big o_in" name="back" t-att-disabled="!this.ready" t-on-click="() => this.pressBreak('back')">I'm back</button>
+                    <button t-if="this.theirBreak.kind === 'meal'" type="button" class="o_small" name="home" t-att-disabled="!this.ready" t-on-click="() => this.pressBreak('home')">I'm not coming back today</button>
+                    <button t-else="" type="button" class="o_small" name="out" t-att-disabled="!this.ready" t-on-click="() => this.press('out')">Clock out</button>
+                </t>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-if='this.forgot']" position="attributes">
+            <attribute name="t-if"/>
+            <attribute name="t-elif">this.forgot</attribute>
+        </xpath>
+        <xpath expr="//button[hasclass('o_not_me')]" position="before">
+            <div t-if="this.breakButtons.length" class="o_tablet_breaks">
+                <button t-foreach="this.breakButtons" t-as="one" t-key="one.kind" type="button" t-att-name="one.kind" t-att-disabled="!this.ready" t-on-click="() => this.pressBreak(one.kind)">
+                    <i class="oi" t-att-data-icon="one.icon" aria-hidden="true"/>
+                    <b t-out="one.name"/>
+                    <span t-out="one.text"/>
+                </button>
+            </div>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,179 @@
+.o_breaks_scroll { overflow: auto; }
+
+.o_breaks {
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 1.5rem;
+
+    h1 { margin: 0; font-size: 1.75rem; font-weight: 650; }
+    h2 { margin: 0 0 .75rem; font-size: 1.15rem; font-weight: 650; }
+
+    header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5rem 1rem;
+        margin-bottom: 1.5rem;
+
+        p { flex-basis: 100%; margin: 0; color: $text-muted; }
+        .btn-link { padding: 0 .25rem; }
+    }
+    .o_breaks_turn { display: flex; gap: .35rem; }
+    .o_breaks_only { margin-inline-start: auto; }
+}
+
+// ------------------------------------------------------------ who didn't come back
+.o_breaks_missing {
+    margin-bottom: 1.75rem;
+
+    article {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem 1.5rem;
+        padding: 1rem 1.25rem;
+        border: 1px solid #e7a45f;
+        border-radius: .75rem;
+        background: rgba(231, 164, 95, .14);
+
+        + article { margin-top: .5rem; }
+        b { display: block; font-size: 1.1rem; }
+    }
+    form, .o_breaks_say { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
+    label { font-weight: 500; }
+    label small { font-weight: 400; color: $text-muted; }
+    input { width: 8.5rem; margin-top: .2rem; }
+    .btn { min-height: 2.5rem; }
+}
+
+// ------------------------------------------------------------ the week
+.o_breaks table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+
+    thead th {
+        padding: .5rem .75rem;
+        color: $text-muted;
+        font-weight: 500;
+        span { margin-inline-end: .35rem; }
+        b { font-weight: 600; }
+        &.o_today { color: $o-main-text-color; }
+        &.o_today b { padding: .1rem .45rem; border-radius: 1rem; background: #155e6b; color: #fff; }
+    }
+    th:first-child { width: 11rem; padding-inline-start: 0; }
+    tbody th { font-weight: 600; vertical-align: top; padding: .9rem .75rem; }
+    tbody tr > * { border-top: 1px solid $border-color; }
+    td { padding: .2rem; vertical-align: top; height: 5.25rem; }
+    .o_sum { width: 5.5rem; padding: .9rem .75rem; text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    td button {
+        display: flex;
+        align-items: flex-start;
+        width: 100%;
+        height: 100%;
+        padding: .65rem .55rem;
+        border: 0;
+        border-radius: .6rem;
+        background: none;
+        color: inherit;
+        text-align: start;
+
+        &:hover { background: rgba(21, 94, 107, .1); }
+    }
+    td.o_today { background: rgba(21, 94, 107, .05); }
+}
+
+.o_breaks_cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .15rem .6rem;
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+
+    strong { flex-basis: 100%; font-size: 1.15rem; font-weight: 650; line-height: 1.2; }
+    &.o_running strong::after { content: ""; display: inline-block; width: .5rem; height: .5rem; margin-inline-start: .4rem; border-radius: 50%; background: #2f8a4c; vertical-align: .1em; }
+    .o_away, .o_rest { color: $text-muted; white-space: nowrap; .oi { margin-inline-end: .2rem; font-size: .95em; vertical-align: -.1em; } }
+
+    em {
+        max-width: 100%; // "No second break yet" takes two lines in a narrow column
+        padding: .05rem .5rem;
+        border-radius: .75rem;
+        background: #f6cfc4;
+        color: #7c1f10;
+        font-size: .9em;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 1.35;
+        &[data-mark=late], &[data-mark=rest] { background: #fbe3c6; color: #6b3a08; }
+    }
+}
+
+.o_breaks_empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .35rem;
+    padding: 4rem 1rem;
+    text-align: center;
+
+    .oi { font-size: 3rem; color: #155e6b; }
+    b { font-size: 1.25rem; }
+    span { max-width: 28rem; color: $text-muted; }
+}
+
+// ------------------------------------------------------------ on a phone: one day at a time
+.o_breaks.o_small {
+    padding: 1rem;
+
+    h1 { font-size: 1.4rem; flex: 1; white-space: nowrap; }
+    .o_breaks_turn .btn { min-height: 2.75rem; }
+    .o_breaks_only { margin: 0; min-height: 2.75rem; }
+    .o_breaks_missing .btn { min-height: 2.75rem; }
+    .o_breaks_say, .o_breaks_say .btn { flex: 1; white-space: nowrap; }
+}
+
+.o_breaks_days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: .25rem;
+    margin-bottom: 1.25rem;
+
+    button {
+        position: relative;
+        padding: .4rem 0 .6rem;
+        border: 0;
+        border-radius: .6rem;
+        background: none;
+        color: inherit;
+        line-height: 1.25;
+
+        span { display: block; font-size: .8rem; opacity: .8; }
+        b { font-size: 1.15rem; }
+        i { position: absolute; left: 50%; bottom: .25rem; width: .4rem; height: .4rem; margin-left: -.2rem; border-radius: 50%; background: #c0442c; }
+        &.o_today b { text-decoration: underline; text-underline-offset: .2em; }
+        &.o_active { background: #155e6b; color: #fff; i { background: #ffc2b3; } }
+    }
+}
+
+.o_breaks_line {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: .25rem 1rem;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: .8rem 0;
+    border: 0;
+    border-top: 1px solid $border-color;
+    background: none;
+    color: inherit;
+    text-align: start;
+
+    > b { font-size: 1.05rem; font-weight: 600; }
+    .o_breaks_cell { justify-content: end; max-width: 11rem; strong { text-align: end; } }
+}
+.o_breaks_none { color: $text-muted; }

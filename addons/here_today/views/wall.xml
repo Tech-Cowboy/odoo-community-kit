@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="wall" name="Who is here, on the wall">
+        <t t-set="head">
+            <title>Here today</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+            <meta name="theme-color" content="#0e3f49"/>
+            <meta name="robots" content="noindex, nofollow"/>
+            <t t-call-assets="here_today.assets_wall"/>
+            <script type="text/javascript">
+                odoo.define("here_today.start", ["@here_today/wall/wall"], (require) => require("@here_today/wall/wall").start(<t t-out="json.dumps(info)"/>));
+            </script>
+        </t>
+        <t t-call="web.layout" html_data="{'lang': info['lang']}" head="head">
+            <body class="o_here_wall_body"/>
+        </t>
+    </template>
+</odoo>
