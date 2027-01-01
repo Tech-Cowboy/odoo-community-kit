@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_page" model="ir.actions.client">
+        <field name="name">Nightly Backup</field>
+        <field name="tag">nightly_backup.page</field>
+        <field name="path">nightly-backup</field>
+    </record>
+
+    <record id="action_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{"module": "nightly_backup"}</field>
+    </record>
+
+    <menuitem id="menu_root" name="Nightly Backup" sequence="500" web_icon="nightly_backup,static/description/icon.png" groups="base.group_system"/>
+    <menuitem id="menu_page" name="Backups" parent="menu_root" action="action_page" sequence="1"/>
+    <menuitem id="menu_settings" name="Settings" parent="menu_root" action="action_settings" sequence="2"/>
+</odoo>

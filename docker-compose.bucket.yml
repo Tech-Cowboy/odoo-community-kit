@@ -1,0 +1,15 @@
+# A bucket on this computer, only to practice with: no account, no costs. It is on the same disk as everything else, so it is no real backup.
+# The server in it is RustFS, https://github.com/rustfs/rustfs (Apache 2.0). Its page: http://localhost:9001
+services:
+  bucket:
+    image: rustfs/rustfs:1.1.0
+    environment:
+      RUSTFS_ACCESS_KEY: ${BUCKET_KEY}
+      RUSTFS_SECRET_KEY: ${BUCKET_SECRET}
+    ports:
+      - "127.0.0.1:9001:9001"         # its page, on this computer only
+    volumes:
+      - bucket:/data
+
+volumes:
+  bucket:

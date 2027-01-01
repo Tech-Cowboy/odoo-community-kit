@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- This only looks at the list of backups. The backups themselves are made by the helper, because a scheduled job may not take that long. -->
+    <record id="cron_watch" model="ir.cron">
+        <field name="name">Nightly Backup: tell the administrators if a night is missing</field>
+        <field name="model_id" ref="model_nightly_backup"/>
+        <field name="state">code</field>
+        <field name="code">model._watch()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>

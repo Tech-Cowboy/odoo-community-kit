@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="message">
+        <div style="max-width: 560px; font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #222222;">
+            <p t-foreach="texts" t-as="text" style="margin: 0 0 12px 0; white-space: pre-line;" t-att-style="text_first and 'margin: 0 0 12px 0; font-size: 18px; font-weight: bold;'" t-out="text"/>
+            <p style="margin: 20px 0 0 0;"><a t-att-href="url" style="display: inline-block; padding: 10px 18px; border-radius: 4px; background: #155e6b; color: #ffffff; font-weight: bold; text-decoration: none;" t-out="button"/></p>
+        </div>
+    </template>
+</odoo>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="nightly_backup.Page">
+        <Layout className="'o_nightly_backup'">
+            <div t-if="this.data" class="o_nb_page" t-att-data-kind="this.data.kind">
+                <section class="o_nb_state">
+                    <div class="o_nb_sign"><i class="oi" t-att-data-icon="this.icons[this.data.kind]" aria-hidden="true"/></div>
+                    <div class="o_nb_words" role="status">
+                        <h1 t-out="this.data.title"/>
+                        <p t-if="this.data.kind === 'good'">Everything of the last backup was read back and compared.</p>
+                        <p t-if="this.data.text" t-out="this.data.text"/>
+                        <p t-if="this.data.said" class="o_nb_said" t-out="this.data.said"/>
+                        <p t-if="this.data.uncleared" class="o_nb_note" name="uncleared">The new backup is fine, but older ones could not be cleared away. <b><t t-out="this.data.uncleared.title"/>.</b> <t t-out="this.data.uncleared.text"/> <t t-out="this.data.uncleared.said"/></p>
+                        <p t-if="this.data.failed" class="o_nb_again">Next try: <b t-out="this.calendar(this.data.next)"/></p>
+                        <ol t-if="this.data.step" class="o_nb_steps">
+                            <li t-foreach="this.steps" t-as="step" t-key="step.name" t-att-data-step="step.state">
+                                <i class="oi" t-att-data-icon="{ done: 'check', now: 'autorenew', next: 'circle' }[step.state]" aria-hidden="true"/>
+                                <span t-out="step.text"/><b t-if="step.size" t-out="step.size"/>
+                            </li>
+                        </ol>
+                    </div>
+                    <div t-if="this.data.kind !== 'busy'" class="o_nb_buttons">
+                        <button t-if="this.data.setup" class="btn btn-primary" name="settings" t-on-click="() => this.settings()">Set it up</button>
+                        <button t-if="this.data.trial" class="btn btn-secondary" name="now" t-att-disabled="this.state.busy" t-on-click="() => this.press('back_up_now')">Back up now</button>
+                        <button t-if="this.data.trial" class="btn btn-primary" name="try" t-att-disabled="this.state.busy" t-on-click="() => this.press('try_it_out')">Try it out again</button>
+                        <button t-if="this.data.failed" class="btn btn-secondary" name="settings" t-on-click="() => this.settings()">Settings</button>
+                        <button t-if="this.data.other" class="btn btn-primary" name="take_over" t-att-disabled="this.state.busy" t-on-click="() => this.takeOver()">This server takes over</button>
+                        <button t-if="this.data.lost" class="btn btn-secondary" name="go_on" t-att-disabled="this.state.busy" t-on-click="() => this.goOn()">Go on without them</button>
+                        <button t-if="this.data.lost" class="btn btn-primary" name="now" t-att-disabled="this.state.busy" t-on-click="() => this.press('back_up_now')">Look again now</button>
+                        <button t-if="this.data.failed and !this.data.other" class="btn btn-primary" name="now" t-att-disabled="this.state.busy" t-on-click="() => this.press('back_up_now')">Try again now</button>
+                        <button t-if="this.data.kind === 'good'" class="btn btn-primary" name="now" t-att-disabled="this.state.busy" t-on-click="() => this.press('back_up_now')">Back up now</button>
+                    </div>
+                    <dl t-if="this.data.last" class="o_nb_facts">
+                        <div name="last" t-att-class="{ o_nb_late: this.late }"><dt><t t-if="this.data.kind === 'bad'">Last good backup</t><t t-else="">Last backup</t></dt><dd t-out="this.ago(this.data.last.started)"/><span t-out="this.day(this.data.last.started) + ', ' + this.time(this.data.last.started)"/></div>
+                        <div name="size"><dt>Size</dt><dd t-out="this.data.last.size"/><span><t t-if="this.data.last.encrypted">encrypted</t><t t-else="">not encrypted</t></span></div>
+                        <div name="inside"><dt>In it</dt><dd><t t-out="this.number(this.data.last.records)"/> records</dd><span><t t-out="this.number(this.data.last.files)"/> files, <b t-if="this.data.last.missing" class="o_nb_missing"><t t-out="this.number(this.data.last.missing)"/> missing</b><t t-else="">none missing</t></span></div>
+                        <div name="next"><dt><t t-if="this.data.failed">Next try</t><t t-else="">Next one</t></dt><dd t-out="this.fromNow(this.data.next)"/><span t-out="this.day(this.data.next) + ', ' + this.time(this.data.next)"/></div>
+                    </dl>
+                </section>
+
+                <section t-if="this.data.last" class="o_nb_nights">
+                    <div class="o_nb_head"><h2>The last <t t-out="this.data.nights.length"/> nights</h2><span t-out="this.counted"/></div>
+                    <div class="o_nb_strip" role="img" t-att-aria-label="this.counted">
+                        <i t-foreach="this.data.nights" t-as="night" t-key="night.day" t-att-data-night="night.state" t-att-title="this.nightTitle(night)"/>
+                    </div>
+                </section>
+
+                <div t-if="this.data.place.kind" class="o_nb_columns">
+                    <section class="o_nb_list">
+                        <h2>Backups you can go back to</h2>
+                        <p t-if="!this.data.lines.length" class="text-muted">The first one shows up here in a moment.</p>
+                        <div t-foreach="this.lines" t-as="line" t-key="line.id" class="o_nb_line" t-att-data-state="line.state">
+                            <i class="oi" t-att-data-icon="line.state === 'good' ? 'check_circle' : 'warning'" aria-hidden="true"/>
+                            <div class="o_nb_when">
+                                <b><t t-out="this.day(line.started)"/>, <t t-out="this.time(line.started)"/></b>
+                                <span t-out="this.about(line)"/>
+                            </div>
+                            <span t-if="line.state === 'good'" class="o_nb_size" t-out="line.size"/>
+                            <button t-if="line.state === 'good'" class="btn btn-secondary" name="bring_back" t-on-click="() => this.bringBack(line)">Bring back</button>
+                        </div>
+                        <button t-if="this.data.lines.length &gt; this.lines.length" class="btn btn-link" name="all" t-on-click="() => this.showAll()">Show all <t t-out="this.data.lines.length"/></button>
+                    </section>
+
+                    <div class="o_nb_side">
+                        <section name="sheet" t-att-data-sheet="this.sheet">
+                            <h2><i class="oi" t-att-data-icon="{ saved: 'check_circle', later: 'info' }[this.sheet] or 'warning'" aria-hidden="true"/>Emergency sheet</h2>
+                            <p t-if="this.sheet === 'later'">Save it as soon as a backup has worked. Then the right key is on it.</p>
+                            <p t-elif="this.sheet === 'saved'">You have saved it. With it, everything comes back, even if this server is gone.</p>
+                            <p t-elif="this.sheet === 'old'">Something on it has changed since you saved it. Save it once more, and keep the old one for the older backups.</p>
+                            <p t-else="">If this server is gone, so are your key and your passphrase. Save them on this sheet, and keep it somewhere else.</p>
+                            <button class="btn" t-att-class="['saved', 'later'].includes(this.sheet) ? 'btn-secondary' : 'btn-primary'" name="sheet" t-on-click="() => this.saveSheet()"><i class="oi" data-icon="download" aria-hidden="true"/> Save the sheet</button>
+                        </section>
+                        <section name="trial">
+                            <h2>Does it come back?</h2>
+                            <p t-if="this.data.broken and this.data.kind !== 'busy'">The last try didn't work. After the next backup, it is tried again by itself.</p>
+                            <p t-elif="this.tried"><t t-out="this.tried"/></p>
+                            <p t-elif="!this.data.skipped">Nobody has tried it yet. This brings the newest one back as a copy, compares everything, and deletes the copy again.</p>
+                            <p t-if="this.data.skipped and this.data.kind !== 'busy'" name="skipped">The newest one could not be tried out on this server: <t t-out="this.data.skipped.title"/>. <t t-out="this.data.skipped.text"/></p>
+                            <p t-if="this.data.sunday" class="text-muted">It is tried every Sunday by itself.</p>
+                            <p t-else="" class="text-muted">In the settings, this can happen by itself every Sunday.</p>
+                            <button class="btn btn-secondary" name="try" t-att-disabled="this.state.busy or !this.data.last or this.data.kind === 'busy'" t-on-click="() => this.tryItOut()">Try it out</button>
+                        </section>
+                        <section name="place">
+                            <h2>Where they go</h2>
+                            <p class="o_nb_place"><i class="oi" t-att-data-icon="this.data.place.kind === 'bucket' ? 'cloud_upload' : 'database'" aria-hidden="true"/><b t-out="this.data.place.name"/><span t-if="this.data.place.host" t-out="this.data.place.host"/></p>
+                            <p t-if="this.data.same_disk" class="o_nb_note">This folder is on the same disk as Odoo. If that disk breaks, the backups are gone too.</p>
+                            <p t-if="!this.data.place.encrypted" class="o_nb_note">They are not encrypted. Whoever gets into this place can read everything.</p>
+                            <p>All of the last <t t-out="this.data.days"/> days are kept<t t-if="this.data.months">, and the first one of each of the last <t t-out="this.data.months"/> months</t>.</p>
+                            <button class="btn btn-secondary" name="settings" t-on-click="() => this.settings()">Settings</button>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </Layout>
+    </t>
+
+    <t t-name="nightly_backup.BringBack">
+        <Dialog title="this.props.title" size="'xl'">
+            <div class="o_nb_dialog">
+                <h3>As a copy, to look something up</h3>
+                <p>It becomes a database of its own next to the real one. No emails go out from it, and nothing happens in it by itself. On your server, in the folder of Odoo:</p>
+                <div class="o_nb_command" data-command="copy"><code t-out="this.copy"/><CopyButton content="this.copy" className="'btn btn-secondary'" copyText="this.words.copy" successText="this.words.copied"/></div>
+                <h3>For real, when the database is gone</h3>
+                <p>People go on working in this one. It needs your emergency sheet, and there must be no other database called <b t-out="this.props.database"/>. Stop Odoo before, and start it again afterwards:</p>
+                <div class="o_nb_command" data-command="real"><code t-out="this.real"/><CopyButton content="this.real" className="'btn btn-secondary'" copyText="this.words.copy" successText="this.words.copied"/></div>
+            </div>
+            <t t-set-slot="footer"><button class="btn btn-primary" t-on-click="() => this.props.close()">Close</button></t>
+        </Dialog>
+    </t>
+
+    <t t-name="nightly_backup.Mark">
+        <button t-if="this.state.words" class="o_nb_mark" t-att-title="this.state.words" t-on-click="() => this.open()">
+            <i class="oi" data-icon="warning" aria-hidden="true"/><span>Backup</span>
+        </button>
+    </t>
+</templates>

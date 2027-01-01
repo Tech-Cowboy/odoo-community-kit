@@ -1,0 +1,331 @@
+// One glance says if all is well: the color, the headline and the time of the last backup come first. Everything else is quieter.
+$nb-good: #1f7a4d;
+$nb-bad: #b3261e;
+$nb-busy: #155e6b;
+
+.o_nightly_backup {
+    background: $o-gray-100;
+
+    .o_nb_page {
+        --nb: #{$o-gray-600};
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 1.5rem 1.5rem 3rem;
+
+        &[data-kind="good"] { --nb: #{$nb-good}; }
+        &[data-kind="bad"] { --nb: #{$nb-bad}; }
+        &[data-kind="busy"] { --nb: #{$nb-busy}; }
+    }
+
+    section {
+        margin-bottom: 1rem;
+        padding: 1.25rem 1.5rem;
+        border: 1px solid $o-gray-300;
+        border-radius: $o-border-radius-lg;
+        background: $o-white;
+
+        h2 {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            margin: 0 0 .75rem;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        p {
+            margin-bottom: .75rem;
+        }
+    }
+
+    .o_nb_state {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 0 1.25rem;
+        padding: 0;
+        overflow: hidden;
+        border-top: 6px solid var(--nb);
+
+        > .o_nb_sign {
+            margin: 1.5rem 0 1.5rem 1.5rem;
+            display: grid;
+            place-items: center;
+            width: 4rem;
+            height: 4rem;
+            border-radius: 50%;
+            background: var(--nb);
+            color: #fff;
+            font-size: 2.25rem;
+        }
+
+        .o_nb_words {
+            align-self: center;
+            padding: 1.25rem 0;
+
+            h1 {
+                margin: 0;
+                font-size: 1.75rem;
+                font-weight: 650;
+                line-height: 1.2;
+            }
+
+            p {
+                margin: .35rem 0 0;
+                font-size: 1rem;
+            }
+        }
+
+        .o_nb_said {
+            color: $o-gray-700;
+            font-family: $font-family-monospace;
+            font-size: .85rem !important;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+
+        .o_nb_buttons {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            align-self: center;
+            justify-content: flex-end;
+            gap: .5rem;
+            padding: 1.25rem 1.5rem 1.25rem 0;
+
+            .btn {
+                min-height: 2.75rem;
+                padding-inline: 1.25rem;
+            }
+        }
+    }
+
+    [data-kind="busy"] .o_nb_sign .oi {
+        animation: o_nb_turn 2.4s linear infinite;
+    }
+
+    .o_nb_steps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .35rem 1.5rem;
+        margin: .6rem 0 0;
+        padding: 0;
+        list-style: none;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            color: $o-gray-600;
+
+            &[data-step="done"] .oi { color: $nb-good; }
+
+            &[data-step="now"] {
+                color: $o-gray-900;
+                font-weight: 600;
+            }
+
+            b { font-variant-numeric: tabular-nums; }
+        }
+    }
+
+    .o_nb_facts {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin: 0;
+        border-top: 1px solid $o-gray-300;
+
+        > div {
+            padding: 1rem 1.5rem;
+
+            + div { border-left: 1px solid $o-gray-300; }
+        }
+
+        dt, span {
+            color: $o-gray-700;
+            font-size: .875rem;
+            font-weight: 400;
+        }
+
+        dd {
+            margin: .1rem 0 0;
+            font-size: 1.25rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .o_nb_facts .o_nb_late dd,
+    .o_nb_facts .o_nb_missing {
+        color: $nb-bad;
+    }
+
+    .o_nb_head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0 1rem;
+
+        span { color: $o-gray-700; }
+    }
+
+    .o_nb_strip {
+        display: flex;
+        gap: 4px;
+
+        i {
+            flex: 1 1 0;
+            height: 2.25rem;
+            border-radius: 3px;
+            background: $o-gray-200;
+
+            &[data-night="good"] { background: $nb-good; }
+            &[data-night="failed"], &[data-night="missing"] { background: $nb-bad; }
+        }
+    }
+
+    .o_nb_columns {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: start;
+        gap: 0 1rem;
+    }
+
+    .o_nb_line {
+        display: flex;
+        align-items: center;
+        gap: .85rem;
+        min-height: 3.75rem;
+        border-top: 1px solid $o-gray-200;
+
+        > .oi {
+            color: $nb-good;
+            font-size: 1.35rem;
+        }
+
+        &[data-state="failed"] > .oi { color: $nb-bad; }
+
+        .o_nb_when {
+            flex: 1 1 auto;
+            min-width: 0;
+
+            b, span { display: block; }
+            b { font-weight: 600; }
+            span { color: $o-gray-700; font-size: .875rem; }
+        }
+
+        .o_nb_size {
+            color: $o-gray-700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+    }
+
+    .o_nb_side {
+        .btn { min-height: 2.5rem; }
+
+        p:last-of-type { margin-bottom: 1rem; }
+
+        section[name="sheet"] {
+            h2 .oi { color: $o-gray-600; font-size: 1.35rem; }
+            &[data-sheet="saved"] h2 .oi { color: $nb-good; }
+            &[data-sheet="none"], &[data-sheet="old"] {
+                border-color: $nb-bad;
+                h2 .oi { color: $nb-bad; }
+            }
+        }
+    }
+
+    .o_nb_place {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0 .6rem;
+
+        .oi { grid-row: span 2; align-self: center; font-size: 1.5rem; color: $nb-busy; }
+        span { grid-column: 2; color: $o-gray-700; font-size: .875rem; overflow-wrap: anywhere; }
+    }
+
+    .o_nb_note {
+        padding: .5rem .75rem;
+        border-left: 3px solid $nb-bad;
+        background: $o-gray-100;
+    }
+
+    @include media-breakpoint-down(md) {
+        .o_nb_page { padding: .75rem .75rem 2rem; }
+        section { padding: 1rem; }
+        .o_nb_columns { grid-template-columns: minmax(0, 1fr); }
+
+        .o_nb_state {
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: 0 1rem;
+
+            > .o_nb_sign { width: 3rem; height: 3rem; margin: 1.1rem 0 1rem 1rem; font-size: 1.75rem; }
+            .o_nb_words { padding: 1rem 1rem .75rem 0; h1 { font-size: 1.4rem; } }
+            .o_nb_buttons { grid-column: 1 / -1; padding: 0 1rem 1rem; .btn { flex: 1 1 auto; } }
+        }
+
+        .o_nb_steps { flex-direction: column; }
+        .o_nb_facts {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            > div { padding: .75rem 1rem; &:nth-child(3) { border-left: 0; } &:nth-child(n + 3) { border-top: 1px solid $o-gray-300; } }
+            dd { font-size: 1.1rem; }
+        }
+        .o_nb_strip { gap: 2px; }
+        .o_nb_line .btn { min-height: 2.75rem; }
+        // First what somebody has to do, then the list.
+        .o_nb_side { order: -1; }
+    }
+}
+
+.o_nb_dialog {
+    h3 { margin: 1.25rem 0 .35rem; font-size: 1rem; font-weight: 600; }
+    h3:first-child { margin-top: 0; }
+
+    .o_nb_command {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        padding: .75rem;
+        border-radius: $o-border-radius;
+        background: $o-gray-900;
+
+        code { flex: 1 1 auto; color: $o-white; font-size: .875rem; overflow-wrap: anywhere; }
+        .btn { flex: 0 0 auto; }
+    }
+}
+
+.o_nb_mark {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    height: 100%;
+    padding: 0 .75rem;
+    border: 0;
+    background: $nb-bad;
+    color: #fff;
+    font-weight: 600;
+}
+
+.o_nb_fields {
+    display: grid;
+    grid-template-columns: minmax(6rem, auto) minmax(0, 1fr);
+    align-items: baseline;
+    gap: .35rem 1rem;
+
+    label { margin: 0; }
+    .o_field_widget { width: 100%; margin: 0; }
+}
+
+// A long address has to fit in, and the texts in the empty fields too.
+.o_field_widget[name="nightly_backup_folder"],
+.o_field_widget[name="nightly_backup_passphrase"],
+.o_field_widget[name="nightly_backup_bell"] { width: 100%; }
+
+@keyframes o_nb_turn { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .o_nightly_backup .o_nb_sign .oi { animation: none !important; }
+}

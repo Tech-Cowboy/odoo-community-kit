@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="settings_form" model="ir.ui.view">
+        <field name="name">res.config.settings.nightly.backup</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Nightly Backup" string="Nightly Backup" name="nightly_backup" logo="/nightly_backup/static/description/icon.png" groups="base.group_system">
+                    <field name="nightly_backup_has_secret" invisible="1"/>
+                    <field name="nightly_backup_has_passphrase" invisible="1"/>
+                    <block title="Where the backups go" name="nightly_backup_where">
+                        <setting id="nightly_backup_place" string="Place" help="Outside of this server. If the server is lost, everything on it is lost with it.">
+                            <field name="nightly_backup_place" widget="radio"/>
+                        </setting>
+                        <setting id="nightly_backup_bucket" string="The bucket" invisible="nightly_backup_place != 'bucket'"
+                                 help="From Cloudflare R2, Backblaze B2, Amazon S3, or a server of your own. Keep it private, and take a key that can only reach this one bucket.">
+                            <div class="o_nb_fields">
+                                <label for="nightly_backup_address" string="Address"/>
+                                <field name="nightly_backup_address" placeholder="https://s3.us-east-1.amazonaws.com" required="nightly_backup_place == 'bucket'"/>
+                                <label for="nightly_backup_bucket" string="Name"/>
+                                <field name="nightly_backup_bucket" placeholder="nursery-backup" required="nightly_backup_place == 'bucket'"/>
+                                <label for="nightly_backup_key" string="Key"/>
+                                <field name="nightly_backup_key" required="nightly_backup_place == 'bucket'"/>
+                                <label for="nightly_backup_secret" string="Secret key"/>
+                                <div>
+                                    <field name="nightly_backup_secret" password="True" placeholder="Shown only once, when you make the key"
+                                           required="nightly_backup_place == 'bucket' and not nightly_backup_has_secret"/>
+                                    <div class="text-muted small" invisible="not nightly_backup_has_secret">It is saved. Enter it only if you have a new one.</div>
+                                </div>
+                                <label for="nightly_backup_region" string="Region"/>
+                                <field name="nightly_backup_region" placeholder="Leave it empty if you don't know"/>
+                            </div>
+                        </setting>
+                        <setting id="nightly_backup_folder" string="The folder" invisible="nightly_backup_place != 'folder'"
+                                 help="As the helper sees it. In Docker, that is the right side of the line under “volumes”. It has to be on another disk or a network drive.">
+                            <field name="nightly_backup_folder" placeholder="/backups" required="nightly_backup_place == 'folder'"/>
+                        </setting>
+                    </block>
+                    <block title="When, and for how long" name="nightly_backup_when">
+                        <setting id="nightly_backup_hour" string="Every night at" help="If the server is off at that time, the backup is made as soon as it is back.">
+                            <div class="o_nb_fields">
+                                <label for="nightly_backup_hour" string="Hour"/>
+                                <field name="nightly_backup_hour" required="1"/>
+                                <label for="nightly_backup_zone" string="Time zone"/>
+                                <field name="nightly_backup_zone" required="1"/>
+                            </div>
+                        </setting>
+                        <setting id="nightly_backup_keep" string="Keep them" help="Older ones are cleared away after each good backup. The newest one always stays.">
+                            <div class="o_nb_fields">
+                                <label for="nightly_backup_days" string="Days, all of them"/>
+                                <field name="nightly_backup_days"/>
+                                <label for="nightly_backup_months" string="Months, the first of each"/>
+                                <field name="nightly_backup_months"/>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="So that you can rely on them" name="nightly_backup_safe">
+                        <setting id="nightly_backup_encrypt" string="Encrypt the backups" help="Nobody can read them without the passphrase, and you can't either. It is on your emergency sheet.">
+                            <field name="nightly_backup_encrypt"/>
+                            <div invisible="not nightly_backup_encrypt" class="mt-2">
+                                <field name="nightly_backup_passphrase" password="True" placeholder="Leave it empty, and a strong one is made for you" autocomplete="new-password"/>
+                                <div class="text-muted small" invisible="not nightly_backup_has_passphrase">
+                                    There is one. If you enter a new one, it counts from the next backup on, and you need a new emergency sheet.
+                                </div>
+                            </div>
+                        </setting>
+                        <setting id="nightly_backup_sunday" string="Try it every Sunday" help="Brings the newest backup back as a database of its own, compares everything, and deletes that copy again. It needs as much free room as your database and your files.">
+                            <field name="nightly_backup_sunday"/>
+                        </setting>
+                        <setting id="nightly_backup_bell" string="Address to call after each good backup" help="A server that is off can't warn you. A service like Healthchecks.io expects this call every day, and writes to you when it doesn't come.">
+                            <field name="nightly_backup_bell" placeholder="https://hc-ping.com/..."/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

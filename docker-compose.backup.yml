@@ -1,0 +1,17 @@
+# The helper of Nightly Backup: a second small container from the same image as Odoo. It makes the backups and does nothing else.
+# docs/backup.md says how to switch it on.
+services:
+  backup:
+    image: odoo:20.0
+    command: odoo backup
+    depends_on: [db]
+    restart: unless-stopped
+    environment:                      # under these names, Odoo and PostgreSQL's own programs both find the database
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: odoo
+      PGPASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./addons:/mnt/extra-addons
+      - files:/var/lib/odoo           # the same files that Odoo works with
+      # - /mnt/other-disk:/backups    # only if your backups go into a folder: another disk or a network drive
