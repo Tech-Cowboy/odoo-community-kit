@@ -1,6 +1,6 @@
 {
     "name": "Clock in at Work",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "summary": "Staff clock in on their own phone, but only when they are at work",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

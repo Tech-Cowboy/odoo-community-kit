@@ -22,6 +22,16 @@
                             <field name="seen"/>
                         </group>
                     </group>
+                    <field name="wrong_ids" invisible="not wrong_ids" nolabel="1">
+                        <list no_open="1">
+                            <field name="employee_id"/>
+                            <field name="wrong"/>
+                            <field name="last"/>
+                            <field name="until" invisible="not waits"/>
+                            <field name="waits" column_invisible="1"/>
+                            <button name="action_let_in" type="object" string="Let them in again" class="btn-secondary"/>
+                        </list>
+                    </field>
                     <p class="text-muted">
                         Do this on the tablet itself, once: log in there, open this page, and press "Use this device". You're logged out, and the tablet shows
                         the names. The address alone is no use to anybody at home, because only this tablet has the key.

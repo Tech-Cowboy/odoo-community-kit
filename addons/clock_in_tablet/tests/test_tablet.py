@@ -1,9 +1,14 @@
 from datetime import timedelta
 
+from odoo import fields
 from odoo.addons.clock_in_place.tests.common import CHICAGO, ClockCase
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import HttpCase, freeze_time, tagged
 from odoo.tools import mute_logger
+
+
+def plain(text):
+    return text.replace("\u202f", " ").replace("\xa0", " ")
 
 
 @tagged("post_install", "-at_install")
@@ -138,6 +143,51 @@ class TestTablet(ClockCase, HttpCase):
         self.assertIn("don't have a PIN", self.ask("press", person=self.omar.id, want="in")["data"]["message"])
         self.assertFalse(self.omar.attendance_ids)
 
+    def test_many_wrong_pins(self):
+        """Nobody tries out all ten thousand. After five wrong ones this person waits, also with the right one, and nobody else does."""
+        self.hannah.pin, self.omar.pin = "2468", "1357"
+        self.set_up()
+        with freeze_time("2026-03-02 15:00:10"):
+            for _once in range(4):
+                self.assertIn("isn't right", self.ask("press", person=self.hannah.id, want="in", pin="1111")["wrong"])
+            self.assertIn("at 9:02", self.ask("left", person=self.hannah.id, left="2026-03-02 14:00:00", pin="1111")["wrong"], "by the clock on that wall")
+            self.assertIn("Too many", self.ask("press", person=self.hannah.id, want="in", pin="2468")["wrong"])
+            self.assertTrue(self.ask("press", person=self.omar.id, want="in", pin="1357")["since"])
+        counted = self.env["clock.tablet.wrong"].search([("employee_id", "=", self.hannah.id)])
+        self.assertEqual((counted.wrong, counted.tablet_id), (5, self.tablet), "while somebody waits, nothing is counted")
+        with freeze_time("2026-03-02 15:01:11"):
+            self.assertIn("at 9:04", self.ask("press", person=self.hannah.id, want="in", pin="1111")["wrong"], "one more, and it's two minutes")
+        with freeze_time("2026-03-02 15:03:12"):
+            self.assertTrue(self.ask("press", person=self.hannah.id, want="in", pin="2468")["since"])
+        self.assertFalse(counted.exists(), "the right one, and it starts from the beginning")
+
+    def test_wrong_pins_wait_longer(self):
+        """A quarter of an hour at most. After half a day without a wrong one, it starts again."""
+        tries, now = self.env["clock.tablet.wrong"], fields.Datetime.to_datetime("2026-03-02 15:00:00")
+        waits = []
+        for _once in range(12):
+            with freeze_time(now):
+                until = tries._try(self.tablet, self.hannah, False)
+                waits.append(round((until - now).total_seconds() / 60) if until else 0)
+                now = max(until or now, now) + timedelta(seconds=1)
+        self.assertEqual(waits, [0, 0, 0, 0, 1, 2, 4, 8, 15, 15, 15, 15])
+        with freeze_time(now + timedelta(hours=13)):
+            self.assertFalse(tries._try(self.tablet, self.hannah, False))
+            self.assertEqual(tries.search([("employee_id", "=", self.hannah.id)]).wrong, 1)
+
+    def test_let_them_in(self):
+        """A manager does that on the page of the tablet, and nobody else."""
+        for _once in range(5):
+            self.env["clock.tablet.wrong"]._try(self.tablet, self.hannah, False)
+        counted = self.tablet.with_user(self.dana_user).wrong_ids
+        self.assertTrue(counted.waits)
+        with self.assertRaises(AccessError):
+            counted.with_user(self.owen_user).action_let_in()
+        with self.assertRaises(AccessError):
+            counted.wrong = 0
+        counted.action_let_in()
+        self.assertFalse(self.env["clock.tablet.wrong"]._try(self.tablet, self.hannah, True))
+
     # ------------------------------------------------------------ hours of the day
     def today(self, now, *hours, person=None):
         """What "Goodbye" says for somebody who came and left at these times."""
@@ -188,3 +238,20 @@ class TestTablet(ClockCase, HttpCase):
         self.assertEqual((answer["since"], answer["manager"]), (False, "Dana"))
         self.assertEqual((hours.state, hours.said, hours.out_words), ("draft", True, "Said by them"))
         self.assertIn("data", self.ask("left", person=self.other.id, left=str(came)))
+
+    def test_what_the_manager_said(self):
+        """Somebody without a login never sees a message. The tablet tells them, the next time they are here."""
+        self.set_up()
+        with freeze_time("2026-03-03 15:00:00"):
+            self.omar._clock_say("2026-03-02 15:00:00", "2026-03-02 23:30:00", "")
+            said = self.omar.attendance_ids
+            self.assertEqual(self.ask("press", person=self.omar.id, want="in")["news"], [], "nobody has answered yet")
+            said.with_user(self.dana_user).action_validate()
+        with freeze_time("2026-03-03 23:00:00"):
+            for _once in range(2):  # the first answer may get lost on the way
+                news = self.ask("press", person=self.omar.id, want="out")["news"]
+                self.assertEqual([(one["yes"], one["who"], plain(one["when"])) for one in news], [(True, "Dana", "Mon, Mar 2, 9:00 AM – 5:30 PM")], "with the overtime")
+        with freeze_time("2026-03-04 15:00:00"):
+            self.assertEqual(self.ask("press", person=self.omar.id, want="in")["news"], [])
+            said.with_user(self.dana_user).action_refuse()
+            self.assertEqual([one["yes"] for one in self.ask("press", person=self.omar.id, want="in")["news"]], [False], "the last answer counts")

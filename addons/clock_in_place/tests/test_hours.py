@@ -126,7 +126,7 @@ class TestHours(ClockCase):
         self.assertEqual((hours.state, hours.said, hours.said_note), ("draft", True, "Ran for the bus"))
         self.assertEqual((hours.in_words, hours.out_words), ("Nursery, 70 feet", "Said by them"))
         message = hours.message_ids[0]
-        self.assertIn("came Mon, Mar 2, 08:00 AM, left Mon, Mar 2, 04:05 PM", message.body)
+        self.assertIn("came Mon, Mar 2, 8:00 AM, left Mon, Mar 2, 4:05 PM", message.body)
         self.assertEqual(message.partner_ids, self.dana_user.partner_id)
         with self.assertRaises((UserError, AccessError)):
             hours.with_user(self.owen_user).action_validate()
@@ -261,3 +261,32 @@ class TestHours(ClockCase):
     def test_past_midnight(self):
         hours = self.say("2026-03-02 02:00:00", "2026-03-02 09:00:00")
         self.assertEqual(hours.check_out - hours.check_in, timedelta(hours=7))
+
+    # ------------------------------------------------------------ what the manager answered
+    def test_they_hear_the_answer(self):
+        """Once for each answer, with the times as they are on the clock at work, and nothing for what a manager said about themselves."""
+        said = self.say("2026-03-02 13:00:00", "2026-03-02 23:30:00")
+        before = said.message_ids
+        said.with_user(self.dana_user).action_validate()
+        message = said.message_ids - before
+        self.assertEqual((message.author_id, message.notified_partner_ids), (self.dana_user.partner_id, self.owen_user.partner_id))
+        self.assertIn("Dana Whitlock agreed: Mon, Mar 2, 7:00 AM – 5:30 PM counts.", message.body.replace("\u202f", " "), "with the overtime")
+        before = said.message_ids
+        said.with_user(self.dana_user).action_validate()
+        self.assertEqual(said.message_ids, before, "pressed twice")
+        said.with_user(self.dana_user).action_refuse()
+        self.assertIn("didn't agree", (said.message_ids - before).body)
+        hers = self.say("2026-03-02 13:00:00", "2026-03-02 20:00:00", user=self.dana_user)
+        before = hers.message_ids
+        hers.with_user(self.dana_user).action_validate()
+        self.assertEqual(hers.message_ids, before)
+
+    def test_only_what_was_said(self):
+        """Whoever validates a whole month of hours from the clock doesn't send a message for each day."""
+        with freeze_time("2026-03-02 14:00:00"):
+            self.press(AT_WORK)
+        with freeze_time("2026-03-02 20:00:00"):
+            hours = self.press(AT_WORK)
+        before = hours.message_ids
+        hours.with_user(self.dana_user).action_validate()
+        self.assertEqual((hours.message_ids, hours.said_by_id.id), (before, False))

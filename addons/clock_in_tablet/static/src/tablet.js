@@ -167,7 +167,12 @@ export class Tablet extends Component {
         if (kind !== "said") {
             this.state.pin = "";
         }
-        this.wait(kind === "said" ? IDLE : this.props.info.stay);
+        this.wait(this.stay);
+    }
+    /** How long the last page stays. Longer if there is something to read. */
+    get stay() {
+        const { kind, news } = this.state.answer;
+        return kind === "said" ? IDLE : this.props.info.stay + 5 * (news || []).length;
     }
 
     // ------------------------------------------------------------ forgot to clock out
@@ -208,6 +213,11 @@ export class Tablet extends Component {
             out: () => [_t("Out at %s. Today:", short(deserializeDateTime(until))), hours],
             said: () => [manager ? _t("%s has a look, then it counts.", manager) : _t("A manager has a look, then it counts."), ""],
         }[kind]();
+    }
+
+    /** What a manager answered since they said when they came or left. */
+    get news() {
+        return (this.state.answer.news || []).map(({ yes, who, when }) => ({ yes, text: yes ? _t("%(who)s agreed: %(when)s counts.", { who, when }) : _t("%(who)s didn't agree to %(when)s. Please talk to each other.", { who, when }) }));
     }
 
     // ------------------------------------------------------------ the tablet itself

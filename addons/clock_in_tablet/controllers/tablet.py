@@ -1,7 +1,9 @@
 """The page of the tablet, and what it asks. All of it needs the key that the tablet got when a manager set it up."""
 from datetime import timedelta
+from hmac import compare_digest
 
 from odoo import _, fields, http
+from odoo.addons.clock_in_place.models.attendance import clock_time
 from odoo.exceptions import UserError
 from odoo.http import request
 from odoo.http.session import logout
@@ -79,24 +81,35 @@ class Tablet(http.Controller):
             raise UserError(_("Please try again. If that doesn't help, tell a manager."))
         if not employee.pin and tablet.company_id.attendance_kiosk_use_pin:
             raise UserError(_("You don't have a PIN yet. Please ask a manager for one."))
-        return tablet, employee, not employee.pin or employee.pin == pin
+        if not employee.pin or not pin:
+            return tablet, employee, not employee.pin
+        right = isinstance(pin, str) and compare_digest(employee.pin.encode(), pin.encode())
+        return tablet, employee, not request.env["clock.tablet.wrong"]._try(tablet, employee, right) and right
+
+    def _wrong(self, employee):
+        """What somebody reads after a PIN that didn't count."""
+        found = request.env["clock.tablet.wrong"].sudo().search([("employee_id", "=", employee.id)])
+        if not found.waits:
+            return {"wrong": _("That PIN isn't right. Please try again.")}
+        again = clock_time(request.env, found.until + timedelta(minutes=1), found.tablet_id.place_id.tz or "UTC")
+        return {"wrong": _("Too many wrong PINs. Please try again at %s, or ask a manager.", again)}
 
     @http.route("/clock/tablet/press", type="jsonrpc", auth="public")
     def press(self, person, want, pin=""):
         """"want" is what the button said. If the answer to an earlier press got lost on the way, the second one doesn't undo the first."""
         tablet, employee, right = self._person(person, pin)
         if not right:
-            return {"wrong": _("That PIN isn't right. Please try again.")}
+            return self._wrong(employee)
         if want == ("out" if employee.attendance_state == "checked_in" else "in"):
             employee._attendance_action_change({"mode": "kiosk", "clock_at": tablet.place_id})
-        return {**self._state(employee), **employee._clock_today(tablet.place_id)}
+        return {**self._state(employee), **employee._clock_today(tablet.place_id), "news": employee._said_news(tablet.place_id.tz)}
 
     @http.route("/clock/tablet/left", type="jsonrpc", auth="public")
     def left(self, person, left, pin=""):
         """Forgot to clock out: when they really left. A manager agrees, then it counts."""
         _tablet, employee, right = self._person(person, pin)
         if not right:
-            return {"wrong": _("That PIN isn't right. Please try again.")}
+            return self._wrong(employee)
         if employee.attendance_state == "checked_in":
             employee._clock_say(employee.last_check_in, left, _("Said at the tablet"))
         who = employee._who_agrees()

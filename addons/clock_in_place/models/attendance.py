@@ -1,11 +1,18 @@
 """What is kept about clocking in and out, and who may type in hours by hand."""
+import re
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import format_date, format_time
 
 WHERE = [("here", "At work"), ("anywhere", "May clock in anywhere"), ("unasked", "Not asked")]
 # What only the clock knows. Nobody types that in, also not somebody who may type in their own hours.
-FROM_THE_CLOCK = {"said", "said_note", "source_attendance_id"} | {f"{side}_{name}" for side in ("in", "out") for name in ("mode", "where", "place_id", "meters")}
+FROM_THE_CLOCK = {"said", "said_note", "said_by_id", "said_told", "source_attendance_id"} | {f"{side}_{name}" for side in ("in", "out") for name in ("mode", "where", "place_id", "meters")}
+
+
+def clock_time(env, moment, tz):
+    """"9:00 AM", without the zero that Odoo puts in front of it."""
+    return re.sub(r"^0(?=\d)", "", format_time(env, moment, tz=tz, time_format="short"))
 
 
 class HrAttendance(models.Model):
@@ -21,6 +28,8 @@ class HrAttendance(models.Model):
     out_words = fields.Char("Clocked out", compute="_compute_words")
     said = fields.Boolean("Said afterwards", readonly=True, help="They forgot the clock and said when they came or left.")
     said_note = fields.Char("What they said", readonly=True)
+    said_by_id = fields.Many2one("res.users", "Who answered", readonly=True, copy=False)
+    said_told = fields.Datetime("When they heard the answer", readonly=True, copy=False)
 
     @api.depends("check_out", "said", "source_attendance_id", *(f"{side}_{name}" for side in ("in", "out") for name in ("mode", "where", "place_id", "meters")))
     def _compute_words(self):
@@ -98,9 +107,18 @@ class HrAttendance(models.Model):
             if self._only_the_clock(hours.employee_id):
                 hours.can_edit = hours.employee_id.sudo().company_id.attendance_break_management  # their break is still theirs to write down
 
+    def action_validate(self):
+        waiting = self.sudo().filtered(lambda hours: hours.said and hours.check_out and hours.state != "validated")
+        result = super().action_validate()
+        waiting._tell_answer(_("%(who)s agreed: %(when)s counts."))
+        return result
+
     def action_refuse(self):
         """Refuse a long day, and all of it is refused. The first builds of Odoo 20 forget the overtime they cut off: it would still count."""
-        return super(HrAttendance, self | self._cut_off()).action_refuse()
+        waiting = self.sudo().filtered(lambda hours: hours.said and hours.check_out and hours.state != "refused")
+        result = super(HrAttendance, self | self._cut_off()).action_refuse()
+        waiting._tell_answer(_("%(who)s didn't agree to %(when)s. Talk to each other, or say once more when you came and left."))
+        return result
 
     # ------------------------------------------------------------ forgot the clock
     @api.model
@@ -112,13 +130,30 @@ class HrAttendance(models.Model):
         me._clock_say(came, left, note)
         return True
 
+    def _said_when(self, tz=None):
+        """"Tue, Dec 29, 9:00 AM – 5:15 PM", with the overtime that Odoo cut off."""
+        tz, left = tz or self.employee_id._clock_tz(), max((self | self._cut_off()).mapped("check_out"))
+        day = fields.Datetime.context_timestamp(self.with_context(tz=tz), self.check_in)
+        came, left = (clock_time(self.env, moment, tz) for moment in (self.check_in, left))
+        return f"{format_date(self.env, day, date_format='EEE, MMM d')}, {came} – {left}"
+
+    def _tell_answer(self, text):
+        """A manager answered what somebody said. Whoever has a login gets it as a message, and the others read it at the tablet, the next
+        time they clock in or out there. Nobody hears from themselves."""
+        for hours in self:
+            hours.write({"said_by_id": self.env.uid, "said_told": False})
+            them = hours.employee_id.user_id.filtered("active")
+            if them and them != self.env.user:
+                words = text % {"who": self.env.user.name, "when": hours._said_when()}
+                hours.message_post(body=words, author_id=self.env.user.partner_id.id, partner_ids=them.partner_id.ids, subtype_xmlid="mail.mt_comment")
+
     def _tell_manager(self):
         me = self.employee_id
-        tz = me.company_id.clock_place_ids[:1].tz or self.env.user.tz or me.tz  # not the company's: that one is UTC in a new Odoo
+        tz = me._clock_tz()
 
         def when(moment):
             day = fields.Datetime.context_timestamp(self.with_context(tz=tz), moment)
-            return f"{format_date(self.env, day, date_format='EEE, MMM d')}, {format_time(self.env, moment, tz=tz, time_format='short')}"
+            return f"{format_date(self.env, day, date_format='EEE, MMM d')}, {clock_time(self.env, moment, tz)}"
 
         body = _("%(name)s forgot the clock and says: came %(came)s, left %(left)s. “%(note)s” If that's right, press Validate.",
                  name=me.name, came=when(self.check_in), left=when(self.check_out) if self.check_out else _("not yet"), note=self.said_note or "-")

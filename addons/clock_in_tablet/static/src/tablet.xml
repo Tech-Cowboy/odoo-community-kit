@@ -112,9 +112,12 @@
                 <h1 t-out="this.title"/>
                 <p t-out="this.lines[0]"/>
                 <b t-if="this.lines[1]" t-out="this.lines[1]"/>
+                <ul t-if="this.news.length" class="o_news">
+                    <li t-foreach="this.news" t-as="one" t-key="one_index" t-att-class="{ o_no: !one.yes }"><i class="oi" t-att-data-icon="one.yes ? 'check' : 'close'" aria-hidden="true"/><span t-out="one.text"/></li>
+                </ul>
                 <button t-if="this.state.answer.kind === 'said'" type="button" class="o_big o_in" t-att-disabled="!this.ready" t-on-click.stop="() => this.press('in')">Clock in now</button>
             </div>
-            <i class="o_left" t-attf-style="animation-duration: {{ this.state.answer.kind === 'said' ? 25 : this.props.info.stay }}s"/>
+            <i class="o_left" t-attf-style="animation-duration: {{ this.stay }}s"/>
         </main>
     </t>
 </templates>

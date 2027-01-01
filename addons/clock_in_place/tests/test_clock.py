@@ -58,7 +58,8 @@ class TestClock(ClockCase):
 
     def test_installed_next_to_tracking(self):
         """Odoo's tracking goes off when the package is installed, also in a company that is archived at that moment."""
-        closed = self.env["res.company"].create({"name": "Closed for the winter", "active": False, "clock_private": False, "attendance_device_tracking": True})
+        closed = self.env["res.company"].create({"name": "Closed for the winter", "clock_private": False, "attendance_device_tracking": True})
+        closed.active = False
         keep_no_positions(self.env)
         self.assertFalse(closed.attendance_device_tracking)
 

@@ -1,6 +1,6 @@
 {
     "name": "Clock in: Tablet at the Wall",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.1.0",
     "summary": "One tablet for everybody without a phone: tap your name, and you're in",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

@@ -1,6 +1,6 @@
 """The break button on the tablet of "Clock in: Tablet at the Wall", if that is installed. The key of the tablet, the PIN and the workplace
 are its own business, so all of that is asked there."""
-from odoo import _, fields, http
+from odoo import fields, http
 from odoo.http import request
 
 
@@ -31,7 +31,7 @@ class BreakTablet(http.Controller):
         wall = self._wall()
         tablet, employee, right = wall._person(person, pin)
         if not right:
-            return {"wrong": _("That PIN isn't right. Please try again.")}
+            return wall._wrong(employee)
         before = employee._breaks_now().get(employee.id)
         employee._break_press(want, {"mode": "kiosk", "clock_at": tablet.place_id})
         on = employee._breaks_now().get(employee.id) or before

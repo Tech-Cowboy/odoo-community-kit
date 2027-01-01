@@ -24,7 +24,7 @@ class HrEmployee(models.Model):
         """{employee id: {"kind": "meal" or "rest", "since", "minutes": how long it is meant to be}} for those who are on a break right now."""
         now, people, found = fields.Datetime.now(), self.sudo(), {}
         for person, stretches in people.env["hr.attendance"]._stretches(people, now - timedelta(hours=12)).items():
-            company, last = people.browse(person).company_id, stretches[-1]
+            company, last = people.browse(person).with_prefetch(people.ids).company_id, stretches[-1]
             if last.stop and last.to_break and now - last.stop < company._break_rules()[2]:
                 found[person] = {"kind": "meal", "since": last.stop, "minutes": company.break_meal_minutes}
         for rest in people.env["clock.rest"].search([("employee_id", "in", people.ids), ("stop", "=", False), ("attendance_id.check_out", "=", False)]):
@@ -36,7 +36,7 @@ class HrEmployee(models.Model):
         it runs, and "in since" that time would sound like the beginning of their day."""
         now, people, found = fields.Datetime.now(), self.sudo(), {}
         for person, stretches in people.env["hr.attendance"]._stretches(people, now - timedelta(days=1)).items():
-            shift = shifts(stretches, people.browse(person).company_id._break_rules()[2])[-1]
+            shift = shifts(stretches, people.browse(person).with_prefetch(people.ids).company_id._break_rules()[2])[-1]
             if len(shift) > 1 and not shift[-1].stop:
                 found[person] = shift[-1].start
         return found

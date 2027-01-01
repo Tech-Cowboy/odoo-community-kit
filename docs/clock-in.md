@@ -111,6 +111,8 @@ The page keeps the screen on. Where the browser can't do that, a line at the bot
 
 Everybody can tap every name, like at any time clock with cards. If you don't want that, give people a PIN on their employee page, under **Settings**.
 
+After five wrong PINs in a row, the button of this one person waits: a minute at first, then longer, up to 15 minutes. Everybody else goes on clocking in. If it was them and not somebody who was guessing, open the tablet under Attendances > Configuration > **Tablets**, and press **Let them in again**.
+
 ## 4. Use it
 
 | To do this | Do that |
@@ -119,7 +121,7 @@ Everybody can tap every name, like at any time clock with cards. If you don't wa
 | Clock in or out at the tablet | Tap your name, then **Clock in** or **Clock out**. Many names? Tap your first letter. |
 | Say when you really came or left | On the phone: the dot, then **Forgot the clock?** At the tablet: your name, then **I forgot to clock out** |
 | Say it again, because a time was wrong | The same way. The new times take the place of the old ones, as long as no manager agreed, and also after **Refuse** |
-| Agree with it | Attendances > Management > **Forgot the clock**, then **Agree** or **Refuse**. It counts once you agree. Are you the approver of some people only? Then it's one step higher up: Attendances > **Forgot the clock** |
+| Agree with it | Attendances > Management > **Forgot the clock**, then **Agree** or **Refuse**. It counts once you agree, and they read your answer the next time they clock in or out. Are you the approver of some people only? Then it's one step higher up: Attendances > **Forgot the clock** |
 | Set who agrees for somebody | Employees > the person > **Settings**, under Approvers: **Attendance** |
 | Let the driver clock in anywhere | Employees > the person > **Settings** > **May clock in anywhere** |
 | Let somebody clock in elsewhere today | The same place: **Anywhere, on this day only** |
@@ -169,13 +171,15 @@ Run them on a copy of your server, not next to your real database.
 
 ## What was tested, and what wasn't
 
-Tested on Odoo 20 Community in Docker, on new databases: 63 automatic tests, and setting up and using the phones and the tablet in a real browser (Chromium) that pretended to be at made-up places. That includes: too far away, location not allowed, a phone that only knows roughly where it is, no internet, calls to the server that skip the page, typing in hours by hand, a company on UTC, night shifts and long days, a wrong PIN, a tablet that was lost, Odoo's own kiosk, and 300 people on the tablet. The tests also ran next to the timelines of this kit.
+Tested on Odoo 20 Community in Docker, on new databases: 69 automatic tests, and setting up and using the phones and the tablet in a real browser (Chromium) that pretended to be at made-up places. That includes: too far away, location not allowed, a phone that only knows roughly where it is, no internet, calls to the server that skip the page, typing in hours by hand, a company on UTC, night shifts and long days, wrong PINs, a tablet that was lost, Odoo's own kiosk, and 300 people on the tablet. The tests also ran next to the timelines of this kit.
 
 Not tested: real phones and real tablets, including whether the screen stays on for days, and Odoo behind a proxy. Several companies in one Odoo were only tested with the automatic tests.
 
 What it can't do: it doesn't notice apps that fake the location of a phone, and it doesn't know who holds the phone or taps the name. It makes honest mistakes and small shortcuts harder, no more than that.
 
-What it doesn't have: badges on our tablet (Odoo's own kiosk has them), clocking in without internet, a message back to the person after a manager agreed, and a lock after several wrong PINs.
+**New since January 2027:** a pause after five wrong PINs, and people read on the clock what the manager answered when they had forgotten it. If you installed it before, update it (see the front page, "Updating").
+
+What it doesn't have: badges on our tablet (Odoo's own kiosk has them), and clocking in without internet.
 
 ## Take it off again
 

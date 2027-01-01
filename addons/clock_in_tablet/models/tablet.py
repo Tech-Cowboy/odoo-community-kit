@@ -24,6 +24,7 @@ class ClockTablet(models.Model):
     seen = fields.Datetime("Last seen", readonly=True, copy=False)
     ready = fields.Boolean(compute="_compute_status")
     status = fields.Char(compute="_compute_status")
+    wrong_ids = fields.One2many("clock.tablet.wrong", "tablet_id", readonly=True)
 
     @api.depends("key", "seen", "place_id.active")
     def _compute_status(self):

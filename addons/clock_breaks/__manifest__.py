@@ -1,6 +1,6 @@
 {
     "name": "Clock in: Breaks",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "A break button next to the clock, a reminder before the meal break is due, and a page with everybody's breaks",
     "author": "Kavalo",
     "website": "https://www.kavalo.ai",

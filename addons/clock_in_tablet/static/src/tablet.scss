@@ -334,6 +334,21 @@ $tablet-line: #ddd3c0;
     b { display: block; font-size: clamp(3rem, 8vw, 5.5rem); font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
     .o_big { margin-top: 1.5rem; background: $tablet-cream; color: $tablet-teal; }
 
+    // What a manager answered in the meantime.
+    .o_news {
+        display: grid;
+        gap: .75rem;
+        max-width: 34rem;
+        margin: 1.5rem 0 0;
+        padding: 0;
+        list-style: none;
+        font-size: 1.4rem;
+
+        li { display: flex; gap: .75rem; padding: .9rem 1.2rem; border-radius: 1rem; background: $tablet-cream; color: $tablet-teal; }
+        .o_no { color: #8a2b12; }
+        .oi { font-size: 1.8rem; }
+    }
+
     // How long it stays. A tap ends it at once.
     .o_left {
         position: absolute;

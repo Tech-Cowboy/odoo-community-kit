@@ -100,7 +100,7 @@ class HrEmployee(models.Model):
             raise UserError(_("Those are the times that the clock has already."))
         if not values and hours.state == "draft" and note == (hours.said_note or ""):
             return hours  # sent twice, because the first answer got lost. The manager knows already
-        values.update(said=True, said_note=note, state="draft")
+        values.update(said=True, said_note=note, state="draft", said_by_id=False, said_told=False)
         if hours:
             # A manager had agreed first and refused later: Odoo has cut off the overtime by then, and does that again for the new times.
             hours._cut_off().filtered(lambda part: part.state != "validated").with_context(skip_time_rules=True).unlink()
@@ -110,6 +110,20 @@ class HrEmployee(models.Model):
         hours._tell_manager()
         self._notify_employee_presence_status()
         return hours
+
+    def _clock_tz(self):
+        """Not the company's: that one is UTC in a new Odoo."""
+        return self.sudo().company_id.clock_place_ids[:1].tz or self.env.user.tz or self.sudo().tz
+
+    def _said_news(self, tz=None):
+        """What managers answered since this person was here the last time. It is told once, and for ten minutes more: an answer can get lost on
+        the way to the tablet, and then they press again."""
+        now = fields.Datetime.now()
+        answered = self.env["hr.attendance"].sudo().search([
+            ("employee_id", "=", self.id), ("said", "=", True), ("said_by_id", "!=", False), ("state", "in", ("validated", "refused")), ("check_out", "!=", False),
+            "|", ("said_told", "=", False), ("said_told", ">", now - timedelta(minutes=10))], order="check_in")
+        answered.filtered(lambda hours: not hours.said_told).said_told = now
+        return [{"yes": hours.state == "validated", "who": hours.said_by_id.name.split(" ")[0], "when": hours._said_when(tz)} for hours in answered]
 
     def _who_agrees(self):
         """Who can really press "Validate" for this person: the approver. Odoo leaves that one empty until somebody sets it, and being the
